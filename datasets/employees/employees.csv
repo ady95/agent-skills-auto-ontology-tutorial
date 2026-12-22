@@ -1,0 +1,17 @@
+employee_id,name,email,title,status,hire_date,termination_date
+E001,한서윤,e001@ontocorp.example,본부장,ACTIVE,2015-03-02,
+E002,박도현,e002@ontocorp.example,팀장,ACTIVE,2017-05-08,
+E003,이하은,e003@ontocorp.example,팀장,ACTIVE,2018-09-03,
+E004,최지호,e004@ontocorp.example,팀장,ACTIVE,2016-11-14,
+E005,정유진,e005@ontocorp.example,본부장,ACTIVE,2014-01-06,
+E006,강민서,e006@ontocorp.example,팀장,ACTIVE,2019-02-11,
+E007,윤재원,e007@ontocorp.example,팀장,ACTIVE,2018-04-02,
+E008,김민준,e008@ontocorp.example,선임,ACTIVE,2021-03-02,
+E009,김민준,e009@ontocorp.example,사원,ACTIVE,2025-07-01,
+E010,송예린,e010@ontocorp.example,책임,ACTIVE,2019-08-19,
+E011,임건우,e011@ontocorp.example,선임,ACTIVE,2020-01-06,
+E012,오수아,e012@ontocorp.example,사원,ACTIVE,2024-03-04,
+E013,장시우,e013@ontocorp.example,선임,LEAVING,2021-10-11,2027-03-31
+E014,배지안,e014@ontocorp.example,사원,ACTIVE,2026-01-05,
+E015,신하준,e015@ontocorp.example,사원,PREHIRE,2027-03-08,
+E016,문채원,e016@ontocorp.example,사원,PREHIRE,2027-03-08,

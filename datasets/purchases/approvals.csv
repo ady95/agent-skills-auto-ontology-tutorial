@@ -1,0 +1,3 @@
+approval_id,request_id,approver_id,decision,comment,decided_at
+AP-0001,PR-2027-0001,E002,APPROVED,,2027-01-13T09:20:00
+AP-0002,PR-2027-0003,E006,APPROVED,,2027-01-20T16:40:00

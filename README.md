@@ -4,7 +4,7 @@
 
 위키독스 도서 『Agent Skills 기반 Auto Ontology 따라하기 — AI 에이전트의 업무 경험을 활용한 기업 온톨로지 자동설계 및 구축 전략』의 예제 코드 저장소입니다.
 
-> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 실습 환경과 LLM 연결 점검까지 들어 있고, 장별 예제는 아래 태그 순서대로 추가됩니다.
+> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v0.1`(업무 DB와 업무 API)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
 
 ## 무엇을 만드는가
 
@@ -37,6 +37,18 @@ python examples/check_llm.py
 
 일반 대화, 도구 호출, JSON 응답 세 가지가 모두 `통과`로 나오면 준비가 끝난 것입니다. 로컬 LLM처럼 OpenAI 호환 서버를 쓴다면 `.env`에 `OPENAI_BASE_URL`을 추가합니다. 이 책의 실습은 도구 호출을 지원하는 모델이 필요합니다.
 
+## 업무 시스템 만들기 (v0.1)
+
+가상 기업 온토상사의 업무 DB를 만들고 업무 도구를 호출해 봅니다. LLM 없이 실행됩니다.
+
+```bash
+python -m business_system.init_db    # datasets/의 CSV로 SQLite DB 생성
+python examples/try_tools.py         # 업무 도구 직접 호출
+python -m pytest -q                  # 초기 데이터와 업무 API 검증
+```
+
+실습 중 데이터가 바뀌면 `python -m business_system.init_db`로 언제든 처음 상태로 되돌릴 수 있습니다. 재현을 위해 업무 시각은 `2027-03-02T09:00:00`으로 고정되어 있습니다.
+
 ## 실습 태그
 
 각 단계의 완성 코드는 Git 태그로 제공할 예정입니다. 태그마다 DB 초기화 방법, 재현 명령, 정답 데이터, 예상 결과가 포함됩니다.
@@ -56,7 +68,7 @@ python examples/check_llm.py
 ## 디렉터리 구성
 
 ```text
-├── business-system/      가상 기업의 업무 DB와 업무 API
+├── business_system/      가상 기업의 업무 DB와 업무 API
 ├── datasets/             합성 업무 데이터와 평가용 정답 데이터
 ├── agents/               단일 프롬프트, Skills 기반, 온톨로지 기반 에이전트
 ├── skills/
