@@ -79,3 +79,7 @@ python examples/check_llm.py
 
 - 저자: 이창근
 - 위키독스: 공개 준비 중
+
+## 라이선스
+
+예제 코드는 [MIT 라이선스](LICENSE)로 배포합니다. 표지 이미지(`assets/book-cover.png`)와 도서 본문은 라이선스 대상이 아니며 저작권은 저자에게 있습니다.
