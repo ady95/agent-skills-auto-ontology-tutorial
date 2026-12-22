@@ -1,0 +1,5 @@
+openai>=3.74
+python-dotenv>=1.2
+pydantic>=2.14
+PyYAML>=6.0
+pytest>=9.2

@@ -1,0 +1,23 @@
+# 비밀 정보
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 실습 중 생성되는 파일 (초기화 스크립트로 다시 만든다)
+*.db
+*.sqlite
+*.sqlite3
+traces/*.jsonl
+
+# 편집기·OS
+.vscode/
+.idea/
+.obsidian/
+.DS_Store
+Thumbs.db

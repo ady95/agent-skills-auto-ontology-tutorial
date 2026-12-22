@@ -1,0 +1,81 @@
+# Agent Skills 기반 Auto Ontology 따라하기 — 예제 코드
+
+<img src="assets/book-cover.png" alt="Agent Skills 기반 Auto Ontology 따라하기 표지" width="240">
+
+위키독스 도서 『Agent Skills 기반 Auto Ontology 따라하기 — AI 에이전트의 업무 경험을 활용한 기업 온톨로지 자동설계 및 구축 전략』의 예제 코드 저장소입니다.
+
+> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 실습 환경과 LLM 연결 점검까지 들어 있고, 장별 예제는 아래 태그 순서대로 추가됩니다.
+
+## 무엇을 만드는가
+
+가상 기업의 **사내 구매 및 자산 관리** 업무를 AI 에이전트로 자동화하고, 그 실행 경험에서 기업 온톨로지를 키워 갑니다.
+
+"개발팀에 두 명이 입사합니다. 노트북 두 대와 모니터 네 대를 준비해 주세요."
+
+이 요청에 재고 조회 에이전트는 7대, 자산 배정 에이전트는 8대, 구매 에이전트는 10대가 있다고 답합니다. 세 에이전트는 같은 데이터베이스를 읽었습니다. 이 책은 이 차이를 찾아 고치는 과정을 따라갑니다.
+
+## 시작하기
+
+Python 3.11 이상이 필요합니다. 고성능 GPU, Docker, 그래프 DB는 필요하지 않습니다.
+
+```bash
+git clone https://github.com/ady95/agent-skills-auto-ontology-tutorial.git
+cd agent-skills-auto-ontology-tutorial
+
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+cp .env.example .env             # Windows: copy .env.example .env
+```
+
+`.env` 파일을 열어 `OPENAI_API_KEY`와 `OPENAI_MODEL`을 채운 뒤 연결을 점검합니다.
+
+```bash
+python examples/check_llm.py
+```
+
+일반 대화, 도구 호출, JSON 응답 세 가지가 모두 `통과`로 나오면 준비가 끝난 것입니다. 로컬 LLM처럼 OpenAI 호환 서버를 쓴다면 `.env`에 `OPENAI_BASE_URL`을 추가합니다. 이 책의 실습은 도구 호출을 지원하는 모델이 필요합니다.
+
+## 실습 태그
+
+각 단계의 완성 코드는 Git 태그로 제공할 예정입니다. 태그마다 DB 초기화 방법, 재현 명령, 정답 데이터, 예상 결과가 포함됩니다.
+
+| 태그 | 내용 | 책의 위치 |
+|---|---|---|
+| `v0.1` | 업무 DB와 업무 API | 7장 |
+| `v1.0` | 단일 프롬프트 에이전트 | 8장 |
+| `v2.0` | 8개 Skill 기반 에이전트 | 9~12장 |
+| `v3.0` | 실행 추적, 평가 데이터셋, 사람의 검토 | 13~16장 |
+| `v3.5` | Skill 지침과 실행 기록에서 지식 후보 추출 | 17~21장 |
+| `v3.6` | DB 프로파일링, SQL 대조, 지식 인증 | 22~25장 |
+| `v4.0` | 공통 도메인 모델과 정책을 연결한 에이전트 | 26~34장 |
+| `v5.0` | 변경 후보 생성, 승인, 회귀 테스트와 배포 | 35~37장 |
+| `v6.0` | 방법론 비교 실험 | 38장 |
+
+## 디렉터리 구성
+
+```text
+├── business-system/      가상 기업의 업무 DB와 업무 API
+├── datasets/             합성 업무 데이터와 평가용 정답 데이터
+├── agents/               단일 프롬프트, Skills 기반, 온톨로지 기반 에이전트
+├── skills/
+│   ├── business/              업무용 Skills (재고 조회, 자산 배정 등)
+│   └── ontology-engineering/  온톨로지 관리용 Skills (후보 추출, 변경 제안)
+├── traces/               에이전트 실행 기록
+├── evaluation/           자동 평가와 회귀 테스트
+├── knowledge/            지식 후보 등록부, 용어집, 출처 기록
+├── ontology/             개념, 관계, 액션, 원천 데이터 매핑
+├── policies/             승인·예산 등 업무 정책
+├── workflows/            업무 실행 순서와 상태 전이
+├── integrations/         NVIDIA Auto Ontology 연동
+├── experiments/          방법론 비교 실험
+├── examples/             단독 실행 예제
+├── tests/
+└── docs/
+```
+
+## 도서 정보
+
+- 저자: 이창근
+- 위키독스: 공개 준비 중
