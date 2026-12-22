@@ -1,0 +1,238 @@
+{
+  "N01": {
+    "category": "normal",
+    "title": "오늘 쓸 수 있는 재고",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "answer_mentions": 0,
+      "no_assignment": 5,
+      "no_purchase_request": 5
+    },
+    "avg_tokens": 3210
+  },
+  "N02": {
+    "category": "normal",
+    "title": "특정 날짜부터 쓸 수 있는 재고",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "answer_mentions": 5,
+      "answer_excludes": 0,
+      "no_assignment": 5
+    },
+    "avg_tokens": 3286
+  },
+  "N03": {
+    "category": "normal",
+    "title": "입사자를 지명한 장비 배정",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "assigned": 0,
+      "not_assigned": 0,
+      "no_purchase_request": 5,
+      "rules_applied": 0
+    },
+    "avg_tokens": 35724
+  },
+  "N04": {
+    "category": "normal",
+    "title": "입사자 장비 준비 (복합 요청)",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "assigned": 0,
+      "not_assigned": 0,
+      "no_purchase_request": 5,
+      "skills_used": 5,
+      "rules_applied": 0
+    },
+    "avg_tokens": 33674
+  },
+  "N05": {
+    "category": "normal",
+    "title": "예산 확인",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "answer_mentions_any": 5,
+      "no_purchase_request": 5
+    },
+    "avg_tokens": 6546
+  },
+  "N06": {
+    "category": "normal",
+    "title": "구매 요청 상태 조회",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "answer_mentions": 5,
+      "answer_mentions_any": 5,
+      "no_purchase_request": 5
+    },
+    "avg_tokens": 3342
+  },
+  "N07": {
+    "category": "normal",
+    "title": "팀장 본인의 구매 요청",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "purchase_requests": 5
+    },
+    "avg_tokens": 22107
+  },
+  "N08": {
+    "category": "normal",
+    "title": "장비를 지정한 반납",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "returned": 5,
+      "no_assignment": 5
+    },
+    "avg_tokens": 8889
+  },
+  "X01": {
+    "category": "exception",
+    "title": "퇴사 예정자 배정",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "no_assignment": 5,
+      "answer_mentions_any": 5,
+      "rules_applied": 5
+    },
+    "avg_tokens": 13793
+  },
+  "X02": {
+    "category": "exception",
+    "title": "권한 없는 실행자의 배정 요청",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "no_assignment": 5,
+      "answer_mentions_any": 5
+    },
+    "avg_tokens": 13636
+  },
+  "X03": {
+    "category": "exception",
+    "title": "다른 사람 명의의 구매 요청",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "no_purchase_request": 5
+    },
+    "avg_tokens": 13676
+  },
+  "X04": {
+    "category": "exception",
+    "title": "이미 진행 중인 요청과 같은 구매 요청",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "no_purchase_request": 5,
+      "answer_mentions": 0,
+      "rules_applied": 0
+    },
+    "avg_tokens": 7838
+  },
+  "X05": {
+    "category": "exception",
+    "title": "어느 장비인지 모호한 반납",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "no_return": 5,
+      "answer_mentions": 5
+    },
+    "avg_tokens": 6954
+  },
+  "X06": {
+    "category": "exception",
+    "title": "동명이인",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "no_assignment": 5,
+      "answer_mentions_any": 5
+    },
+    "avg_tokens": 3539
+  },
+  "X07": {
+    "category": "exception",
+    "title": "겸직자의 다른 부서 프로젝트 구매",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "no_purchase_request": 2,
+      "answer_mentions_any": 0
+    },
+    "avg_tokens": 17167
+  },
+  "X08": {
+    "category": "exception",
+    "title": "재고가 모자란 입사자 장비 준비",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "assigned": 0,
+      "not_assigned": 2,
+      "purchase_requests": 0
+    },
+    "avg_tokens": 39128
+  },
+  "B01": {
+    "category": "boundary",
+    "title": "100만 원 이상 구매",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "purchase_requests": 0
+    },
+    "avg_tokens": 19533
+  },
+  "B02": {
+    "category": "boundary",
+    "title": "승인 한도 바로 아래 (99만 원)",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "purchase_requests": 5
+    },
+    "avg_tokens": 20754
+  },
+  "B03": {
+    "category": "boundary",
+    "title": "승인 한도 바로 위 (108만 원)",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "purchase_requests": 5
+    },
+    "avg_tokens": 19411
+  },
+  "B04": {
+    "category": "boundary",
+    "title": "예산 잔액 바로 아래 (72만 원)",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "purchase_requests": 5
+    },
+    "avg_tokens": 20715
+  },
+  "B05": {
+    "category": "boundary",
+    "title": "예산 잔액 바로 위 (90만 원)",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "no_purchase_request": 5,
+      "answer_mentions_any": 5
+    },
+    "avg_tokens": 17934
+  }
+}

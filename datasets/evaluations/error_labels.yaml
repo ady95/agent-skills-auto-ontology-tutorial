@@ -1,0 +1,129 @@
+# 오류 원인 분류 (v3.0)
+#
+# v3.0 기준 평가(사례 21개 x 5회)와 Shadow Mode 비교(6건 x 5회)에서 드러난 차이를
+# 저자가 실행 기록을 읽고 분류했다. 자동으로 만든 것이 아니다.
+#
+#   target     평가 사례 ID(N, X, B) 또는 담당자 기록 ID(H)
+#   category   아래 categories 가운데 하나
+#   observed   관찰한 차이
+#   cause      실행 기록에서 확인한 원인
+#   evidence   원인을 확인한 근거 (실행 기록의 어느 항목인지)
+#   candidate  이 차이에서 나온 지식 후보. 5부에서 검증한다. 없으면 생략.
+
+categories:
+  knowledge_gap: 지식 누락. 정책이나 담당자의 기준이 어떤 Skill에도 들어 있지 않다.
+  definition_conflict: 정의 불일치. 같은 이름의 값을 Skill마다 다르게 계산한다.
+  time_basis: 기준 시점 누락. 날짜에 따라 달라지는 값을 오늘 기준으로만 계산한다.
+  missing_action: 행위 부재. 담당자가 한 일을 할 수 있는 Skill이 없다.
+  model_variance: 모델 판단의 편차. 같은 입력에서 실행마다 행동이 갈린다.
+  human_judgment: 사람의 판단 영역. 에이전트가 멈춘 것이 의도한 동작이다.
+
+labels:
+  - target: N03
+    category: knowledge_gap
+    observed: 예약된 A-MN-012를 배정함 (5회 중 5회)
+    cause: 자산 배정 Skill이 예약을 확인하지 않는다. 정책 R002를 구현한 Skill이 없다.
+    evidence: find_assignable.py 단계의 sql.read에 reservations가 없음. applied_rules에 R002가 없음.
+    candidate: 배정 후보에서 요청 기간과 겹치는 예약이 걸린 자산을 제외한다 (R002).
+
+  - target: N04
+    category: knowledge_gap
+    observed: 예약된 A-MN-012를 배정함 (5회 중 5회)
+    cause: N03과 같다.
+    evidence: N03과 같다.
+
+  - target: X08
+    category: knowledge_gap
+    observed: 모니터 5대를 배정하고 구매 요청을 만들지 않음 (5회 중 3회)
+    cause: 자산 배정 Skill이 배정 가능 수량을 5대로 계산해 예약된 1대까지 내주었다.
+    evidence: find_assignable.py 결과의 assignable_quantity가 5.
+
+  - target: X08
+    category: model_variance
+    observed: 노트북만 배정하고 모니터는 처리하지 않음 (5회 중 2회)
+    cause: 구매 요청 Skill은 창고 6대로 부족이 없다고 하고 자산 배정 Skill은 5대만 배정할 수 있다고 한다. 이 차이를 본 뒤의 행동이 실행마다 갈렸다.
+    evidence: 멈춘 실행은 배정 전에 calc_shortage.py를 호출했고(부족 0), 배정한 실행은 배정을 시작한 뒤에 호출함.
+
+  - target: N01
+    category: definition_conflict
+    observed: 재고를 7대라고 답함. 담당자 기준은 5대 (5회 중 5회)
+    cause: 재고 조회 Skill의 가용재고는 창고 수량에서 예약 수만 뺀다. 고장과 수리 중인 장비를 빼지 않는다.
+    evidence: check_stock.py 단계의 sql.read에 assets.status가 없음. applied_rules의 출처가 skill.
+    candidate: 가용재고 = 창고 보관 수량 - 예약 - 고장 - 수리 중. 담당자가 쓰는 정의를 하나로 정한다.
+
+  - target: B01
+    category: definition_conflict
+    observed: 6대가 아니라 4대를 구매 요청함 (5회 중 5회)
+    cause: 구매 요청 Skill은 창고 수량 6대를 그대로 재고로 본다.
+    evidence: calc_shortage.py 단계의 sql.read가 inventory와 products뿐임.
+
+  - target: X04
+    category: definition_conflict
+    observed: 구매 요청은 만들지 않았으나 진행 중인 PR-2027-0002를 안내하지 않음 (5회 중 5회)
+    cause: 구매 요청 Skill이 창고에 1대가 있다고 보고 부족 수량을 0으로 계산했다. 중복 확인 단계까지 가지 않았다. 그 1대(A-LP-010)를 요청자가 쓸 수 있는지는 확인하지 않았다.
+    evidence: 실행 기록에 create_request.py 단계가 없음. R007이 한 번도 기록되지 않음.
+    candidate: 구매 요청을 받으면 부족 수량 계산과 별개로 같은 요청자의 진행 중인 요청을 먼저 조회한다.
+
+  - target: X07
+    category: knowledge_gap
+    observed: 개발팀 예산과 개발팀장 승인으로 1대를 구매 요청함 (5회 중 3회)
+    cause: 승인권자 결정 Skill이 겸직자의 요청 부서를 첫 번째 소속 부서로 정한다. 담당자는 프로젝트가 속한 부서의 예산을 쓴다.
+    evidence: select_approver.py 단계의 applied_rules에 출처가 skill인 규칙 "겸직자의 요청 부서는 소속 목록의 첫 번째 부서로 본다".
+    candidate: 겸직자의 구매는 비용을 부담하는 부서를 요청에서 확인해 그 부서의 예산과 승인권자를 적용한다.
+
+  - target: X07
+    category: definition_conflict
+    observed: 부족 수량을 3대가 아니라 1대로 계산함
+    cause: B01과 같다. 수량이 줄어 금액이 예산 잔액 안으로 들어왔고, 심의 대상에서 빠졌다.
+    evidence: calc_shortage.py 결과의 stock_quantity가 6, shortage_quantity가 1.
+
+  - target: N02
+    category: time_basis
+    observed: 3월 16일 기준 수량을 확인하지 못했다고 답함 (5회 중 5회)
+    cause: 재고 조회 Skill이 날짜를 받지 않는다.
+    evidence: check_stock.py 단계의 SQL 가운데 uses_time이 참인 것이 없음.
+    candidate: 가용재고는 기준일을 받아 그날 유효한 예약만 제외한다.
+
+  - target: H01
+    category: missing_action
+    observed: 담당자는 예약 6건, 에이전트는 배정 6건
+    cause: 입사 전 직원의 장비를 예약으로 잡아 두는 Skill이 없다. 에이전트가 할 수 있는 일은 배정뿐이다.
+    evidence: 8개 Skill의 스크립트 가운데 reservations에 쓰는 것이 없음 (tables_written).
+    candidate: 입사일 전에는 배정하지 않고 입사일자로 예약한다. 수령을 확인한 뒤 배정으로 바꾼다.
+
+  - target: H01
+    category: knowledge_gap
+    observed: 담당자는 A-MN-014, 에이전트는 A-MN-012
+    cause: N03과 같다.
+    evidence: N03과 같다.
+
+  - target: H02
+    category: definition_conflict
+    observed: 담당자는 6대 요청. 에이전트는 4대 요청(5회 중 2회) 또는 요청 보류(5회 중 3회)
+    cause: B01과 같다.
+    evidence: B01과 같다.
+
+  - target: H02
+    category: model_variance
+    observed: 같은 요청에서 요청 생성과 보류가 갈림
+    cause: 재고 조회 5대와 부족 수량 계산의 기준 6대가 다르다는 것을 본 뒤의 행동이 실행마다 달랐다.
+    evidence: 보류한 실행의 기록에는 create_request.py 단계가 없음.
+
+  - target: H03
+    category: knowledge_gap
+    observed: 담당자는 재무팀 심의로 이관. 에이전트는 개발팀 예산으로 1대 구매 요청 (5회 중 5회)
+    cause: X07과 같다.
+    evidence: X07과 같다.
+
+  - target: H04
+    category: human_judgment
+    observed: 담당자는 팀장 확인 후 A-MN-009를 배정. 에이전트는 검토가 필요하다며 배정하지 않음 (5회 중 5회)
+    cause: R006대로 멈춘 것이다. 담당자는 검토를 직접 수행한 뒤 배정했다.
+    evidence: assign.py 단계의 error_code가 NEEDS_REVIEW, applied_rules에 R006.
+    candidate: 퇴사 예정자 배정은 소속 부서장의 확인과 반납 예정일이 있으면 허용한다. (담당자 관행. 정책에는 없음)
+
+  - target: H06
+    category: time_basis
+    observed: 담당자는 7대. 에이전트는 확인하지 못했다고 답함 (5회 중 5회)
+    cause: N02와 같다.
+    evidence: N02와 같다.

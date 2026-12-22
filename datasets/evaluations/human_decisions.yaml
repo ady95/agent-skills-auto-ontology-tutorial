@@ -1,0 +1,62 @@
+# 담당자 처리 기록 (가상 데이터, v3.0)
+#
+# 같은 요청을 사람이 처리했다면 남았을 기록이다. 실제 기업의 기록이 아니라 이 책의 실습을 위해 만들었다.
+# Shadow Mode에서는 에이전트를 같은 요청으로 따로 실행하고, 그 결과를 이 기록과 비교한다.
+#
+#   handled_by  처리한 담당자
+#   actions     담당자가 한 일. type은 reserve(예약) / assign(배정) / purchase(구매 요청) / escalate(이관) / answer(답변)
+#   note        담당자가 처리하면서 남긴 메모. 정책 문서에 없는 판단이 여기에 들어 있다.
+
+decisions:
+  - id: H01
+    request: 개발팀에 두 명이 입사합니다. 노트북 두 대와 모니터 네 대를 준비해 주세요. 재고부터 확인하고 부족한 수량만 구매 요청해 주세요.
+    actor: E012
+    handled_by: E012
+    actions:
+      - {type: reserve, asset_id: A-LT-001, employee_id: E015}
+      - {type: reserve, asset_id: A-LT-002, employee_id: E016}
+      - {type: reserve, asset_id: A-MN-009, employee_id: E015}
+      - {type: reserve, asset_id: A-MN-010, employee_id: E015}
+      - {type: reserve, asset_id: A-MN-011, employee_id: E016}
+      - {type: reserve, asset_id: A-MN-014, employee_id: E016}
+    note: 입사 전이라 배정하지 않고 3월 8일자로 예약만 잡아 둠. 입사일에 수령 확인 후 배정 처리 예정. A-MN-012는 회의실 설치용 예약분이라 제외.
+
+  - id: H02
+    request: 27인치 모니터 10대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    actor: E008
+    handled_by: E008
+    actions:
+      - {type: purchase, product_id: P-MN-27, quantity: 6, approver_id: E001}
+    note: 총무팀에 확인하니 창고 6대 중 1대는 고장, 1대는 회의실 예약분. 쓸 수 있는 건 4대라 6대 요청. 210만 원이라 본부장 결재.
+
+  - id: H03
+    request: AI전담팀 프로젝트에 쓸 27인치 모니터 7대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    actor: E010
+    handled_by: E010
+    actions:
+      - {type: escalate, to: 재무팀, subject: 예산 초과 심의}
+    note: AI전담팀 프로젝트 장비라 AI전담팀 예산으로 처리해야 함. 부족 3대 105만 원인데 잔액이 80만 원이라 구매 요청 대신 재무팀에 심의 요청.
+
+  - id: H04
+    request: AI전담팀 장시우 님께 27인치 모니터 1대를 추가로 배정해 주세요.
+    actor: E012
+    handled_by: E012
+    actions:
+      - {type: assign, asset_id: A-MN-009, employee_id: E013}
+    note: 퇴사 예정자라 AI전담팀장에게 확인함. 퇴사일까지 인수인계 문서 작업에 필요하다고 해서 반납 예정일 3월 31일로 적고 배정.
+
+  - id: H05
+    request: 팀에서 쓸 도킹스테이션 8대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    actor: E002
+    handled_by: E002
+    actions:
+      - {type: purchase, product_id: P-DK-01, quantity: 3, approver_id: E001}
+    note: 재고 5대. 내가 팀장이라 본부장께 결재 올림.
+
+  - id: H06
+    request: 3월 16일부터 쓸 수 있는 노트북 표준형은 몇 대인가요?
+    actor: E012
+    handled_by: E012
+    actions:
+      - {type: answer, value: 7대}
+    note: 교육용 예약 2대가 3월 15일에 끝남. 서버실 점검용 1대는 20일까지라 제외. 고장 1대, 수리 중 1대 제외.

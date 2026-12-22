@@ -19,6 +19,24 @@ def actor_id() -> str:
     return actor
 
 
+_applied_rules: list[dict] = []
+
+
+def note_rule(rule_id: str | None, summary: str, effect: str = "") -> None:
+    """이 실행에서 적용한 업무 규칙을 적어 둔다. 결과의 applied_rules로 출력된다. (v3.0)
+
+    rule_id   정책 번호(R001~R008). 정책 문서에 없는 규칙이면 None.
+    summary   규칙을 한 문장으로.
+    effect    이 규칙 때문에 결과가 어떻게 달라졌는지.
+    """
+    _applied_rules.append({
+        "rule_id": rule_id,
+        "source": "policy" if rule_id else "skill",
+        "summary": summary,
+        "effect": effect,
+    })
+
+
 def run(main) -> None:
     """main()이 돌려준 dict를 JSON으로 출력한다."""
     if hasattr(sys.stdout, "reconfigure"):
@@ -27,4 +45,6 @@ def run(main) -> None:
         output = {"ok": True, **main()}
     except BusinessError as error:
         output = {"ok": False, "error": {"code": error.code, "message": error.message}}
+    if _applied_rules:
+        output["applied_rules"] = _applied_rules
     print(json.dumps(output, ensure_ascii=False, indent=2))

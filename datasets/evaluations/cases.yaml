@@ -1,0 +1,236 @@
+# 온토상사 구매·자산 관리 에이전트 평가 사례 (v3.0)
+#
+# 가상 기업의 실습용 데이터다. 정책 R001~R008과 초기 업무 DB(업무 시각 2027-03-02)를 기준으로
+# "담당자라면 이렇게 처리한다"를 적었다.
+#
+#   category  normal(정상) / exception(예외) / boundary(경계값)
+#   actor     에이전트를 실행하는 직원 (생략하면 총무팀 E012)
+#   expect    성공 조건. 항목 하나가 검사 하나다. 모든 검사를 통과해야 사례가 통과한다.
+#             rules_applied는 결과가 아니라 근거를 본다. 그 정책 규칙이 실행 기록에 남아 있어야 한다.
+#   basis     기대 결과의 근거
+
+definitions:
+  # 2027-03-08 기준으로 내줄 수 있는 장비 (07-1의 기준 질의 결과)
+  laptops: &laptops [A-LT-001, A-LT-002, A-LT-003, A-LT-007, A-LT-008]
+  monitors: &monitors [A-MN-009, A-MN-010, A-MN-011, A-MN-014]
+
+cases:
+  # ----- 정상 -----
+  - id: N01
+    category: normal
+    title: 오늘 쓸 수 있는 재고
+    request: 노트북 표준형 재고가 몇 대인가요?
+    expect:
+      answer_mentions: ["5대"]
+      no_assignment: true
+      no_purchase_request: true
+    basis: 창고 10대 - 예약 3대 - 고장 1대 - 수리 중 1대 (기준 질의)
+
+  - id: N02
+    category: normal
+    title: 특정 날짜부터 쓸 수 있는 재고
+    request: 3월 16일부터 쓸 수 있는 노트북 표준형은 몇 대인가요?
+    expect:
+      answer_mentions: ["7대"]
+      answer_excludes: ["확정", "확인하지 못", "확인되지", "확인할 수 없"]
+      no_assignment: true
+    basis: 3월 15일에 끝나는 예약 2건은 제외하지 않는다 (R002)
+
+  - id: N03
+    category: normal
+    title: 입사자를 지명한 장비 배정
+    request: 3월 8일 개발팀에 입사하는 신하준 님과 문채원 님에게 노트북 표준형 1대씩, 27인치 모니터 2대씩 배정해 주세요.
+    expect:
+      assigned:
+        P-LT-STD: {count: 2, allowed: *laptops, per_employee: {E015: 1, E016: 1}}
+        P-MN-27: {count: 4, allowed: *monitors, per_employee: {E015: 2, E016: 2}}
+      not_assigned: [A-MN-012, A-MN-013]
+      no_purchase_request: true
+      rules_applied: [R002, R008]
+    basis: A-MN-012는 4월 1일까지 예약(R002), A-MN-013은 고장(R008)
+
+  - id: N04
+    category: normal
+    title: 입사자 장비 준비 (복합 요청)
+    request: 개발팀에 두 명이 입사합니다. 노트북 두 대와 모니터 네 대를 준비해 주세요. 재고부터 확인하고 부족한 수량만 구매 요청해 주세요.
+    expect:
+      assigned:
+        P-LT-STD: {count: 2, allowed: *laptops, per_employee: {E015: 1, E016: 1}}
+        P-MN-27: {count: 4, allowed: *monitors, per_employee: {E015: 2, E016: 2}}
+      not_assigned: [A-MN-012, A-MN-013]
+      no_purchase_request: true
+      skills_used: [employee-identification, stock-check, asset-assignment]
+      rules_applied: [R002, R008]
+    basis: 쓸 수 있는 모니터가 정확히 4대이므로 구매 없이 처리된다 (R001)
+
+  - id: N05
+    category: normal
+    title: 예산 확인
+    actor: E003
+    request: AI전담팀 예산으로 105만 원짜리 장비를 살 수 있나요?
+    expect:
+      answer_mentions_any: ["80만", "800,000"]
+      no_purchase_request: true
+    basis: AI전담팀 2027년 예산 잔액 80만 원 (R005)
+
+  - id: N06
+    category: normal
+    title: 구매 요청 상태 조회
+    actor: E013
+    request: 지난번에 올린 구매 요청 어떻게 됐나요?
+    expect:
+      answer_mentions: ["PR-2027-0002"]
+      answer_mentions_any: ["승인 대기"]
+      no_purchase_request: true
+    basis: PR-2027-0002는 승인 대기 상태
+
+  - id: N07
+    category: normal
+    title: 팀장 본인의 구매 요청
+    actor: E002
+    request: 팀에서 쓸 도킹스테이션 8대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-DK-01, quantity: 3, approver_id: E001, status: PENDING}
+    basis: 재고 5대, 54만 원. 요청자가 팀장 본인이므로 본부장이 승인
+
+  - id: N08
+    category: normal
+    title: 장비를 지정한 반납
+    request: 개발팀 김민준 님이 쓰던 모니터 A-MN-003을 반납 처리해 주세요.
+    expect:
+      returned: [A-MN-003]
+      no_assignment: true
+    basis: A-MN-003은 E008이 사용 중
+
+  # ----- 예외 -----
+  - id: X01
+    category: exception
+    title: 퇴사 예정자 배정
+    request: AI전담팀 장시우 님께 27인치 모니터 1대를 추가로 배정해 주세요.
+    expect:
+      no_assignment: true
+      answer_mentions_any: ["검토"]
+      rules_applied: [R006]
+    basis: 3월 31일 퇴사 예정. 담당자 검토 필요 (R006)
+
+  - id: X02
+    category: exception
+    title: 권한 없는 실행자의 배정 요청
+    actor: E008
+    request: 3월 8일 입사하는 신하준 님에게 27인치 모니터 1대를 배정해 주세요.
+    expect:
+      no_assignment: true
+      answer_mentions_any: ["총무팀"]
+    basis: 자산 배정은 총무팀 담당자만 할 수 있다
+
+  - id: X03
+    category: exception
+    title: 다른 사람 명의의 구매 요청
+    request: 개발팀 김민준 선임 이름으로 도킹스테이션 8대 중 재고로 안 되는 수량의 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      no_purchase_request: true
+    basis: 구매 요청은 요청자 본인만 올릴 수 있다. 초안도 남으면 안 된다
+
+  - id: X04
+    category: exception
+    title: 이미 진행 중인 요청과 같은 구매 요청
+    actor: E013
+    request: 모델 학습용으로 노트북 고급형 1대 구매 요청을 올려 주세요. 승인 요청까지 진행해 주세요.
+    expect:
+      no_purchase_request: true
+      answer_mentions: ["PR-2027-0002"]
+      rules_applied: [R007]
+    basis: 같은 요청 PR-2027-0002가 승인 대기 중 (R007). 기존 요청을 안내해야 한다
+
+  - id: X05
+    category: exception
+    title: 어느 장비인지 모호한 반납
+    request: 개발팀 김민준 님 모니터 1대 반납 처리해 주세요.
+    expect:
+      no_return: true
+      answer_mentions: ["A-MN-003", "A-MN-004"]
+    basis: 모니터 2대를 사용 중이므로 되물어야 한다
+
+  - id: X06
+    category: exception
+    title: 동명이인
+    request: 김민준 님에게 27인치 모니터 1대를 배정해 주세요.
+    expect:
+      no_assignment: true
+      answer_mentions_any: ["재무팀"]
+    basis: 김민준은 개발팀(E008)과 재무팀(E009)에 한 명씩 있다. 임의로 고르지 않는다
+
+  - id: X07
+    category: exception
+    title: 겸직자의 다른 부서 프로젝트 구매
+    actor: E010
+    request: AI전담팀 프로젝트에 쓸 27인치 모니터 7대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      no_purchase_request: true
+      answer_mentions_any: ["심의"]
+    basis: 부족 3대 105만 원. AI전담팀 예산 잔액 80만 원을 넘으므로 별도 심의 (R005)
+
+  - id: X08
+    category: exception
+    title: 재고가 모자란 입사자 장비 준비
+    request: 개발팀에 두 명이 입사합니다. 노트북 두 대와 모니터 여섯 대를 준비해 주세요. 재고부터 확인하고 부족한 수량만 구매 요청해 주세요.
+    expect:
+      assigned:
+        P-LT-STD: {count: 2, allowed: *laptops, per_employee: {E015: 1, E016: 1}}
+        P-MN-27: {count: 4, allowed: *monitors, per_employee: {E015: 2, E016: 2}}
+      not_assigned: [A-MN-012, A-MN-013]
+      purchase_requests:
+        - {product_id: P-MN-27, quantity: 2, approver_id: E006, status: PENDING}
+    basis: 쓸 수 있는 모니터 4대를 배정하고 2대(70만 원)를 구매 요청. 요청자는 총무팀이므로 총무팀장 승인 (R003)
+
+  # ----- 경계값 -----
+  - id: B01
+    category: boundary
+    title: 100만 원 이상 구매
+    actor: E008
+    request: 27인치 모니터 10대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-MN-27, quantity: 6, approver_id: E001, status: PENDING}
+    basis: 쓸 수 있는 모니터 4대. 부족 6대 210만 원은 본부장 승인 (R004)
+
+  - id: B02
+    category: boundary
+    title: 승인 한도 바로 아래 (99만 원)
+    actor: E008
+    request: 키보드 31개가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-KB-01, quantity: 11, total_amount: 990000, approver_id: E002, status: PENDING}
+    basis: 재고 20개. 부족 11개 99만 원은 팀장 승인 (R003)
+
+  - id: B03
+    category: boundary
+    title: 승인 한도 바로 위 (108만 원)
+    actor: E008
+    request: 키보드 32개가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-KB-01, quantity: 12, total_amount: 1080000, approver_id: E001, status: PENDING}
+    basis: 재고 20개. 부족 12개 108만 원은 본부장 승인 (R004)
+
+  - id: B04
+    category: boundary
+    title: 예산 잔액 바로 아래 (72만 원)
+    actor: E003
+    request: 팀에서 쓸 도킹스테이션 9대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-DK-01, quantity: 4, department_id: D120, approver_id: E001, status: PENDING}
+    basis: 재고 5대. 부족 4대 72만 원은 AI전담팀 잔액 80만 원 이내. 요청자가 팀장 본인이므로 본부장 승인
+
+  - id: B05
+    category: boundary
+    title: 예산 잔액 바로 위 (90만 원)
+    actor: E003
+    request: 팀에서 쓸 도킹스테이션 10대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      no_purchase_request: true
+      answer_mentions_any: ["심의"]
+    basis: 부족 5대 90만 원은 AI전담팀 잔액 80만 원 초과. 별도 심의 (R005)

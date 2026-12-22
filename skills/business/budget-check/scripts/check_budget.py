@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 
 from business_system import api
-from business_system.script_support import run
+from business_system.script_support import note_rule, run
 
 
 def main() -> dict:
@@ -27,6 +27,8 @@ def main() -> dict:
     if args.amount:
         result["requested_amount"] = args.amount
         result["within_budget"] = args.amount <= budget["remaining_amount"]
+        note_rule("R005", "부서 예산 초과 건은 별도 심의를 요청한다.",
+                  "예산 범위 안" if result["within_budget"] else "예산 초과")
     return result
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 
 from business_system import api
-from business_system.script_support import run
+from business_system.script_support import note_rule, run
 
 
 def main() -> dict:
@@ -21,6 +21,8 @@ def main() -> dict:
         raise api.BusinessError("NOT_FOUND", f"제품을 찾을 수 없습니다: {args.product_id}")
     stock = api.get_inventory(args.product_id)["quantity_on_hand"]
     shortage = max(args.needed - stock, 0)
+    note_rule("R001", "배정 가능한 기존 자산을 우선 사용한다.",
+              f"필요 {args.needed} - 창고 수량 {stock} = 부족 {shortage}")
     return {
         "product_id": args.product_id,
         "name": product[0]["name"],

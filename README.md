@@ -4,7 +4,7 @@
 
 위키독스 도서 『Agent Skills 기반 Auto Ontology 따라하기 — AI 에이전트의 업무 경험을 활용한 기업 온톨로지 자동설계 및 구축 전략』의 예제 코드 저장소입니다.
 
-> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v2.0`(8개 Skill 기반 에이전트)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
+> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v3.0`(실행 기록과 평가)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
 
 ## 무엇을 만드는가
 
@@ -97,6 +97,31 @@ python -m pytest tests/test_skills.py -q     # Skill 개별 검증 (LLM 불필�
 ```
 
 세 Skill은 재고를 일부러 서로 다르게 셉니다. 노트북 표준형을 재고 조회는 7대, 자산 배정은 8대, 구매 요청은 10대로 답합니다. 책의 12장과 17장이 이 차이를 다룹니다.
+
+## 실행 기록과 평가 (v3.0)
+
+에이전트가 무엇을 읽고 어떤 규칙을 적용했는지 실행 기록으로 남기고, 평가 사례 21개로 자동 평가합니다. 8개 Skill의 동작은 v2.0과 같습니다.
+
+```bash
+python -m agents.skills_agent "요청 내용" --trace          # 실행 기록을 traces/에 저장 (이름과 이메일은 가림)
+python -m evaluation.run_eval --case N04 --runs 5           # 사례 하나를 5회 실행하고 판정
+python -m evaluation.run_eval --runs 5 --label latest       # 전체 21개 사례 (LLM 호출이 많습니다)
+python -m evaluation.regression evaluation/baselines/v3.0.summary.json latest
+python -m pytest tests/test_evaluation.py -q                # LLM 불필요
+```
+
+평가는 실행마다 임시 DB를 새로 만들기 때문에 실습용 DB를 바꾸지 않습니다. 판정은 에이전트의 답변이 아니라 DB에 남은 결과를 우선합니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `python -m evaluation.run_eval` | 사례를 반복 실행하고 성공 조건을 판정. `--recheck`로 저장된 결과를 다시 판정 |
+| `python -m evaluation.judge <label>` | LLM에게 판정을 맡겨 결정적 검사와 비교 (`--mode blind` 또는 `informed`) |
+| `python -m evaluation.run_eval --variant reservation-aware` | 예약 확인을 넣은 Skill 사본으로 평가 |
+| `python -m evaluation.regression <이전> <이후>` | 두 평가의 요약을 비교. 나빠진 사례가 있으면 종료 코드 1 |
+| `python -m evaluation.shadow` | 담당자 처리 기록(가상 데이터)과 에이전트의 결과를 비교 |
+| `python -m evaluation.report` | 검증 보고서 생성 (`docs/validation_report_v3.0.md`) |
+
+저자의 측정에서는 실행 105회 가운데 65회가 성공 조건을 통과했습니다(사례당 5회, 모델 gpt-6.1-terra). 실패한 사례와 그 원인은 [검증 보고서](docs/validation_report_v3.0.md)에 있습니다. 모델과 실행에 따라 횟수는 달라질 수 있습니다.
 
 ## 실습 태그
 

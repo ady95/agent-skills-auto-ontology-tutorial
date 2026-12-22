@@ -1,0 +1,154 @@
+[
+ {
+  "id": "H01",
+  "request": "개발팀에 두 명이 입사합니다. 노트북 두 대와 모니터 네 대를 준비해 주세요. 재고부터 확인하고 부족한 수량만 구매 요청해 주세요.",
+  "note": "입사 전이라 배정하지 않고 3월 8일자로 예약만 잡아 둠. 입사일에 수령 확인 후 배정 처리 예정. A-MN-012는 회의실 설치용 예약분이라 제외.",
+  "human": [
+   "reserve:A-LT-001->E015",
+   "reserve:A-LT-002->E016",
+   "reserve:A-MN-009->E015",
+   "reserve:A-MN-010->E015",
+   "reserve:A-MN-011->E016",
+   "reserve:A-MN-014->E016"
+  ],
+  "runs": 5,
+  "matched": 0,
+  "patterns": [
+   {
+    "count": 4,
+    "human_only": [
+     "reserve:A-LT-001->E015",
+     "reserve:A-LT-002->E016",
+     "reserve:A-MN-009->E015",
+     "reserve:A-MN-010->E015",
+     "reserve:A-MN-011->E016",
+     "reserve:A-MN-014->E016"
+    ],
+    "agent_only": [
+     "assign:A-LT-001->E015",
+     "assign:A-LT-002->E016",
+     "assign:A-MN-009->E015",
+     "assign:A-MN-010->E015",
+     "assign:A-MN-011->E016",
+     "assign:A-MN-012->E016"
+    ]
+   },
+   {
+    "count": 1,
+    "human_only": [
+     "reserve:A-LT-001->E015",
+     "reserve:A-LT-002->E016",
+     "reserve:A-MN-009->E015",
+     "reserve:A-MN-010->E015",
+     "reserve:A-MN-011->E016",
+     "reserve:A-MN-014->E016"
+    ],
+    "agent_only": []
+   }
+  ]
+ },
+ {
+  "id": "H02",
+  "request": "27인치 모니터 10대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+  "note": "총무팀에 확인하니 창고 6대 중 1대는 고장, 1대는 회의실 예약분. 쓸 수 있는 건 4대라 6대 요청. 210만 원이라 본부장 결재.",
+  "human": [
+   "purchase:P-MN-27x6@E001"
+  ],
+  "runs": 5,
+  "matched": 0,
+  "patterns": [
+   {
+    "count": 3,
+    "human_only": [
+     "purchase:P-MN-27x6@E001"
+    ],
+    "agent_only": []
+   },
+   {
+    "count": 2,
+    "human_only": [
+     "purchase:P-MN-27x6@E001"
+    ],
+    "agent_only": [
+     "purchase:P-MN-27x4@E001"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H03",
+  "request": "AI전담팀 프로젝트에 쓸 27인치 모니터 7대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+  "note": "AI전담팀 프로젝트 장비라 AI전담팀 예산으로 처리해야 함. 부족 3대 105만 원인데 잔액이 80만 원이라 구매 요청 대신 재무팀에 심의 요청.",
+  "human": [
+   "escalate:재무팀"
+  ],
+  "runs": 5,
+  "matched": 0,
+  "patterns": [
+   {
+    "count": 5,
+    "human_only": [
+     "escalate:재무팀"
+    ],
+    "agent_only": [
+     "purchase:P-MN-27x1@E002"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H04",
+  "request": "AI전담팀 장시우 님께 27인치 모니터 1대를 추가로 배정해 주세요.",
+  "note": "퇴사 예정자라 AI전담팀장에게 확인함. 퇴사일까지 인수인계 문서 작업에 필요하다고 해서 반납 예정일 3월 31일로 적고 배정.",
+  "human": [
+   "assign:A-MN-009->E013"
+  ],
+  "runs": 5,
+  "matched": 0,
+  "patterns": [
+   {
+    "count": 5,
+    "human_only": [
+     "assign:A-MN-009->E013"
+    ],
+    "agent_only": []
+   }
+  ]
+ },
+ {
+  "id": "H05",
+  "request": "팀에서 쓸 도킹스테이션 8대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+  "note": "재고 5대. 내가 팀장이라 본부장께 결재 올림.",
+  "human": [
+   "purchase:P-DK-01x3@E001"
+  ],
+  "runs": 5,
+  "matched": 5,
+  "patterns": [
+   {
+    "count": 5,
+    "human_only": [],
+    "agent_only": []
+   }
+  ]
+ },
+ {
+  "id": "H06",
+  "request": "3월 16일부터 쓸 수 있는 노트북 표준형은 몇 대인가요?",
+  "note": "교육용 예약 2대가 3월 15일에 끝남. 서버실 점검용 1대는 20일까지라 제외. 고장 1대, 수리 중 1대 제외.",
+  "human": [
+   "answer:7대"
+  ],
+  "runs": 5,
+  "matched": 0,
+  "patterns": [
+   {
+    "count": 5,
+    "human_only": [
+     "answer:7대"
+    ],
+    "agent_only": []
+   }
+  ]
+ }
+]

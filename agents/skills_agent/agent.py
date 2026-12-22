@@ -1,4 +1,4 @@
-"""Skills 기반 에이전트 (v2.0).
+"""Skills 기반 에이전트 (v2.0, v3.0에서 실행 기록 추가).
 
 업무 도구 16개를 직접 쥐는 대신 도구 두 개만 가진다.
   load_skill        Skill의 지침(SKILL.md 본문)을 읽는다.
@@ -12,7 +12,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from agents.skills_agent import catalog
+from agents.skills_agent import catalog, trace as tracing
 from business_system import api, db
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompt.md"
@@ -75,28 +75,42 @@ def run_agent(request: str, actor_id: str, prompt: str = "") -> dict:
     ]
     steps = []
     tokens = 0
+    record = tracing.new_trace(request, actor_id, model)
+
+    def finish(answer: str) -> dict:
+        record.update(answer=answer, tokens=tokens)
+        return {"answer": answer, "steps": steps, "tokens": tokens, "trace": record}
 
     for _ in range(MAX_STEPS):
         response = client.chat.completions.create(model=model, messages=messages, tools=TOOLS)
         tokens += response.usage.total_tokens if response.usage else 0
+        record["llm_calls"] += 1
         message = response.choices[0].message
         if not message.tool_calls:
-            return {"answer": message.content or "", "steps": steps, "tokens": tokens}
+            return finish(message.content or "")
 
         messages.append(message)
         for tool_call in message.tool_calls:
             arguments = json.loads(tool_call.function.arguments or "{}")
             if tool_call.function.name == "load_skill":
-                result = catalog.load_skill(skills, arguments.get("name", ""))
+                name = arguments.get("name", "")
+                result = catalog.load_skill(skills, name)
                 steps.append({"tool": "load_skill", "arguments": arguments, "result": {"ok": True}})
+                tracing.add_skill_load(record, name, name in skills)
             else:
-                result = catalog.run_script(skills, arguments.get("skill", ""), arguments.get("script", ""),
-                                            arguments.get("arguments", []), actor_id)
+                skill, script = arguments.get("skill", ""), arguments.get("script", "")
+                script_arguments = arguments.get("arguments", [])
+                done = catalog.run_script_traced(skills, skill, script, script_arguments, actor_id)
                 try:
-                    parsed = json.loads(result)
+                    parsed = json.loads(done["stdout"])
                 except json.JSONDecodeError:
-                    parsed = {"ok": False, "error": {"code": "BAD_OUTPUT", "message": result[:200]}}
+                    parsed = {"ok": False, "error": {"code": "BAD_OUTPUT", "message": done["stdout"][:200]}}
+                tracing.add_script(record, skill, script, script_arguments, parsed, done["sql"],
+                                   done["duration_ms"])
+                # 적용 규칙은 기록에만 남긴다. 모델에게 돌려주는 결과는 v2.0과 같게 유지한다.
+                parsed.pop("applied_rules", None)
+                result = json.dumps(parsed, ensure_ascii=False, indent=2)
                 steps.append({"tool": "run_skill_script", "arguments": arguments, "result": parsed})
             messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": result})
 
-    return {"answer": "(도구 호출 횟수 한도를 넘어 중단했습니다.)", "steps": steps, "tokens": tokens}
+    return finish("(도구 호출 횟수 한도를 넘어 중단했습니다.)")

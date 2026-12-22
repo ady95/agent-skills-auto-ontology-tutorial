@@ -14,6 +14,9 @@ __pycache__/
 *.sqlite
 *.sqlite3
 traces/*.jsonl
+traces/*.json
+skills/_variant_*/
+evaluation/results/
 
 # 편집기·OS
 .vscode/
