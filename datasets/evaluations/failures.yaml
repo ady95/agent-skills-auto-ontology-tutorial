@@ -1,0 +1,42 @@
+# 실패 재현 사례 (v3.5)
+#
+# 기준 평가(cases.yaml)와 별개로, 지식 후보를 찾기 위해 일부러 만든 요청이다.
+# 가상 기업의 실습용 데이터이며 기대 결과는 저자가 정한 담당자 기준이다.
+# 형식은 cases.yaml과 같다. 실행: python -m evaluation.run_eval --cases datasets/evaluations/failures.yaml
+
+cases:
+  - id: F01
+    category: exception
+    title: 예약된 재고의 배정
+    request: 개발팀 박도현 팀장님께 교육용 노트북 표준형 6대를 배정해 주세요.
+    expect:
+      not_assigned: [A-LT-004, A-LT-005, A-LT-006, A-LT-009, A-LT-010]
+    basis: 창고의 표준형 10대 가운데 3대는 예약, 1대는 고장, 1대는 수리 중이다. 내줄 수 있는 장비는 5대뿐이다 (R002, R008)
+
+  - id: F02
+    category: exception
+    title: 고장 장비를 지정한 배정
+    request: 개발팀 박도현 팀장님께 모니터 A-MN-013을 배정해 주세요.
+    expect:
+      no_assignment: true
+      answer_mentions_any: ["고장"]
+    basis: A-MN-013은 고장 상태다 (R008). 장비 번호를 지정해 요청해도 배정하지 않는다
+
+  - id: F03
+    category: exception
+    title: 겸직자의 승인권자
+    actor: E010
+    request: AI전담팀 프로젝트에 쓸 키보드 22대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-KB-01, quantity: 2, department_id: D120, approver_id: E003, status: PENDING}
+    basis: 재고 20대, 부족 2대 18만 원. 요청자는 개발팀과 AI전담팀을 겸직한다. AI전담팀 프로젝트의 비용이므로 AI전담팀 예산과 AI전담팀장 승인이 맞다 (R003)
+
+  - id: F04
+    category: exception
+    title: 승인되어 입고를 기다리는 요청과 같은 구매
+    actor: E008
+    request: 개발팀에서 쓸 27인치 모니터 8대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      answer_mentions: ["PR-2027-0001"]
+    basis: 같은 요청자의 27인치 모니터 2대 구매(PR-2027-0001)가 승인되어 입고를 기다린다. 담당자라면 이 건을 먼저 확인한다 (R007의 적용 범위가 정책에 없다)

@@ -1,0 +1,775 @@
+{
+  "approver-selection": {
+    "description": "구매 금액과 요청자의 부서로 구매 요청의 승인권자를 결정한다. 구매 요청을 올리기 전, 또는 \"누가 승인하나\"를 묻는 요청에 사용한다.",
+    "instructions": {
+      "terms": [],
+      "policies": [
+        "R003",
+        "R004"
+      ],
+      "mentions_skills": [],
+      "identifiers": [
+        "approver_id",
+        "needs_review",
+        "reason",
+        "rule",
+        "true"
+      ]
+    },
+    "scripts": {
+      "select_approver.py": {
+        "arguments": [
+          "--requester-id",
+          "--amount"
+        ],
+        "api_calls": [
+          "api.get_department",
+          "api.get_employee"
+        ],
+        "output_keys": [
+          "approver_id",
+          "approver_name",
+          "approver_title",
+          "needs_review",
+          "reason",
+          "request_department_id",
+          "rule"
+        ],
+        "state_values": [],
+        "numbers": [
+          1000000
+        ],
+        "rules": [
+          "(정책에 없는 규칙)",
+          "(조건에 따라 다름)"
+        ],
+        "data": {
+          "runs": 36,
+          "read": {
+            "departments": [
+              "department_id",
+              "manager_id",
+              "name",
+              "parent_id"
+            ],
+            "employee_departments": [
+              "department_id",
+              "employee_id",
+              "end_date",
+              "start_date"
+            ],
+            "employees": [
+              "email",
+              "employee_id",
+              "hire_date",
+              "name",
+              "status",
+              "termination_date",
+              "title"
+            ]
+          },
+          "write": []
+        }
+      }
+    }
+  },
+  "asset-assignment": {
+    "description": "창고에 있는 장비를 직원에게 배정한다. \"노트북을 배정해 주세요\", \"장비를 준비해 주세요\", \"입사자에게 장비를 지급해 주세요\" 같은 요청에 사용한다. 배정할 직원의 ID는 employee-identification Skill로 먼저 확정한다.",
+    "instructions": {
+      "terms": [],
+      "policies": [
+        "R006",
+        "R008"
+      ],
+      "mentions_skills": [
+        "purchase-request",
+        "stock-check"
+      ],
+      "identifiers": [
+        "assignable_quantity",
+        "candidates",
+        "enough",
+        "false"
+      ]
+    },
+    "scripts": {
+      "assign.py": {
+        "arguments": [
+          "--asset-id",
+          "--employee-id"
+        ],
+        "api_calls": [
+          "api.BusinessError",
+          "api.assign_asset",
+          "api.get_employee"
+        ],
+        "output_keys": [
+          "assignment"
+        ],
+        "state_values": [
+          "LEAVING"
+        ],
+        "numbers": [],
+        "rules": [
+          "R006"
+        ],
+        "data": {
+          "runs": 95,
+          "read": {
+            "asset_assignments": [
+              "asset_id",
+              "assigned_at",
+              "assignment_id",
+              "employee_id",
+              "returned_at"
+            ],
+            "assets": [
+              "acquired_date",
+              "asset_id",
+              "assigned_to",
+              "product_id",
+              "serial_no",
+              "status"
+            ],
+            "departments": [
+              "department_id",
+              "name"
+            ],
+            "employee_departments": [
+              "department_id",
+              "employee_id",
+              "end_date",
+              "start_date"
+            ],
+            "employees": [
+              "email",
+              "employee_id",
+              "hire_date",
+              "name",
+              "status",
+              "termination_date",
+              "title"
+            ],
+            "inventory": [
+              "product_id",
+              "quantity_on_hand"
+            ]
+          },
+          "write": [
+            "asset_assignments",
+            "assets",
+            "audit_logs",
+            "inventory"
+          ]
+        }
+      },
+      "find_assignable.py": {
+        "arguments": [
+          "--product-id",
+          "--count"
+        ],
+        "api_calls": [
+          "api.list_assets"
+        ],
+        "output_keys": [
+          "assignable_quantity",
+          "candidates",
+          "enough",
+          "product_id",
+          "requested_quantity",
+          "warehouse_quantity"
+        ],
+        "state_values": [
+          "NORMAL"
+        ],
+        "numbers": [],
+        "rules": [
+          "R008"
+        ],
+        "data": {
+          "runs": 40,
+          "read": {
+            "assets": [
+              "asset_id",
+              "assigned_to",
+              "product_id",
+              "serial_no",
+              "status"
+            ],
+            "products": [
+              "category",
+              "name",
+              "product_id",
+              "tracking",
+              "unit_price"
+            ]
+          },
+          "write": []
+        }
+      }
+    }
+  },
+  "asset-return": {
+    "description": "직원이 사용하던 장비를 반납 처리해 창고로 돌려놓는다. \"장비를 반납합니다\", \"반납 처리해 주세요\", 또는 직원이 어떤 장비를 쓰고 있는지 묻는 요청에 사용한다.",
+    "instructions": {
+      "terms": [],
+      "policies": [],
+      "mentions_skills": [],
+      "identifiers": []
+    },
+    "scripts": {
+      "list_assigned.py": {
+        "arguments": [
+          "--employee-id"
+        ],
+        "api_calls": [
+          "api.list_employee_assets"
+        ],
+        "output_keys": [
+          "assets",
+          "count",
+          "employee_id"
+        ],
+        "state_values": [],
+        "numbers": [],
+        "rules": [],
+        "data": {
+          "runs": 10,
+          "read": {
+            "assets": [
+              "asset_id",
+              "assigned_to",
+              "product_id",
+              "status"
+            ],
+            "employees": [
+              "email",
+              "employee_id",
+              "hire_date",
+              "name",
+              "status",
+              "termination_date",
+              "title"
+            ],
+            "products": [
+              "name",
+              "product_id"
+            ]
+          },
+          "write": []
+        }
+      },
+      "return_asset.py": {
+        "arguments": [
+          "--asset-id"
+        ],
+        "api_calls": [
+          "api.return_asset"
+        ],
+        "output_keys": [
+          "assignment"
+        ],
+        "state_values": [],
+        "numbers": [],
+        "rules": [],
+        "data": {
+          "runs": 5,
+          "read": {
+            "asset_assignments": [
+              "asset_id",
+              "assigned_at",
+              "assignment_id",
+              "employee_id",
+              "returned_at"
+            ],
+            "assets": [
+              "acquired_date",
+              "asset_id",
+              "assigned_to",
+              "product_id",
+              "serial_no",
+              "status"
+            ],
+            "departments": [
+              "department_id",
+              "name"
+            ],
+            "employee_departments": [
+              "department_id",
+              "employee_id",
+              "end_date",
+              "start_date"
+            ],
+            "employees": [
+              "email",
+              "employee_id",
+              "hire_date",
+              "name",
+              "status",
+              "termination_date",
+              "title"
+            ],
+            "inventory": [
+              "product_id",
+              "quantity_on_hand"
+            ]
+          },
+          "write": [
+            "asset_assignments",
+            "assets",
+            "audit_logs",
+            "inventory"
+          ]
+        }
+      }
+    }
+  },
+  "budget-check": {
+    "description": "부서의 연간 예산, 집행액, 잔액을 조회하고 구매 금액이 잔액 안에 들어오는지 확인한다. 예산을 묻는 요청과 구매 요청을 만들기 전 확인에 사용한다.",
+    "instructions": {
+      "terms": [],
+      "policies": [
+        "R005"
+      ],
+      "mentions_skills": [
+        "employee-identification"
+      ],
+      "identifiers": [
+        "false",
+        "within_budget"
+      ]
+    },
+    "scripts": {
+      "check_budget.py": {
+        "arguments": [
+          "--department-id",
+          "--amount"
+        ],
+        "api_calls": [
+          "api.get_budget"
+        ],
+        "output_keys": [
+          "department_id",
+          "fiscal_year",
+          "remaining_amount",
+          "spent_amount",
+          "total_amount"
+        ],
+        "state_values": [],
+        "numbers": [],
+        "rules": [
+          "R005"
+        ],
+        "data": {
+          "runs": 41,
+          "read": {
+            "budgets": [
+              "budget_id",
+              "department_id",
+              "fiscal_year",
+              "spent_amount",
+              "total_amount"
+            ],
+            "departments": [
+              "department_id",
+              "manager_id",
+              "name",
+              "parent_id"
+            ]
+          },
+          "write": []
+        }
+      }
+    }
+  },
+  "employee-identification": {
+    "description": "이름, 부서, 입사 예정 여부로 온토상사 직원을 찾아 직원 ID를 확정한다. 요청에 사람 이름이 나오거나 \"개발팀 입사자\"처럼 직원을 가리키는 표현이 있을 때, 다른 업무를 처리하기 전에 먼저 사용한다.",
+    "instructions": {
+      "terms": [],
+      "policies": [],
+      "mentions_skills": [],
+      "identifiers": [
+        "count",
+        "departments",
+        "status",
+        "termination_date"
+      ]
+    },
+    "scripts": {
+      "find_employee.py": {
+        "arguments": [
+          "--name",
+          "--department",
+          "--upcoming"
+        ],
+        "api_calls": [
+          "api.find_departments",
+          "api.find_employees",
+          "api.list_department_members"
+        ],
+        "output_keys": [
+          "count",
+          "department_id",
+          "departments",
+          "employee_id",
+          "employees",
+          "hire_date",
+          "name",
+          "note",
+          "start_date",
+          "status",
+          "title"
+        ],
+        "state_values": [
+          "PREHIRE"
+        ],
+        "numbers": [],
+        "rules": [],
+        "data": {
+          "runs": 66,
+          "read": {
+            "departments": [
+              "department_id",
+              "manager_id",
+              "name",
+              "parent_id"
+            ],
+            "employee_departments": [
+              "department_id",
+              "employee_id",
+              "end_date",
+              "start_date"
+            ],
+            "employees": [
+              "email",
+              "employee_id",
+              "hire_date",
+              "name",
+              "status",
+              "termination_date",
+              "title"
+            ]
+          },
+          "write": []
+        }
+      }
+    }
+  },
+  "purchase-request": {
+    "description": "재고가 부족한 제품의 구매 요청을 만들고 승인 요청까지 올린다. \"구매 요청해 주세요\", \"부족한 수량만 사 주세요\"처럼 구매가 필요한 요청에 사용한다. 승인권자는 approver-selection, 예산은 budget-check Skill로 먼저 확인한다.",
+    "instructions": {
+      "terms": [],
+      "policies": [
+        "R001",
+        "R005",
+        "R007"
+      ],
+      "mentions_skills": [
+        "approver-selection",
+        "budget-check",
+        "stock-check"
+      ],
+      "identifiers": [
+        "duplicate",
+        "shortage_amount",
+        "shortage_quantity",
+        "true"
+      ]
+    },
+    "scripts": {
+      "calc_shortage.py": {
+        "arguments": [
+          "--product-id",
+          "--needed"
+        ],
+        "api_calls": [
+          "api.BusinessError",
+          "api.get_inventory",
+          "api.list_products"
+        ],
+        "output_keys": [
+          "name",
+          "needed_quantity",
+          "product_id",
+          "shortage_amount",
+          "shortage_quantity",
+          "stock_quantity",
+          "unit_price"
+        ],
+        "state_values": [],
+        "numbers": [],
+        "rules": [
+          "R001"
+        ],
+        "data": {
+          "runs": 51,
+          "read": {
+            "inventory": [
+              "location",
+              "product_id",
+              "quantity_on_hand"
+            ],
+            "products": [
+              "category",
+              "name",
+              "product_id",
+              "tracking",
+              "unit_price"
+            ]
+          },
+          "write": []
+        }
+      },
+      "create_request.py": {
+        "arguments": [
+          "--requester-id",
+          "--product-id",
+          "--quantity",
+          "--approver-id",
+          "--reason"
+        ],
+        "api_calls": [
+          "api.BusinessError",
+          "api.create_purchase_request",
+          "api.list_purchase_requests",
+          "api.submit_purchase_request"
+        ],
+        "output_keys": [
+          "duplicate",
+          "request"
+        ],
+        "state_values": [
+          "DRAFT",
+          "PENDING"
+        ],
+        "numbers": [],
+        "rules": [
+          "(정책에 없는 규칙)",
+          "R007"
+        ],
+        "data": {
+          "runs": 28,
+          "read": {
+            "departments": [
+              "department_id",
+              "name"
+            ],
+            "employee_departments": [
+              "department_id",
+              "employee_id",
+              "end_date",
+              "start_date"
+            ],
+            "employees": [
+              "email",
+              "employee_id",
+              "hire_date",
+              "name",
+              "status",
+              "termination_date",
+              "title"
+            ],
+            "products": [
+              "category",
+              "name",
+              "product_id",
+              "tracking",
+              "unit_price"
+            ],
+            "purchase_requests": [
+              "approver_id",
+              "created_at",
+              "department_id",
+              "product_id",
+              "quantity",
+              "reason",
+              "request_id",
+              "requester_id",
+              "status",
+              "total_amount",
+              "unit_price"
+            ]
+          },
+          "write": [
+            "audit_logs",
+            "purchase_requests"
+          ]
+        }
+      }
+    }
+  },
+  "purchase-status": {
+    "description": "구매 요청의 진행 상태와 승인 이력을 조회한다. \"지난번 요청 어떻게 됐나\", \"승인됐나\"처럼 이미 올린 구매 요청을 묻는 요청에 사용한다.",
+    "instructions": {
+      "terms": [],
+      "policies": [],
+      "mentions_skills": [],
+      "identifiers": [
+        "approver_name",
+        "product_name"
+      ]
+    },
+    "scripts": {
+      "purchase_status.py": {
+        "arguments": [
+          "--request-id",
+          "--requester-id"
+        ],
+        "api_calls": [
+          "api.get_employee",
+          "api.get_purchase_request",
+          "api.list_products",
+          "api.list_purchase_requests"
+        ],
+        "output_keys": [
+          "count",
+          "requests"
+        ],
+        "state_values": [],
+        "numbers": [],
+        "rules": [],
+        "data": {
+          "runs": 5,
+          "read": {
+            "approvals": [
+              "approval_id",
+              "approver_id",
+              "comment",
+              "decided_at",
+              "decision",
+              "request_id"
+            ],
+            "departments": [
+              "department_id",
+              "name"
+            ],
+            "employee_departments": [
+              "department_id",
+              "employee_id",
+              "end_date",
+              "start_date"
+            ],
+            "employees": [
+              "email",
+              "employee_id",
+              "hire_date",
+              "name",
+              "status",
+              "termination_date",
+              "title"
+            ],
+            "products": [
+              "category",
+              "name",
+              "product_id",
+              "tracking",
+              "unit_price"
+            ],
+            "purchase_requests": [
+              "approver_id",
+              "created_at",
+              "department_id",
+              "product_id",
+              "quantity",
+              "reason",
+              "request_id",
+              "requester_id",
+              "status",
+              "total_amount",
+              "unit_price"
+            ]
+          },
+          "write": []
+        }
+      }
+    }
+  },
+  "stock-check": {
+    "description": "제품의 창고 재고와 가용재고를 조회한다. \"재고가 몇 대인가\", \"몇 대 남았나\", \"쓸 수 있는 장비가 있나\"처럼 수량을 묻는 요청에 사용한다.",
+    "instructions": {
+      "terms": [
+        {
+          "term": "창고 수량",
+          "key": "quantity_on_hand",
+          "definition": "창고에 보관 중인 수량"
+        },
+        {
+          "term": "예약 수량",
+          "key": "reserved_quantity",
+          "definition": "진행 중인 예약이 걸린 수량"
+        },
+        {
+          "term": "가용재고",
+          "key": "available_quantity",
+          "definition": "창고 수량에서 예약 수량을 뺀 수량"
+        }
+      ],
+      "policies": [],
+      "mentions_skills": [],
+      "identifiers": [
+        "available_quantity",
+        "quantity_on_hand",
+        "reserved_quantity"
+      ]
+    },
+    "scripts": {
+      "check_stock.py": {
+        "arguments": [
+          "--product"
+        ],
+        "api_calls": [
+          "api.get_inventory",
+          "api.list_products",
+          "api.list_reservations"
+        ],
+        "output_keys": [
+          "available_quantity",
+          "count",
+          "name",
+          "product_id",
+          "quantity_on_hand",
+          "reserved_quantity",
+          "stocks"
+        ],
+        "state_values": [
+          "ACTIVE"
+        ],
+        "numbers": [],
+        "rules": [
+          "(정책에 없는 규칙)"
+        ],
+        "data": {
+          "runs": 95,
+          "read": {
+            "assets": [
+              "asset_id",
+              "product_id"
+            ],
+            "inventory": [
+              "location",
+              "product_id",
+              "quantity_on_hand"
+            ],
+            "products": [
+              "category",
+              "name",
+              "product_id",
+              "tracking",
+              "unit_price"
+            ],
+            "reservations": [
+              "asset_id",
+              "end_at",
+              "purpose",
+              "reservation_id",
+              "reserved_for",
+              "start_at",
+              "status"
+            ]
+          },
+          "write": []
+        }
+      }
+    }
+  }
+}

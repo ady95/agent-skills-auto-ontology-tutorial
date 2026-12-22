@@ -82,6 +82,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="에이전트 자동 평가")
     parser.add_argument("--case", action="append", help="실행할 사례 ID (여러 번 지정 가능)")
     parser.add_argument("--category", choices=["normal", "exception", "boundary"])
+    parser.add_argument("--cases", metavar="FILE", help="기준 사례 대신 실행할 사례 파일 (형식은 cases.yaml과 같다)")
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--label", default="latest", help="결과 파일 이름")
     parser.add_argument("--variant", help="skills/business 대신 평가할 Skill 변형 이름")
@@ -90,7 +91,7 @@ def main() -> int:
                         help="에이전트를 다시 실행하지 않고 저장된 결과에 성공 조건만 다시 적용한다")
     args = parser.parse_args()
 
-    cases = load_cases()
+    cases = load_cases(Path(args.cases).resolve()) if args.cases else load_cases()
     if args.recheck:
         return recheck(args.recheck, {case["id"]: case for case in cases})
     if args.case:

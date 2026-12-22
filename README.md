@@ -4,7 +4,7 @@
 
 위키독스 도서 『Agent Skills 기반 Auto Ontology 따라하기 — AI 에이전트의 업무 경험을 활용한 기업 온톨로지 자동설계 및 구축 전략』의 예제 코드 저장소입니다.
 
-> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v3.0`(실행 기록과 평가)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
+> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v3.5`(지식 후보 등록부)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
 
 ## 무엇을 만드는가
 
@@ -123,6 +123,33 @@ python -m pytest tests/test_evaluation.py -q                # LLM 불필요
 
 저자의 측정에서는 실행 105회 가운데 65회가 성공 조건을 통과했습니다(사례당 5회, 모델 gpt-6.1-terra). 실패한 사례와 그 원인은 [검증 보고서](docs/validation_report_v3.0.md)에 있습니다. 모델과 실행에 따라 횟수는 달라질 수 있습니다.
 
+## 지식 후보 등록부 (v3.5)
+
+Skill의 지침과 코드, v3.0의 실행 기록, 업무 DB에서 지식 후보를 찾아 등록부로 정리합니다. 8개 Skill의 원본은 여전히 v2.0과 같습니다. 고친 Skill은 평가할 때만 사본(변형)으로 만듭니다.
+
+```bash
+python -m auto_ontology.skill_analyzer --stock      # 세 Skill이 같은 재고를 몇 대로 세는지 비교
+python -m auto_ontology.impact                      # 지식 하나를 바꿀 때 살펴봐야 할 파일 수
+python -m auto_ontology.trace_analyzer --flow --joins --patterns --hidden
+python -m auto_ontology.counterexamples             # 후보를 업무 DB에 대 보고 반례 찾기
+python -m auto_ontology.registry                    # 지식 후보 등록부의 우선순위 표
+python -m pytest tests/test_auto_ontology.py -q     # 여기까지 LLM 불필요
+```
+
+| 명령 | 하는 일 |
+|---|---|
+| `python -m auto_ontology.skill_analyzer` | SKILL.md와 스크립트에서 용어, 정책 번호, 입출력 항목, 상태값, 읽고 쓰는 테이블을 모음 |
+| `python -m auto_ontology.trace_analyzer` | 저장된 실행 기록 105건에서 식별자의 흐름, JOIN 관계, 호출 순서, 숨겨진 객체 후보를 찾음 |
+| `python -m auto_ontology.knowledge_extractor concepts` | LLM으로 Skill의 개념 후보를 뽑고 근거 인용문이 원문에 있는지 확인 |
+| `python -m auto_ontology.knowledge_extractor rules` | LLM으로 담당자 메모에서 정책에 없는 판단 기준 후보를 뽑음 |
+| `python -m evaluation.run_eval --variant shared-stock` | 세 Skill이 공통 함수 `business_system.stock.available_stock`을 쓰는 사본으로 평가 |
+| `python -m evaluation.run_eval --cases datasets/evaluations/failures.yaml` | 실패 재현 사례 4건 실행 |
+| `python -m auto_ontology.registry --check` | 등록부 형식 검사. 승인자 없는 승인 같은 문제가 있으면 종료 코드 1 |
+
+실행 기록은 `datasets/traces/v3.0-baseline.json.gz`에 들어 있어(이름과 이메일은 가려져 있습니다) 평가를 다시 돌리지 않아도 분석할 수 있습니다. 등록부는 [knowledge/candidates/registry.yaml](knowledge/candidates/registry.yaml)입니다.
+
+저자의 측정에서는 재고 계산을 공통 함수 하나로 모은 것만으로 통과 횟수가 105회 중 65회에서 90회로 늘었습니다(모델 gpt-6.1-terra, 사례당 5회). 실패하던 사례 8개 가운데 5개가 해결되었고, 겸직자의 비용 부담 부서, 진행 중인 요청의 확인, 일부 배정 절차와 관련된 3개는 그대로 남았습니다. 등록부의 후보 12개는 모두 후보이며, 현업 책임자의 승인을 거친 것은 없습니다.
+
 ## 실습 태그
 
 각 단계의 완성 코드는 Git 태그로 제공할 예정입니다. 태그마다 DB 초기화 방법, 재현 명령, 정답 데이터, 예상 결과가 포함됩니다.
@@ -150,6 +177,7 @@ python -m pytest tests/test_evaluation.py -q                # LLM 불필요
 │   └── ontology-engineering/  온톨로지 관리용 Skills (후보 추출, 변경 제안)
 ├── traces/               에이전트 실행 기록
 ├── evaluation/           자동 평가와 회귀 테스트
+├── auto_ontology/        Skill과 실행 기록에서 지식 후보를 찾는 분석 도구
 ├── knowledge/            지식 후보 등록부, 용어집, 출처 기록
 ├── ontology/             개념, 관계, 액션, 원천 데이터 매핑
 ├── policies/             승인·예산 등 업무 정책

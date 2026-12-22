@@ -44,3 +44,145 @@ def build(name: str) -> Path:
     shutil.copytree(SOURCE, folder, ignore=shutil.ignore_patterns("__pycache__"))
     VARIANTS[name](folder)
     return folder
+
+
+# --- shared-stock: 세 Skill이 공통 함수 하나로 재고를 센다 (v3.5) -----------------
+
+_HEADER = '''"""{doc}"""
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+
+from business_system import stock
+from business_system.script_support import note_rule, run
+
+
+def _note(result: dict) -> None:
+    excluded = result["excluded"]
+    note_rule("R008", "고장 또는 수리 중인 자산은 배정하지 않는다.", f"{{excluded['not_normal']}}대 제외")
+    note_rule("R002", "요청 기간과 겹치는 예약이 있는 자산은 제외한다.",
+              f"기준일 {{result['as_of']}}에 예약이 걸린 {{excluded['reserved']}}대 제외")
+
+'''
+
+_CHECK_STOCK = _HEADER.format(doc="제품의 창고 수량과 기준일의 가용재고를 조회한다. (공통 함수 사용)") + '''
+def main() -> dict:
+    from business_system import api
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--product", required=True, help="제품 이름 또는 제품 ID")
+    parser.add_argument("--date", help="기준일 (YYYY-MM-DD). 생략하면 오늘")
+    args = parser.parse_args()
+
+    products = api.list_products(args.product)
+    if not products:
+        products = [p for p in api.list_products("") if p["product_id"] == args.product]
+    stocks = []
+    for product in products:
+        result = stock.available_stock(product["product_id"], args.date)
+        _note(result)
+        stocks.append({
+            "product_id": result["product_id"],
+            "name": result["name"],
+            "as_of": result["as_of"],
+            "quantity_on_hand": result["quantity_on_hand"],
+            "reserved_quantity": result["excluded"]["reserved"],
+            "not_normal_quantity": result["excluded"]["not_normal"],
+            "available_quantity": result["available_quantity"],
+        })
+    return {"count": len(stocks), "stocks": stocks}
+
+
+if __name__ == "__main__":
+    run(main)
+'''
+
+_FIND_ASSIGNABLE = _HEADER.format(doc="기준일에 배정할 수 있는 장비를 고른다. (공통 함수 사용)") + '''
+def main() -> dict:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--product-id", required=True)
+    parser.add_argument("--count", type=int, default=1)
+    parser.add_argument("--date", help="기준일 (YYYY-MM-DD). 생략하면 오늘")
+    args = parser.parse_args()
+
+    result = stock.available_stock(args.product_id, args.date)
+    _note(result)
+    return {
+        "product_id": args.product_id,
+        "as_of": result["as_of"],
+        "warehouse_quantity": result["quantity_on_hand"],
+        "assignable_quantity": result["available_quantity"],
+        "requested_quantity": args.count,
+        "enough": result["available_quantity"] >= args.count,
+        "candidates": result["asset_ids"][:args.count],
+    }
+
+
+if __name__ == "__main__":
+    run(main)
+'''
+
+_CALC_SHORTAGE = _HEADER.format(doc="필요 수량에서 기준일의 가용재고를 빼 구매할 수량과 금액을 계산한다. (공통 함수 사용)") + '''
+def main() -> dict:
+    from business_system import api
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--product-id", required=True)
+    parser.add_argument("--needed", type=int, required=True)
+    parser.add_argument("--date", help="기준일 (YYYY-MM-DD). 생략하면 오늘")
+    args = parser.parse_args()
+
+    result = stock.available_stock(args.product_id, args.date)
+    _note(result)
+    unit_price = next(p["unit_price"] for p in api.list_products("") if p["product_id"] == args.product_id)
+    available = result["available_quantity"]
+    shortage = max(args.needed - available, 0)
+    note_rule("R001", "배정 가능한 기존 자산을 우선 사용한다.",
+              f"필요 {args.needed} - 가용재고 {available} = 부족 {shortage}")
+    return {
+        "product_id": args.product_id,
+        "name": result["name"],
+        "as_of": result["as_of"],
+        "needed_quantity": args.needed,
+        "stock_quantity": available,
+        "shortage_quantity": shortage,
+        "unit_price": unit_price,
+        "shortage_amount": shortage * unit_price,
+    }
+
+
+if __name__ == "__main__":
+    run(main)
+'''
+
+
+def shared_stock(folder: Path) -> None:
+    """세 Skill의 재고 계산을 business_system.stock.available_stock 하나로 바꾼다."""
+    for skill, script, text in (("stock-check", "check_stock.py", _CHECK_STOCK),
+                                ("asset-assignment", "find_assignable.py", _FIND_ASSIGNABLE),
+                                ("purchase-request", "calc_shortage.py", _CALC_SHORTAGE)):
+        (folder / skill / "scripts" / script).write_text(text, encoding="utf-8", newline="\n")
+
+    _replace(folder / "stock-check" / "SKILL.md",
+             "   scripts/check_stock.py --product 노트북\n   ```\n",
+             "   scripts/check_stock.py --product 노트북\n   scripts/check_stock.py --product 노트북 --date 2027-03-16\n   ```\n\n"
+             "   특정 날짜를 기준으로 물으면 `--date`에 그 날짜를 준다. 생략하면 오늘 기준이다.\n")
+    _replace(folder / "stock-check" / "SKILL.md",
+             "- 가용재고(`available_quantity`): 창고 수량에서 예약 수량을 뺀 수량",
+             "- 사용 불가 수량(`not_normal_quantity`): 고장 또는 수리 중인 수량\n"
+             "- 가용재고(`available_quantity`): 기준일에 쓸 수 있는 수량. 정상 상태이고 배정되지 않았으며 "
+             "기준일에 걸린 예약이 없는 장비의 수")
+    _replace(folder / "stock-check" / "SKILL.md",
+             "- 예약 수량(`reserved_quantity`): 진행 중인 예약이 걸린 수량",
+             "- 예약 수량(`reserved_quantity`): 기준일에 예약이 걸려 있는 수량")
+    _replace(folder / "asset-assignment" / "SKILL.md",
+             "- 고장(BROKEN) 또는 수리 중(REPAIR)인 장비는 배정하지 않는다. `find_assignable.py`가 걸러 준다. (정책 R008)",
+             "- 고장(BROKEN) 또는 수리 중(REPAIR)인 장비와 기준일에 예약이 걸린 장비는 배정하지 않는다. "
+             "`find_assignable.py`가 걸러 준다. (정책 R002, R008)\n"
+             "- 장비를 쓰기 시작할 날짜가 정해져 있으면 `find_assignable.py`에 `--date`로 준다.")
+
+
+VARIANTS["shared-stock"] = shared_stock

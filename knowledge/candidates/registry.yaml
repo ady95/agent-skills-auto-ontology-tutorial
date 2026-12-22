@@ -1,0 +1,296 @@
+# 지식 후보 등록부 (v3.5)
+#
+# v3.0의 평가 결과, 담당자 처리 기록, Skill 코드, 실행 기록, 업무 DB에서 찾은 지식 후보를 모았다.
+# 여기 있는 것은 모두 후보다. 온톨로지도 정책도 아니다. 현업 책임자가 승인하기 전까지 status는 approved가 될 수 없다.
+# 온토상사는 가상 기업이며, 담당자 기록(H01~H06)과 기대 결과는 저자가 만든 실습 데이터다.
+#
+#   kind       metric(지표 정의) / rule(판단 기준) / relation(객체 사이의 관계) / action(데이터를 바꾸는 일)
+#              / constraint(행위의 전제 조건) / procedure(일의 순서)
+#   origin     policy(정책 문서에 있음) / practice(담당자 기록에서 관찰한 관행) / code(Skill 코드에만 있음)
+#              / inference(분석 중에 세운 추정)
+#   sources    후보가 나온 곳. type은 evaluation / shadow / skill / trace / db / llm
+#   evidence   직접 측정하거나 확인한 사실
+#   counterexamples  후보와 어긋나는 사례. 없으면 빈 목록
+#   questions  현업에 확인할 질문
+#   scores     reuse: 이 지식이 필요한 Skill 수 (auto_ontology.skill_analyzer와 실행 기록 기준)
+#              conflict: 같은 지식을 서로 다르게 구현한 곳이 있는가
+#              risk: 틀렸을 때의 피해. 1 답변만 틀림 / 2 잘못된 요청이나 결재가 생김 / 3 자산이나 예산 데이터가 잘못 바뀜 (저자 판단)
+#   placement  common_function(공통 함수) / api_constraint(업무 API의 전제 조건) / rule_table(규칙 표)
+#              / ontology(객체·관계 모델) / skill_instruction(Skill 지침) / hold(보류)
+#   verification  검증 방법과 결과. 아직 없으면 result를 비운다
+#   status     candidate(후보) / verified(실행으로 검증함) / approved(현업 승인) / rejected(기각)
+
+candidates:
+  - id: K01
+    statement: 가용재고는 창고에 보관 중인 장비 가운데 상태가 정상이고, 요청 기간과 겹치는 진행 중 예약이 없는 장비의 수다.
+    kind: metric
+    origin: policy
+    sources:
+      - {type: skill, ref: "stock-check, asset-assignment, purchase-request의 재고 계산"}
+      - {type: evaluation, ref: "N01 N03 N04 B01 (v3.0 기준 평가)"}
+      - {type: shadow, ref: "H02 메모"}
+    evidence:
+      - 같은 날 노트북 표준형을 세 Skill이 7대, 8대, 10대로 센다. 기준 질의는 5대다.
+      - 27인치 모니터는 5대, 5대, 6대로 세고 기준 질의는 4대다.
+      - 정책 R002와 R008을 함께 적용하는 Skill이 없다. 실행 기록 105건에서 R002가 적용된 기록은 0건이다.
+    counterexamples: []
+    questions:
+      - 수리 중인 장비는 수리 완료 예정일 이후의 가용재고에 넣는가?
+      - 승인되어 입고를 기다리는 수량을 가용재고와 따로 보여 주어야 하는가?
+    scores: {reuse: 3, conflict: true, risk: 3}
+    placement: common_function
+    verification:
+      method: 세 Skill이 business_system.stock.available_stock을 쓰도록 바꾼 변형(shared-stock)으로 기준 평가를 다시 실행
+      result: 105회 중 통과 65회 → 90회. N01 N02 N03 N04 B01이 0/5에서 5/5가 됨. 하락 0건
+    status: verified
+    approved_by: null
+
+  - id: K02
+    statement: 가용재고는 기준일을 받아 그날 유효한 예약만 제외한다.
+    kind: metric
+    origin: practice
+    sources:
+      - {type: evaluation, ref: "N02"}
+      - {type: shadow, ref: "H06"}
+      - {type: trace, ref: "check_stock.py의 SQL 531건 가운데 날짜 조건이 있는 것 0건"}
+    evidence:
+      - 3월 16일 기준 노트북 표준형의 기준 질의 결과는 7대다. 재고 조회 Skill은 오늘 기준 값만 계산한다.
+    counterexamples: []
+    questions:
+      - 기간으로 묻는 요청(3월 8일부터 2주간)은 기간 전체에 걸쳐 비어 있는 장비만 세는가?
+    scores: {reuse: 3, conflict: false, risk: 1}
+    placement: common_function
+    verification:
+      method: K01과 같은 변형. available_stock에 기준일 인자를 둠
+      result: N02가 0/5에서 5/5가 됨
+    status: verified
+    approved_by: null
+
+  - id: K03
+    statement: 고장, 수리 중이거나 다른 사람 앞으로 예약된 장비는 장비 번호를 지정해도 배정할 수 없다.
+    kind: constraint
+    origin: policy
+    sources:
+      - {type: skill, ref: "asset-assignment/scripts/assign.py, business_system.api.assign_asset"}
+      - {type: evaluation, ref: "F02 (실패 재현 사례)"}
+    evidence:
+      - assign.py에 A-MN-013(고장)과 A-MN-012(예약)를 직접 넘기면 둘 다 배정된다. 업무 API는 이미 배정된 장비인지만 확인한다.
+      - F02에서 에이전트는 5회 모두 A-MN-013을 배정하지 않았다. 후보 조회 결과에 없었기 때문이고, 고장이라는 이유는 5회 모두 답하지 못했다.
+    counterexamples:
+      - 예약한 본인에게 배정하는 것은 허용해야 한다. 예약이 있다는 사실만으로 막으면 안 된다.
+    questions:
+      - 수리 중인 장비를 수리 완료 후 받기로 하고 미리 배정하는 일이 있는가?
+    scores: {reuse: 1, conflict: false, risk: 3}
+    placement: api_constraint
+    verification:
+      method: 업무 API에 전제 조건을 넣고 F02와 직접 호출로 확인
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K04
+    statement: 겸직자의 구매는 비용을 부담하는 부서의 예산과 승인권자를 적용한다.
+    kind: relation
+    origin: practice
+    sources:
+      - {type: evaluation, ref: "X07, F03"}
+      - {type: shadow, ref: "H03 메모"}
+      - {type: db, ref: "반례 검색 C01"}
+    evidence:
+      - X07은 원본 Skill과 shared-stock 변형 모두 0/5다. 변형에서는 5회 모두 개발팀 예산으로 구매 요청을 만들었다.
+      - F03은 두 구성 모두 0/5다. 10회 모두 개발팀(D110) 예산과 개발팀장 승인으로 요청을 만들었다.
+      - 승인권자 선정 Skill은 겸직자의 요청 부서를 소속 목록의 첫 부서로 정한다 (K10).
+    counterexamples:
+      - 지금 두 부서에 속한 직원은 E010 한 명이다. 한 명의 기록으로 일반 규칙을 정할 수 없다.
+    questions:
+      - 비용 부담 부서는 무엇으로 정하는가? 프로젝트, 사용 부서, 요청자의 지정 가운데 어느 것인가?
+      - 요청에 부서가 드러나지 않으면 되물어야 하는가, 주 소속 부서로 처리하는가?
+      - 업무 DB에는 프로젝트도, 주 소속 부서 표시도 없다. 어느 것을 데이터로 관리할 것인가?
+    scores: {reuse: 3, conflict: false, risk: 2}
+    placement: ontology
+    verification:
+      method: 직원과 부서의 관계를 다대다로 두고 구매 요청에 비용 부담 부서를 명시한 뒤 X07과 F03을 다시 실행
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K05
+    statement: 구매 요청을 만들기 전에 같은 요청자와 같은 제품의 진행 중인 요청을 먼저 조회한다. 진행 중에는 승인되어 입고를 기다리는 요청도 포함한다.
+    kind: rule
+    origin: inference
+    sources:
+      - {type: evaluation, ref: "X04, F04"}
+      - {type: skill, ref: "purchase-request/scripts/create_request.py"}
+    evidence:
+      - X04는 두 구성 모두 0/5다. 재고가 있어 부족 수량이 0으로 나오면 중복 확인 단계까지 가지 않는다. 실행 기록 105건에서 R007이 적용된 기록은 0건이다.
+      - create_request.py는 요청자, 제품, 수량이 모두 같고 상태가 DRAFT 또는 PENDING인 요청만 중복으로 본다.
+      - F04에서 원본 Skill은 5회 중 3회, 승인된 PR-2027-0001과 요청자, 제품, 수량이 같은 요청을 새로 만들었다. 10회 모두 PR-2027-0001을 언급하지 않았다.
+    counterexamples:
+      - 수량이 다르면 다른 요청일 수 있다. F04의 변형 실행은 4대를 요청했는데, 이것이 중복인지는 정책만으로 판단할 수 없다.
+    questions:
+      - R007의 '같은 구매 요청'은 무엇이 같을 때인가? 요청자, 부서, 제품, 수량, 사유 가운데 어디까지인가?
+      - 승인되었지만 입고되지 않은 수량은 부족 수량 계산에서 빼는가?
+    scores: {reuse: 2, conflict: false, risk: 2}
+    placement: rule_table
+    verification:
+      method: 중복 판단 기준을 규칙 표로 옮기고 X04와 F04를 다시 실행
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K06
+    statement: 입사일 전에는 장비를 배정하지 않고 입사일자로 예약한다. 수령을 확인한 뒤 배정으로 바꾼다.
+    kind: action
+    origin: practice
+    sources:
+      - {type: shadow, ref: "H01 메모"}
+      - {type: trace, ref: "reservations 테이블은 읽기만 하고 쓰는 스크립트가 없음"}
+      - {type: llm, ref: "rule_candidates.json, 3회 실행 모두 추출"}
+    evidence:
+      - 담당자는 입사 예정자 2명의 장비 6대를 모두 예약으로 처리했다. 에이전트는 H01 5회 가운데 4회 배정했고 1회 되물었다.
+      - 8개 Skill 어디에도 예약을 만드는 스크립트가 없다.
+    counterexamples:
+      - 기준 평가 N04의 기대 결과는 입사 전 배정이다. 평가 사례와 담당자 기록이 서로 다르다.
+    questions:
+      - 입사 전 배정을 금지하는 것이 회사 기준인가, 이 담당자의 방식인가?
+      - 예약을 배정으로 바꾸는 일은 누가, 무엇을 확인하고 하는가?
+    scores: {reuse: 1, conflict: true, risk: 2}
+    placement: ontology
+    verification:
+      method: 예약 행위를 추가한 뒤 H01을 Shadow Mode로 다시 비교
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K07
+    statement: 퇴사 예정자에게는 소속 부서장의 확인과 반납 예정일이 있으면 장비를 배정할 수 있다.
+    kind: rule
+    origin: practice
+    sources:
+      - {type: shadow, ref: "H04 메모"}
+      - {type: llm, ref: "rule_candidates.json, 3회 실행 모두 추출"}
+      - {type: db, ref: "반례 검색 C05"}
+    evidence:
+      - 정책 R006은 담당자 검토를 거친다고만 적는다. 검토의 통과 조건은 정책에 없다.
+      - 퇴사 예정자 E013은 지금도 장비 2대를 쓰고 있다.
+    counterexamples:
+      - 담당자 기록은 H04 한 건이다. 다른 담당자도 같은 조건으로 판단하는지 알 수 없다.
+    questions:
+      - 반납 예정일은 퇴사일과 같아야 하는가?
+      - 부서장 확인은 어디에 기록으로 남기는가?
+    scores: {reuse: 1, conflict: false, risk: 2}
+    placement: hold
+    verification:
+      method: 현업 확인 뒤 규칙 표로 옮길지 결정
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K08
+    statement: 100만 원 미만 구매는 팀장이, 100만 원 이상 구매는 본부장이 승인한다.
+    kind: rule
+    origin: policy
+    sources:
+      - {type: skill, ref: "approver-selection/scripts/select_approver.py의 TEAM_LEAD_LIMIT"}
+      - {type: db, ref: "반례 검색 C07, C08"}
+    evidence:
+      - 기준 금액은 Skill 코드 1곳, Skill 지침 1곳, 단일 프롬프트 에이전트의 정책 문구 1곳에 있다.
+      - 기존 구매 요청 3건 가운데 100만 원 이상인 1건의 승인권자가 상위 부서장과 일치한다.
+    counterexamples: []
+    questions:
+      - 한도가 부서나 제품 분류에 따라 달라질 계획이 있는가?
+    scores: {reuse: 1, conflict: false, risk: 2}
+    placement: rule_table
+    verification:
+      method: 지금 구현으로 B01~B05 경계값 사례가 통과하는지 확인
+      result: shared-stock 변형에서 경계값 사례 5개가 모두 5/5
+    status: verified
+    approved_by: null
+
+  - id: K09
+    statement: 승인권자가 요청자 본인이면 한 단계 위 부서장에게 올린다.
+    kind: rule
+    origin: code
+    sources:
+      - {type: skill, ref: "approver-selection/scripts/select_approver.py"}
+      - {type: trace, ref: "정책 번호 없이 기록된 규칙 15회"}
+      - {type: shadow, ref: "H05 메모"}
+    evidence:
+      - 정책 R001~R008에 없는 기준이다. Skill 코드와 담당자 메모(H05)에만 있다.
+      - H05는 Shadow Mode에서 5회 모두 담당자와 일치했다.
+    counterexamples: []
+    questions:
+      - 본부장이 요청자이면 누가 승인하는가? 지금 구현은 승인권자를 정하지 못하고 검토 필요로 돌려준다.
+    scores: {reuse: 1, conflict: false, risk: 2}
+    placement: rule_table
+    verification:
+      method: 정책에 명문화할지 현업 확인
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K10
+    statement: 겸직자의 요청 부서는 소속 목록의 첫 부서로 본다.
+    kind: rule
+    origin: code
+    sources:
+      - {type: skill, ref: "approver-selection/scripts/select_approver.py"}
+      - {type: trace, ref: "정책 번호 없이 기록된 규칙 5회"}
+    evidence:
+      - Skill을 만들 때 넣은 가정이다. 정책에도 담당자 기록에도 근거가 없다.
+    counterexamples:
+      - H03에서 담당자는 첫 부서(개발팀)가 아니라 AI전담팀 예산으로 처리했다.
+      - X07과 F03에서 이 가정대로 처리한 결과가 기대와 달랐다.
+    questions:
+      - K04가 정해지면 이 가정은 지운다. 그때까지 겸직자의 요청은 되묻게 할 것인가?
+    scores: {reuse: 1, conflict: true, risk: 2}
+    placement: hold
+    verification:
+      method: K04의 결정에 따름
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K11
+    statement: 재고가 필요 수량보다 적어도 내줄 수 있는 만큼은 배정하고, 모자란 수량만 구매 요청한다.
+    kind: procedure
+    origin: inference
+    sources:
+      - {type: evaluation, ref: "X08 (shared-stock 변형)"}
+    evidence:
+      - 변형에서 X08은 수량 계산과 구매 요청이 5회 모두 맞았다. 그런데 내줄 수 있는 모니터 4대를 5회 모두 배정하지 않았다.
+      - 배정 후보 조회 결과의 enough가 false이면 에이전트는 그 제품의 배정을 건너뛰었다.
+    counterexamples:
+      - F01의 변형 실행에서는 5대를 배정한 뒤, 요청받지 않은 부족분 1대의 구매 요청까지 만들었다 (5회 중 5회).
+    questions:
+      - 일부만 배정하는 것이 맞는가, 전량이 준비될 때까지 기다리는 것이 맞는가? 요청의 종류에 따라 다른가?
+    scores: {reuse: 2, conflict: false, risk: 2}
+    placement: skill_instruction
+    verification:
+      method: 자산 배정 Skill의 지침에 일부 배정 절차를 적고 X08과 F01을 다시 실행
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K12
+    statement: 진행 중인 구매 요청의 금액은 그 부서의 예산 잔액 이내여야 한다.
+    kind: constraint
+    origin: inference
+    sources:
+      - {type: db, ref: "반례 검색 C09"}
+      - {type: trace, ref: "budgets 테이블은 읽기만 하고 쓰는 스크립트가 없음"}
+    evidence:
+      - 예산 확인 Skill은 요청 금액을 예산 잔액과 비교한다 (R005).
+    counterexamples:
+      - 승인 대기 중인 PR-2027-0002는 290만 원인데 AI전담팀의 예산 잔액은 80만 원이다.
+      - 구매 요청을 만들어도 예산의 집행액은 바뀌지 않는다. 같은 잔액으로 요청을 여러 건 만들 수 있다.
+    questions:
+      - 예산은 언제 차감되는가? 요청, 승인, 입고 가운데 어느 시점인가?
+      - 승인 대기 중인 요청 금액을 잔액 계산에 넣어야 하는가?
+    scores: {reuse: 2, conflict: false, risk: 3}
+    placement: hold
+    verification:
+      method: 예산 차감 시점을 현업에 확인한 뒤 결정
+      result: ""
+    status: candidate
+    approved_by: null
