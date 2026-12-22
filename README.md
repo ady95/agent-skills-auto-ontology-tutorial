@@ -16,7 +16,7 @@
 
 ## 시작하기
 
-Python 3.11 이상이 필요합니다. 고성능 GPU, Docker, 그래프 DB는 필요하지 않습니다.
+Python 3.12 이상이 필요합니다. 고성능 GPU, Docker, 그래프 DB는 필요하지 않습니다.
 
 ```bash
 git clone https://github.com/ady95/agent-skills-auto-ontology-tutorial.git
