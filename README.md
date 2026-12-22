@@ -4,7 +4,7 @@
 
 위키독스 도서 『Agent Skills 기반 Auto Ontology 따라하기 — AI 에이전트의 업무 경험을 활용한 기업 온톨로지 자동설계 및 구축 전략』의 예제 코드 저장소입니다.
 
-> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v1.0`(단일 프롬프트 에이전트)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
+> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v2.0`(8개 Skill 기반 에이전트)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
 
 ## 무엇을 만드는가
 
@@ -65,6 +65,38 @@ python -m agents.prompt_agent "요청 내용" --actor E002 --prompt policy
 ```bash
 python -m agents.prompt_agent.trials "요청 내용" --runs 5 --prompt basic
 ```
+
+## Skills 기반 에이전트 (v2.0)
+
+업무 지식을 8개의 [Agent Skills](https://agentskills.io/specification)로 나눈 에이전트입니다. 모델이 쓰는 도구는 Skill의 지침을 읽는 `load_skill`과 Skill의 스크립트를 실행하는 `run_skill_script` 두 개뿐입니다.
+
+```bash
+python -m agents.skills_agent "노트북 표준형 재고가 몇 대인가요?"
+python -m agents.skills_agent "요청 내용" --actor E002
+python -m agents.skills_agent.trials "요청 내용" --runs 5
+```
+
+Skill은 `skills/business/` 아래에 있습니다. 각 Skill은 `SKILL.md`(지침)와 `scripts/`(실행 코드)로 이루어집니다.
+
+| Skill | 하는 일 |
+|---|---|
+| `employee-identification` | 이름, 부서, 입사 예정 여부로 직원 찾기 |
+| `stock-check` | 창고 수량과 가용재고 조회 |
+| `budget-check` | 부서 예산과 잔액 확인 |
+| `purchase-status` | 구매 요청의 진행 상태 조회 |
+| `purchase-request` | 부족 수량 계산, 구매 요청 생성과 승인 요청 |
+| `approver-selection` | 금액과 부서로 승인권자 결정 |
+| `asset-assignment` | 배정할 장비 선택과 배정 |
+| `asset-return` | 사용 중인 장비 조회와 반납 |
+
+스크립트는 에이전트 없이 직접 실행할 수 있습니다. 데이터를 바꾸는 스크립트는 실행자를 환경 변수 `BUSINESS_ACTOR_ID`로 받습니다.
+
+```bash
+python skills/business/stock-check/scripts/check_stock.py --product 노트북
+python -m pytest tests/test_skills.py -q     # Skill 개별 검증 (LLM 불필요)
+```
+
+세 Skill은 재고를 일부러 서로 다르게 셉니다. 노트북 표준형을 재고 조회는 7대, 자산 배정은 8대, 구매 요청은 10대로 답합니다. 책의 12장과 17장이 이 차이를 다룹니다.
 
 ## 실습 태그
 

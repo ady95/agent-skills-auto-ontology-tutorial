@@ -105,6 +105,33 @@ def find_employees(name: str) -> list[dict]:
         return employees
 
 
+def list_department_members(department_id: str, include_upcoming: bool = False) -> list[dict]:
+    """부서의 현재 구성원을 조회한다. include_upcoming이 참이면 합류 예정자도 포함한다."""
+    with _session() as conn:
+        _require(conn, "departments", "department_id", department_id, "부서")
+        return _rows(
+            conn,
+            """
+            SELECT e.employee_id, e.name, e.title, e.status, e.hire_date, ed.start_date
+            FROM employee_departments AS ed
+            JOIN employees AS e ON e.employee_id = ed.employee_id
+            WHERE ed.department_id = ?
+              AND (ed.end_date IS NULL OR ed.end_date >= ?)
+              AND (ed.start_date <= ? OR ?)
+            ORDER BY e.employee_id
+            """,
+            (department_id, db.today(), db.today(), include_upcoming),
+        )
+
+
+def find_departments(name: str) -> list[dict]:
+    """이름으로 부서를 찾는다."""
+    with _session() as conn:
+        return _rows(
+            conn, "SELECT * FROM departments WHERE name LIKE ? ORDER BY department_id", (f"%{name}%",)
+        )
+
+
 def get_employee(employee_id: str) -> dict:
     """직원 한 명의 정보와 현재 소속 부서를 조회한다."""
     with _session() as conn:

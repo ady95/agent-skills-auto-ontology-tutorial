@@ -43,10 +43,13 @@ def db_changes() -> dict:
             "purchase_requests": [dict(row) for row in requests]}
 
 
-def run_once(request: str, actor_id: str, prompt: str) -> dict:
+def run_once(request: str, actor_id: str, prompt: str, agent: str = "prompt") -> dict:
     """새 DB에서 에이전트를 한 번 실행한다. (자식 프로세스에서 호출된다)"""
-    from agents.prompt_agent.agent import run_agent
+    import importlib
+
     from business_system.init_db import init_db
+
+    run_agent = importlib.import_module(f"agents.{agent}_agent.agent").run_agent
 
     init_db()
     outcome = run_agent(request, actor_id=actor_id, prompt=prompt)
@@ -59,7 +62,7 @@ def run_in_subprocess(index: int, args: argparse.Namespace) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         env = dict(os.environ, BUSINESS_DB=str(Path(folder) / "business.db"), PYTHONIOENCODING="utf-8")
         command = [sys.executable, "-m", "agents.prompt_agent.trials", args.request,
-                   "--actor", args.actor, "--prompt", args.prompt, "--child"]
+                   "--actor", args.actor, "--prompt", args.prompt, "--agent", args.agent, "--child"]
         done = subprocess.run(command, cwd=PROJECT_DIR, env=env, capture_output=True,
                               text=True, encoding="utf-8")
     if done.returncode != 0:
@@ -67,20 +70,21 @@ def run_in_subprocess(index: int, args: argparse.Namespace) -> dict:
     return {"run": index, **json.loads(done.stdout)}
 
 
-def main() -> int:
+def main(agent: str = "prompt") -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="단일 프롬프트 에이전트 반복 실행")
+    parser = argparse.ArgumentParser(description="에이전트 반복 실행")
     parser.add_argument("request")
     parser.add_argument("--actor", default="E012")
     parser.add_argument("--prompt", default="basic", choices=["basic", "policy"])
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--save", help="전체 결과를 저장할 JSON 파일 경로")
+    parser.add_argument("--agent", default=agent, choices=["prompt", "skills"], help=argparse.SUPPRESS)
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     if args.child:
-        print(json.dumps(run_once(args.request, args.actor, args.prompt), ensure_ascii=False))
+        print(json.dumps(run_once(args.request, args.actor, args.prompt, args.agent), ensure_ascii=False))
         return 0
 
     with ThreadPoolExecutor(max_workers=5) as pool:
