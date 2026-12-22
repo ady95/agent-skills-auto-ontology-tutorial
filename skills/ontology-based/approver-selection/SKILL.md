@@ -4,7 +4,7 @@ description: 구매 금액과 요청자의 부서로 구매 요청의 승인권�
 metadata:
   author: ontocorp-finance
   version: "2.0"
-  ontology: purchase-asset@1.0
+  ontology: purchase-asset@1.1
   ontology-refs: PurchaseRequest Department managed_by charged_to approver_level
 ---
 

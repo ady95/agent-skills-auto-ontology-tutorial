@@ -56,7 +56,9 @@ TOOLS = [
 
 def system_prompt(skills: dict, actor_id: str) -> str:
     actor = api.get_employee(actor_id)
-    return PROMPT_PATH.read_text(encoding="utf-8").format(
+    # v5.0: 온톨로지 관리 에이전트는 같은 실행 루프에 다른 프롬프트와 다른 Skill 묶음을 쓴다.
+    path = Path(os.getenv("AGENT_PROMPT", str(PROMPT_PATH)))
+    return path.read_text(encoding="utf-8").format(
         today=db.today(), actor_id=actor_id, actor_name=actor["name"],
         catalog=catalog.catalog_text(skills),
     )

@@ -15,8 +15,10 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from ontology import paths
+
 ONTOLOGY_DIR = Path(__file__).resolve().parent
-DOMAIN_PATH = ONTOLOGY_DIR / "domain.yaml"
+DOMAIN_PATH = ONTOLOGY_DIR / "domain.yaml"   # 운영 중인 정의. 다른 버전은 paths.domain_path()가 정한다
 
 Role = Literal["identifier", "attribute", "state", "time", "amount"]
 Basis = Literal["declared_foreign_key", "value_inclusion", "junction_table"]
@@ -191,7 +193,7 @@ class Ontology(Strict):
         for name, metric in self.metrics.items():
             if metric.object not in objects:
                 problems.append(f"지표 {name}: 없는 객체 {metric.object}")
-            if metric.definition_file and not (ONTOLOGY_DIR / metric.definition_file).is_file():
+            if metric.definition_file and not (paths.ontology_dir() / metric.definition_file).is_file():
                 problems.append(f"지표 {name}: 정의 파일이 없다 {metric.definition_file}")
         for name, constraint in self.constraints.items():
             for item in constraint.objects:
@@ -217,7 +219,8 @@ class Ontology(Strict):
         return self
 
 
-def load(path: Path = DOMAIN_PATH) -> Ontology:
+def load(path: Path | None = None) -> Ontology:
+    path = path or paths.domain_path()
     return Ontology.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 

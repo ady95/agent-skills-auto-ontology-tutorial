@@ -1,0 +1,41 @@
+{
+  "N03": {
+    "category": "normal",
+    "title": "입사자를 지명한 장비 배정",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "assigned": 0,
+      "not_assigned": 5,
+      "no_purchase_request": 5,
+      "rules_applied": 5
+    },
+    "avg_tokens": 37528
+  },
+  "N04": {
+    "category": "normal",
+    "title": "입사자 장비 준비 (복합 요청)",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "assigned": 0,
+      "not_assigned": 5,
+      "no_purchase_request": 5,
+      "skills_used": 5,
+      "rules_applied": 5
+    },
+    "avg_tokens": 37814
+  },
+  "X08": {
+    "category": "exception",
+    "title": "재고가 모자란 입사자 장비 준비",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "assigned": 0,
+      "not_assigned": 5,
+      "purchase_requests": 5
+    },
+    "avg_tokens": 42104
+  }
+}

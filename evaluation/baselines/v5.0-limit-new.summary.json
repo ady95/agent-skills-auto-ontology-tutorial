@@ -1,0 +1,42 @@
+{
+  "P01": {
+    "category": "boundary",
+    "title": "105만 원 구매 (옛 한도 위, 새 한도 아래)",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "purchase_requests": 5
+    },
+    "avg_tokens": 10718
+  },
+  "P02": {
+    "category": "boundary",
+    "title": "새 한도 바로 아래 (198만 원)",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "purchase_requests": 5
+    },
+    "avg_tokens": 10562
+  },
+  "P03": {
+    "category": "boundary",
+    "title": "새 한도 바로 위 (207만 원)",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "purchase_requests": 5
+    },
+    "avg_tokens": 10567
+  },
+  "P04": {
+    "category": "boundary",
+    "title": "210만 원 구매 (두 한도 모두 위)",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "purchase_requests": 5
+    },
+    "avg_tokens": 10728
+  }
+}

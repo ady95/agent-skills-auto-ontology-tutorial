@@ -1,0 +1,52 @@
+# 변경 제안서. 저자가 30-2의 실습에서 찾은 결함을 고치려고 직접 썼다.
+id: CP-0001
+title: 배정 행위에서 날짜를 없애고 예약 행위를 더한다
+kind: fix                      # fix(결함 수정) / addition(새 정의) / policy(정책 변경) / practice(관행의 반영)
+written_by: 저자
+from_version: "1.0"
+to_version: "1.1"
+
+motivation: >
+  assign_asset에 start_date를 주면 그 날짜의 가용재고로 확인하고 배정은 지금 한다.
+  확인하는 시점과 바뀌는 시점이 다르다. 3월 15일까지 예약된 A-LT-004가 start_date=2027-03-16으로
+  오늘 배정된다. 나중에 쓸 장비를 지금 잡아 두는 일은 배정이 아니라 예약이다.
+
+evidence:
+  - "python -m ontology.actions assign_asset --actor E012 asset_id=A-LT-004 employee_id=E008 start_date=2027-03-16 이 1.0에서 통과한다."
+  - "v4.0 평가 210회에서 배정 스크립트 호출 196번 가운데 날짜를 준 호출은 0번이다. 평가로는 드러나지 않았다."
+  - "예약 테이블에 쓰는 업무 API와 Skill이 없었다. (등록부 K06의 근거)"
+
+changes:
+  - path: version
+    summary: 1.0 → 1.1
+  - path: action_types.assign_asset.parameters.start_date
+    summary: 삭제. 배정은 항상 지금 시점의 가용재고로 확인한다.
+  - path: action_types.assign_asset.description
+    summary: "'지금'을 명시"
+  - path: action_types.assign_asset.preconditions[P1].message
+    summary: 안내문에서 '요청 기간'을 '지금'으로
+  - path: action_types.reserve_asset
+    summary: 추가. 기간을 받아 그 기간 전체의 가용재고로 확인하고 예약을 만든다.
+
+code_changes:
+  - business_system/api.py에 create_reservation 추가 (예약 테이블에 쓰는 첫 API)
+  - ontology/actions.py에 period_valid 확인과 reserve_asset의 실행 추가. 정의에 없는 값을 받으면 거절
+  - ontology/store.py의 available_stock이 종료일(end_date)을 받음
+
+skill_changes:
+  - skill: asset-assignment
+    summary: assign.py에서 --date 삭제. reserve.py 추가. 지침에 "나중 날짜에 쓸 장비는 예약한다" 추가
+  - skill: (나머지 7개)
+    summary: 참조한 정의가 바뀌지 않았다. 기준 버전만 1.1로 올린다
+
+# 회귀 검사에서 답이 달라질 것으로 예고하는 상황 (python -m ontology.regression)
+expected_changes:
+  - "action/assign_asset/*/date=*"      # 날짜를 준 배정은 이제 거절된다
+  - "action/reserve_asset/*"            # 새 행위
+
+not_included:
+  - "입사일 전에는 배정하지 않고 예약한다(K06)는 넣지 않았다. 평가 사례 N03, N04, X08의 기대 결과와 어긋난다. CP-0002에서 따로 다룬다."
+
+questions: []
+status: approved                # draft / approved / rejected / needs_decision
+approved_by: 저자(실습). 현업 책임자의 승인이 아니다

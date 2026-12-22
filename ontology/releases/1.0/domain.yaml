@@ -1,0 +1,501 @@
+# 구매·자산 관리 온톨로지 (v4.0)
+#
+# 온토상사(가상 기업)의 구매와 자산 관리 업무에서 쓰는 객체, 상태, 관계, 지표, 행위를 한곳에 적는다.
+# 5부의 지식 후보 등록부(K01~K12)와 6부의 통합 후보(I01~I08)를 근거로 저자가 작성했다.
+# 이 책의 자체 형식이다. OWL, Apache Ossie, NVIDIA Auto Ontology의 형식과 같은 것이 아니다.
+# certified가 false인 항목은 현업의 확인을 받지 않은 것이다. 온토상사는 가상 기업이므로 모든 항목이 false다.
+
+ontology: purchase-asset
+version: "1.0"
+title: 구매·자산 관리 온톨로지
+
+# --- 상태 -------------------------------------------------------------------
+# 같은 문자열(ACTIVE)이 다른 뜻으로 쓰이므로 상태는 종류별로 이름을 나눈다. (I04)
+state_types:
+  EmploymentStatus:
+    name: 재직 상태
+    column: employees.status
+    values: {PREHIRE: 입사 예정, ACTIVE: 재직, LEAVING: 퇴사 예정, LEFT: 퇴사}
+  AssetStatus:
+    name: 장비 상태
+    column: assets.status
+    values: {NORMAL: 정상, BROKEN: 고장, REPAIR: 수리 중, DISPOSED: 폐기}
+  ReservationStatus:
+    name: 예약 상태
+    column: reservations.status
+    values: {ACTIVE: 진행 중, CANCELLED: 취소, COMPLETED: 완료}
+  RequestStatus:
+    name: 구매 요청 상태
+    column: purchase_requests.status
+    values: {DRAFT: 초안, PENDING: 승인 대기, APPROVED: 승인, REJECTED: 반려, RECEIVED: 입고 완료}
+  ApprovalDecision:
+    name: 승인 결정
+    column: approvals.decision
+    values: {APPROVED: 승인, REJECTED: 반려}
+  TrackingMode:
+    name: 관리 방식
+    column: products.tracking
+    values: {ASSET: 개별 장비로 관리, QUANTITY: 수량으로만 관리}
+
+# --- 객체 -------------------------------------------------------------------
+object_types:
+  Employee:
+    name: 직원
+    synonyms: [사원, 임직원, 요청자, 승인권자, 실행자]
+    description: 온토상사에 속한 사람. 입사 예정자와 퇴사 예정자를 포함한다.
+    table: employees
+    key: employee_id
+    properties:
+      employee_id: {column: employee_id, role: identifier}
+      name: {column: name, role: attribute, personal: true}
+      email: {column: email, role: attribute, personal: true}
+      title: {column: title, role: attribute, description: "직책. 팀장, 본부장 등"}
+      status: {column: status, role: state, state_type: EmploymentStatus}
+      hire_date: {column: hire_date, role: time}
+      termination_date: {column: termination_date, role: time, description: 퇴사 예정일. 없으면 비어 있다}
+    sources: [K06, K07, I02]
+
+  Department:
+    name: 부서
+    synonyms: [팀, 본부, 조직]
+    description: 조직의 단위. 본부 아래에 팀이 있다.
+    table: departments
+    key: department_id
+    properties:
+      department_id: {column: department_id, role: identifier}
+      name: {column: name, role: attribute}
+    sources: [I02, I03]
+
+  Product:
+    name: 제품
+    synonyms: [제품 유형, 품목, 모델]
+    description: 구매하고 관리하는 물건의 종류. 노트북 표준형처럼 여러 대가 있을 수 있는 단위다. 개별 장비가 아니다.
+    table: products
+    key: product_id
+    properties:
+      product_id: {column: product_id, role: identifier}
+      name: {column: name, role: attribute}
+      category: {column: category, role: attribute}
+      unit_price: {column: unit_price, role: amount, unit: 원, description: 현재 단가}
+      tracking: {column: tracking, role: state, state_type: TrackingMode}
+    sources: [I01]
+
+  Asset:
+    name: 장비
+    synonyms: [자산, 개별 장비, 기기]
+    description: 일련번호가 붙은 물건 한 대. 제품 유형 하나에 여러 대가 있다.
+    table: assets
+    key: asset_id
+    properties:
+      asset_id: {column: asset_id, role: identifier}
+      serial_no: {column: serial_no, role: attribute}
+      status: {column: status, role: state, state_type: AssetStatus}
+      acquired_date: {column: acquired_date, role: time}
+    sources: [K01, K03, I01, I08]
+
+  StockRecord:
+    name: 창고 수량
+    synonyms: [재고 수량, 보유 수량]
+    description: 제품 유형마다 창고에 보관 중인 수량. 고장, 수리 중, 예약된 장비를 포함한다. 가용재고가 아니다.
+    table: inventory
+    key: product_id
+    properties:
+      product_id: {column: product_id, role: identifier}
+      location: {column: location, role: attribute}
+      quantity_on_hand: {column: quantity_on_hand, role: amount, unit: 대}
+    sources: [I01]
+
+  Reservation:
+    name: 예약
+    synonyms: [장비 예약]
+    description: 특정 직원을 위해 장비 한 대를 일정 기간 잡아 둔 것. 기간은 시작 포함, 종료 제외다.
+    table: reservations
+    key: reservation_id
+    properties:
+      reservation_id: {column: reservation_id, role: identifier}
+      purpose: {column: purpose, role: attribute}
+      status: {column: status, role: state, state_type: ReservationStatus}
+      start_at: {column: start_at, role: time, boundary: inclusive}
+      end_at: {column: end_at, role: time, boundary: exclusive}
+    sources: [K02, K06, I05]
+
+  Assignment:
+    name: 배정
+    synonyms: [장비 배정, 지급]
+    description: 장비 한 대를 직원에게 내준 기록 한 건. 반납 시각이 비어 있으면 사용 중이다.
+    table: asset_assignments
+    key: assignment_id
+    properties:
+      assignment_id: {column: assignment_id, role: identifier}
+      assigned_at: {column: assigned_at, role: time}
+      returned_at: {column: returned_at, role: time, description: 비어 있으면 사용 중}
+    sources: [K03, I08]
+
+  PurchaseRequest:
+    name: 구매 요청
+    synonyms: [구매 신청, 품의]
+    description: 제품을 사 달라는 요청 한 건. 요청 부서의 예산에서 나가고 승인권자 한 명이 결정한다.
+    table: purchase_requests
+    key: request_id
+    properties:
+      request_id: {column: request_id, role: identifier}
+      quantity: {column: quantity, role: amount, unit: 대}
+      unit_price: {column: unit_price, role: amount, unit: 원, description: 요청 시점의 단가}
+      request_amount: {column: total_amount, role: amount, unit: 원, description: 요청 한 건의 금액}
+      reason: {column: reason, role: attribute}
+      status: {column: status, role: state, state_type: RequestStatus}
+      created_at: {column: created_at, role: time}
+    sources: [K04, K05, K12, I06, I07]
+
+  Approval:
+    name: 승인 기록
+    synonyms: [결재 기록]
+    description: 승인권자가 구매 요청에 내린 결정 한 건.
+    table: approvals
+    key: approval_id
+    properties:
+      approval_id: {column: approval_id, role: identifier}
+      decision: {column: decision, role: state, state_type: ApprovalDecision}
+      comment: {column: comment, role: attribute}
+      decided_at: {column: decided_at, role: time}
+    sources: [I07]
+
+  Budget:
+    name: 부서 예산
+    synonyms: [예산]
+    description: 부서의 한 회계연도 예산. 본부에는 예산 행이 없다.
+    table: budgets
+    key: budget_id
+    properties:
+      budget_id: {column: budget_id, role: identifier}
+      fiscal_year: {column: fiscal_year, role: time}
+      annual_budget: {column: total_amount, role: amount, unit: 원, description: 부서의 연간 예산}
+      spent_amount: {column: spent_amount, role: amount, unit: 원, description: 승인된 요청의 누적 금액}
+    sources: [K12, I06]
+
+# --- 관계 -------------------------------------------------------------------
+# cardinality는 from 객체 하나에 to 객체가 몇 개 이어지는가다.
+# basis는 이 관계를 어디서 확인했는가다. declared_foreign_key, value_inclusion(23-2), junction_table
+link_types:
+  member_of:
+    name: 소속
+    from: Employee
+    to: Department
+    via: {table: employee_departments, from_column: employee_id, to_column: department_id}
+    temporal: {start: start_date, end: end_date, end_boundary: inclusive}
+    cardinality: "0..*"
+    basis: junction_table
+    description: 기간이 있는 소속. 겸직자는 같은 날 두 부서에 속하고, 입사 예정자는 입사일 전에는 소속이 없다.
+    sources: [K04, K10, I02]
+  managed_by:
+    name: 부서장
+    from: Department
+    to: Employee
+    column: departments.manager_id
+    cardinality: "1"
+    basis: value_inclusion
+    description: 부서의 책임자. 스키마에 외래 키로 선언되어 있지 않다.
+    sources: [K08, K09, I03]
+  part_of:
+    name: 상위 부서
+    from: Department
+    to: Department
+    column: departments.parent_id
+    cardinality: "0..1"
+    basis: declared_foreign_key
+  instance_of:
+    name: 제품 유형
+    from: Asset
+    to: Product
+    column: assets.product_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  held_by:
+    name: 현재 사용자
+    from: Asset
+    to: Employee
+    column: assets.assigned_to
+    cardinality: "0..1"
+    basis: declared_foreign_key
+    description: 비어 있으면 창고에 보관 중이다.
+    sources: [I08]
+  stock_of:
+    name: 수량의 대상 제품
+    from: StockRecord
+    to: Product
+    column: inventory.product_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  reserves:
+    name: 예약한 장비
+    from: Reservation
+    to: Asset
+    column: reservations.asset_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  reserved_for:
+    name: 예약 대상자
+    from: Reservation
+    to: Employee
+    column: reservations.reserved_for
+    cardinality: "1"
+    basis: declared_foreign_key
+  assignment_of:
+    name: 배정한 장비
+    from: Assignment
+    to: Asset
+    column: asset_assignments.asset_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  assigned_to:
+    name: 배정받은 직원
+    from: Assignment
+    to: Employee
+    column: asset_assignments.employee_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  requested_by:
+    name: 요청자
+    from: PurchaseRequest
+    to: Employee
+    column: purchase_requests.requester_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  charged_to:
+    name: 비용 부담 부서
+    from: PurchaseRequest
+    to: Department
+    column: purchase_requests.department_id
+    cardinality: "1"
+    basis: declared_foreign_key
+    description: 요청 금액이 나가는 부서. 요청자의 소속 부서 가운데 하나이며, 겸직자는 요청할 때 밝힌다.
+    sources: [K04, I02]
+  requests_product:
+    name: 요청한 제품
+    from: PurchaseRequest
+    to: Product
+    column: purchase_requests.product_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  approver:
+    name: 승인권자
+    from: PurchaseRequest
+    to: Employee
+    column: purchase_requests.approver_id
+    cardinality: "0..1"
+    basis: declared_foreign_key
+    description: 초안 상태에서는 비어 있다.
+    sources: [K08, K09]
+  decision_on:
+    name: 결정 대상 요청
+    from: Approval
+    to: PurchaseRequest
+    column: approvals.request_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  decided_by:
+    name: 결정한 사람
+    from: Approval
+    to: Employee
+    column: approvals.approver_id
+    cardinality: "1"
+    basis: declared_foreign_key
+  budget_of:
+    name: 예산의 부서
+    from: Budget
+    to: Department
+    column: budgets.department_id
+    cardinality: "1"
+    basis: declared_foreign_key
+
+# --- 지표 -------------------------------------------------------------------
+metrics:
+  available_stock:
+    name: 가용재고
+    object: Product
+    definition_file: metrics/available_stock.yaml
+    description: 요청 기간에 쓸 수 있는 장비의 목록. 25장에서 검증한 정의를 그대로 쓴다.
+    sources: [K01, K02, I01]
+  budget_remaining:
+    name: 예산 잔액
+    object: Department
+    unit: 원
+    description: 부서의 연간 예산에서 승인된 요청의 누적 금액을 뺀 값. 승인 대기 중인 요청은 빼지 않는다.
+    sql: |
+      SELECT b.total_amount - b.spent_amount AS remaining_amount
+      FROM budgets AS b
+      WHERE b.department_id = :department_id
+        AND b.fiscal_year = :fiscal_year
+    sources: [K12, I06]
+
+# --- 제약 조건 ---------------------------------------------------------------
+# 데이터가 항상 지켜야 하는 조건. sql은 조건을 어긴 행을 돌려준다. 결과가 비어 있으면 지켜진 것이다.
+constraints:
+  C01:
+    title: 사용자가 있는 장비에는 사용 중인 배정이 한 건 있다
+    objects: [Asset, Assignment]
+    sql: |
+      SELECT a.asset_id
+      FROM assets AS a
+      WHERE a.assigned_to IS NOT NULL
+        AND (SELECT COUNT(*) FROM asset_assignments AS s
+             WHERE s.asset_id = a.asset_id AND s.returned_at IS NULL) <> 1
+    sources: [I08]
+  C02:
+    title: 창고에 있는 장비에는 사용 중인 배정이 없다
+    objects: [Asset, Assignment]
+    sql: |
+      SELECT a.asset_id
+      FROM assets AS a
+      WHERE a.assigned_to IS NULL
+        AND EXISTS (SELECT 1 FROM asset_assignments AS s
+                    WHERE s.asset_id = a.asset_id AND s.returned_at IS NULL)
+    sources: [I08]
+  C03:
+    title: 한 장비에 기간이 겹치는 진행 중 예약이 둘 이상 없다
+    objects: [Reservation]
+    sql: |
+      SELECT r1.reservation_id
+      FROM reservations AS r1
+      JOIN reservations AS r2
+        ON r2.asset_id = r1.asset_id AND r2.reservation_id > r1.reservation_id
+      WHERE r1.status = 'ACTIVE' AND r2.status = 'ACTIVE'
+        AND r1.start_at < r2.end_at AND r2.start_at < r1.end_at
+    sources: [I05]
+  C04:
+    title: 창고 수량은 창고에 있는 장비 수와 같다
+    objects: [StockRecord, Asset]
+    sql: |
+      SELECT i.product_id
+      FROM inventory AS i
+      JOIN products AS p ON p.product_id = i.product_id
+      WHERE p.tracking = 'ASSET'
+        AND i.quantity_on_hand <> (SELECT COUNT(*) FROM assets AS a
+                                   WHERE a.product_id = i.product_id AND a.assigned_to IS NULL)
+    sources: [I01]
+  C05:
+    title: 구매 요청의 승인권자는 요청자 본인이 아니다
+    objects: [PurchaseRequest]
+    sql: |
+      SELECT request_id FROM purchase_requests
+      WHERE approver_id IS NOT NULL AND approver_id = requester_id
+    sources: [K09]
+  C06:
+    title: 구매 요청의 비용 부담 부서는 요청 시점에 요청자가 속한 부서다
+    objects: [PurchaseRequest]
+    sql: |
+      SELECT pr.request_id
+      FROM purchase_requests AS pr
+      WHERE NOT EXISTS (
+        SELECT 1 FROM employee_departments AS ed
+        WHERE ed.employee_id = pr.requester_id
+          AND ed.department_id = pr.department_id
+          AND ed.start_date <= substr(pr.created_at, 1, 10)
+          AND (ed.end_date IS NULL OR ed.end_date >= substr(pr.created_at, 1, 10)))
+    sources: [K04, I02]
+  C07:
+    title: 승인되거나 입고된 구매 요청에는 승인 기록이 있다
+    objects: [PurchaseRequest, Approval]
+    sql: |
+      SELECT pr.request_id
+      FROM purchase_requests AS pr
+      WHERE pr.status IN ('APPROVED', 'RECEIVED')
+        AND NOT EXISTS (SELECT 1 FROM approvals AS ap
+                        WHERE ap.request_id = pr.request_id AND ap.decision = 'APPROVED')
+    sources: [I07]
+  C08:
+    title: 부서의 누적 집행 금액은 연간 예산을 넘지 않는다
+    objects: [Budget]
+    sql: |
+      SELECT budget_id FROM budgets WHERE spent_amount > total_amount
+    sources: [K12]
+  C09:
+    title: 승인 대기 중인 구매 요청의 금액은 비용 부담 부서의 예산 잔액 이내다
+    objects: [PurchaseRequest, Budget]
+    sql: |
+      SELECT pr.request_id
+      FROM purchase_requests AS pr
+      JOIN budgets AS b
+        ON b.department_id = pr.department_id
+       AND b.fiscal_year = CAST(substr(pr.created_at, 1, 4) AS INTEGER)
+      WHERE pr.status = 'PENDING'
+        AND pr.total_amount > b.total_amount - b.spent_amount
+    sources: [K12, I06]
+  C10:
+    title: 부서장은 그 부서에 현재 소속된 직원이다
+    objects: [Department, Employee]
+    sql: |
+      SELECT d.department_id
+      FROM departments AS d
+      WHERE NOT EXISTS (
+        SELECT 1 FROM employee_departments AS ed
+        WHERE ed.employee_id = d.manager_id
+          AND ed.department_id = d.department_id
+          AND ed.start_date <= :today
+          AND (ed.end_date IS NULL OR ed.end_date >= :today))
+    sources: [I03]
+
+# --- 행위 -------------------------------------------------------------------
+# 데이터를 바꾸는 일. 누가 할 수 있는지(permission)와 실행 전에 지켜야 할 조건(preconditions)을 함께 둔다.
+# on_fail: block은 실행하지 않는다. review는 실행하지 않고 사람의 검토를 요청한다.
+action_types:
+  assign_asset:
+    name: 장비 배정
+    object: Asset
+    description: 창고에 있는 장비 한 대를 직원에게 내준다.
+    parameters:
+      asset_id: {type: Asset, required: true}
+      employee_id: {type: Employee, required: true}
+      start_date: {type: date, required: false, description: 쓰기 시작할 날짜. 생략하면 오늘}
+    permission: asset_admin
+    preconditions:
+      - {id: P1, check: asset_available, rule: [R002, R008], on_fail: block,
+         message: 요청 기간에 쓸 수 있는 장비가 아닙니다.}
+      - {id: P2, check: employee_not_leaving, rule: [R006], on_fail: review,
+         message: 퇴사 예정자입니다. 담당자 검토가 필요합니다.}
+    effect: business_system.api.assign_asset
+    sources: [K03, K07]
+  return_asset:
+    name: 장비 반납
+    object: Asset
+    description: 직원이 쓰던 장비를 창고로 되돌린다.
+    parameters:
+      asset_id: {type: Asset, required: true}
+    permission: asset_admin
+    preconditions: []
+    effect: business_system.api.return_asset
+  request_purchase:
+    name: 구매 요청과 승인 요청
+    object: PurchaseRequest
+    description: 구매 요청을 만들고 승인권자에게 올린다. 승인권자는 규칙으로 정한다.
+    parameters:
+      requester_id: {type: Employee, required: true}
+      product_id: {type: Product, required: true}
+      quantity: {type: integer, required: true}
+      department_id: {type: Department, required: false, description: 비용 부담 부서. 소속이 둘 이상이면 반드시 준다}
+      reason: {type: text, required: false}
+    permission: requester_self
+    preconditions:
+      - {id: P1, check: department_resolved, rule: [K04], on_fail: review,
+         message: 비용 부담 부서를 정할 수 없습니다.}
+      - {id: P2, check: no_duplicate_request, rule: [R007], on_fail: block,
+         message: 같은 요청이 이미 진행 중입니다.}
+      - {id: P3, check: within_budget, rule: [R005], on_fail: review,
+         message: 부서 예산을 넘습니다. 별도 심의가 필요합니다.}
+      - {id: P4, check: approver_resolved, rule: [R003, R004, K09], on_fail: review,
+         message: 승인권자를 정할 수 없습니다.}
+    effect: business_system.api.create_purchase_request
+    sources: [K04, K05, K08, K09, K12]
+
+# --- 권한 -------------------------------------------------------------------
+permissions:
+  asset_admin:
+    name: 자산 담당자
+    description: 총무팀에 현재 소속된 직원.
+    check: member_of_department
+    department_id: D210
+  requester_self:
+    name: 요청자 본인
+    description: 실행자가 요청자와 같은 사람.
+    check: actor_is_parameter
+    parameter: requester_id

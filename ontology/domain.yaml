@@ -1,4 +1,4 @@
-# 구매·자산 관리 온톨로지 (v4.0)
+# 구매·자산 관리 온톨로지 (v5.0)
 #
 # 온토상사(가상 기업)의 구매와 자산 관리 업무에서 쓰는 객체, 상태, 관계, 지표, 행위를 한곳에 적는다.
 # 5부의 지식 후보 등록부(K01~K12)와 6부의 통합 후보(I01~I08)를 근거로 저자가 작성했다.
@@ -6,7 +6,7 @@
 # certified가 false인 항목은 현업의 확인을 받지 않은 것이다. 온토상사는 가상 기업이므로 모든 항목이 false다.
 
 ontology: purchase-asset
-version: "1.0"
+version: "1.1"
 title: 구매·자산 관리 온톨로지
 
 # --- 상태 -------------------------------------------------------------------
@@ -442,19 +442,39 @@ action_types:
   assign_asset:
     name: 장비 배정
     object: Asset
-    description: 창고에 있는 장비 한 대를 직원에게 내준다.
+    # 1.1: start_date를 없앴다. 확인은 그 날짜로 하고 배정은 지금 하던 결함을 고친 것이다. (CP-0001)
+    #      나중에 쓸 장비를 잡아 두는 일은 reserve_asset으로 한다.
+    description: 창고에 있는 장비 한 대를 지금 직원에게 내준다.
     parameters:
       asset_id: {type: Asset, required: true}
       employee_id: {type: Employee, required: true}
-      start_date: {type: date, required: false, description: 쓰기 시작할 날짜. 생략하면 오늘}
     permission: asset_admin
     preconditions:
       - {id: P1, check: asset_available, rule: [R002, R008], on_fail: block,
-         message: 요청 기간에 쓸 수 있는 장비가 아닙니다.}
+         message: 지금 쓸 수 있는 장비가 아닙니다.}
       - {id: P2, check: employee_not_leaving, rule: [R006], on_fail: review,
          message: 퇴사 예정자입니다. 담당자 검토가 필요합니다.}
     effect: business_system.api.assign_asset
     sources: [K03, K07]
+  reserve_asset:
+    # 1.1에서 추가했다. (CP-0001) 입사 전에는 배정 대신 예약한다는 K06은 여기에 넣지 않았다. (CP-0002, 결정 대기)
+    name: 장비 예약
+    object: Reservation
+    description: 창고에 있는 장비 한 대를 정해진 기간 동안 한 직원 앞으로 잡아 둔다. 장비를 내주지는 않는다.
+    parameters:
+      asset_id: {type: Asset, required: true}
+      employee_id: {type: Employee, required: true}
+      start_date: {type: date, required: true, description: 쓰기 시작할 날짜}
+      end_date: {type: date, required: true, description: 예약이 끝나는 날짜. 그날은 포함하지 않는다}
+      purpose: {type: text, required: false}
+    permission: asset_admin
+    preconditions:
+      - {id: P1, check: period_valid, rule: [], on_fail: block,
+         message: 예약 기간이 맞지 않습니다.}
+      - {id: P2, check: asset_available, rule: [R002, R008], on_fail: block,
+         message: 요청 기간에 쓸 수 있는 장비가 아닙니다.}
+    effect: business_system.api.create_reservation
+    sources: [K06]
   return_asset:
     name: 장비 반납
     object: Asset

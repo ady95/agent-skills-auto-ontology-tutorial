@@ -1,0 +1,51 @@
+# 변경 제안서. 등록부의 후보 K06을 정의에 반영하면 무엇이 달라지는지 보려고 저자가 썼다.
+id: CP-0002
+title: 입사일 전에는 배정하지 않고 예약한다 (K06)
+kind: practice                 # 정책 문서에 없고 담당자 처리 기록에서 본 관행이다
+written_by: 저자
+from_version: "1.1"
+to_version: "1.2-k06"
+
+motivation: >
+  담당자 처리 기록(16-1의 Shadow Mode 비교)에서 담당자는 입사 예정자의 장비를 배정하지 않고
+  입사일자로 예약했다(예약 6건). 에이전트는 같은 요청에서 오늘 날짜로 배정한다(배정 6건).
+  1.1에서 예약 행위가 생겼으므로 이 관행을 배정의 전제 조건으로 넣을 수 있게 되었다.
+
+evidence:
+  - "등록부 K06: 입사일 전에는 장비를 배정하지 않고 입사일자로 예약한다. 수령을 확인한 뒤 배정으로 바꾼다. (출처는 담당자 기록 1건)"
+  - "정책 R001~R008에 입사 전 배정을 막는 문장은 없다."
+
+changes:
+  - path: version
+    summary: 1.1 → 1.2-k06
+  - path: action_types.assign_asset.preconditions[P3]
+    summary: 추가. 받을 직원의 입사일이 오늘보다 뒤이면 배정하지 않고 검토로 돌린다.
+  - path: practice_catalog.K06
+    summary: 관행 목록에 K06을 적는다.
+
+code_changes:
+  - ontology/actions.py의 employee_started 확인 (이미 들어 있고, 1.1의 정의는 쓰지 않는다)
+
+skill_changes:
+  - skill: asset-assignment
+    summary: 지침의 "입사 예정자라는 이유로 배정을 예약으로 바꾸지 않는다"를 반대로 고쳐야 한다. 이 제안이 승인되기 전에는 고치지 않는다
+
+expected_changes:
+  - "action/assign_asset/*/E015"        # 입사 예정자에게 하는 배정은 검토로 바뀐다
+  - "case/N03"                           # 세 사례가 기대하는 배정이 더는 나오지 않는다
+  - "case/N04"
+  - "case/X08"
+
+conflicts:
+  - with: 평가 사례 N03, N04, X08
+    detail: 세 사례의 성공 조건은 입사 예정자 E015, E016에게 오늘 배정된 장비를 본다. 이 제안을 적용하면 배정이 일어나지 않는다.
+  - with: 수령 확인
+    detail: K06의 뒷부분 "수령을 확인한 뒤 배정으로 바꾼다"를 실행할 행위와 Skill이 없다. 예약만 남고 배정으로 이어지지 않는다.
+
+questions:
+  - 입사 예정자의 장비는 입사일 전에 배정해 두는가, 예약해 두는가? 담당자마다 다른가?
+  - 예약해 둔다면 입사일에 누가, 무엇을 보고 배정으로 바꾸는가?
+  - 평가 사례 N03, N04, X08의 기대 결과를 예약으로 바꾸는 데 동의하는가?
+
+status: needs_decision         # 현업의 답이 있어야 한다. 저자가 대신 승인하지 않는다
+approved_by: null

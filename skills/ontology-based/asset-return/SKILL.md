@@ -4,7 +4,7 @@ description: 직원이 사용하던 장비를 반납 처리해 창고로 돌려�
 metadata:
   author: ontocorp-general-affairs
   version: "2.0"
-  ontology: purchase-asset@1.0
+  ontology: purchase-asset@1.1
   ontology-refs: Asset Assignment return_asset
 ---
 

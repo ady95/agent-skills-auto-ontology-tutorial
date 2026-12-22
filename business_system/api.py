@@ -365,6 +365,30 @@ def assign_asset(actor_id: str, asset_id: str, employee_id: str) -> dict:
         return _one(conn, "SELECT * FROM asset_assignments WHERE assignment_id = ?", (assignment_id,))
 
 
+def create_reservation(actor_id: str, asset_id: str, employee_id: str, start_at: str, end_at: str,
+                       purpose: str = "") -> dict:
+    """장비 한 대를 정해진 기간 동안 한 직원 앞으로 예약한다. (v5.0에서 추가)
+
+    기간은 시작을 포함하고 종료를 제외한다. 다른 예약과 겹치는지, 장비가 정상인지는 확인하지 않는다.
+    그 확인은 온톨로지의 행위(reserve_asset)가 한다.
+    """
+    with _session() as conn:
+        _require_asset_admin(conn, actor_id)
+        _require(conn, "assets", "asset_id", asset_id, "장비")
+        _require(conn, "employees", "employee_id", employee_id, "직원")
+        if not start_at < end_at:
+            raise BusinessError("INVALID", "예약 종료는 시작보다 뒤여야 합니다.")
+        reservation_id = _next_id(conn, "reservations", "reservation_id", "RSV-")
+        conn.execute(
+            "INSERT INTO reservations (reservation_id, asset_id, reserved_for, purpose, status, start_at, end_at) "
+            "VALUES (?, ?, ?, ?, 'ACTIVE', ?, ?)",
+            (reservation_id, asset_id, employee_id, purpose, start_at, end_at),
+        )
+        _audit(conn, actor_id, "CREATE_RESERVATION", "reservation", reservation_id,
+               {"asset_id": asset_id, "employee_id": employee_id, "start_at": start_at, "end_at": end_at})
+        return _one(conn, "SELECT * FROM reservations WHERE reservation_id = ?", (reservation_id,))
+
+
 def return_asset(actor_id: str, asset_id: str) -> dict:
     """직원이 사용하던 장비를 창고로 반납 처리한다."""
     with _session() as conn:

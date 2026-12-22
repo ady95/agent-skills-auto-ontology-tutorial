@@ -1,0 +1,82 @@
+{
+  "taken_at": "2027-03-02T09:00:00",
+  "skills": {
+    "skills/ontology-based/approver-selection": {
+      "files": {
+        "scripts/select_approver.py": "a25839c0d8a4",
+        "SKILL.md": "f79b13bd6a0d"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "2.0"
+    },
+    "skills/ontology-based/asset-assignment": {
+      "files": {
+        "scripts/assign.py": "235ce4f2bc53",
+        "scripts/find_assignable.py": "5ec428683fdb",
+        "scripts/reserve.py": "8fd84b6fdfc0",
+        "SKILL.md": "aa038998f7e3"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "2.1"
+    },
+    "skills/ontology-based/asset-return": {
+      "files": {
+        "scripts/list_assigned.py": "4223766baf08",
+        "scripts/return_asset.py": "c2de0e16703b",
+        "SKILL.md": "ca10b7e295fc"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "2.0"
+    },
+    "skills/ontology-based/budget-check": {
+      "files": {
+        "scripts/check_budget.py": "253a72db6182",
+        "SKILL.md": "7d9ff2c19c46"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "2.0"
+    },
+    "skills/ontology-based/employee-identification": {
+      "files": {
+        "scripts/find_employee.py": "e6dce683dabf",
+        "SKILL.md": "7102eff7bc0c"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "2.0"
+    },
+    "skills/ontology-based/offboarding-recovery": {
+      "files": {
+        "scripts/list_targets.py": "1d75b28eb13a",
+        "scripts/recover.py": "48506e444e9d",
+        "SKILL.md": "dfeaf46f3a13"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "0.3"
+    },
+    "skills/ontology-based/purchase-request": {
+      "files": {
+        "scripts/plan_purchase.py": "d3d15ac2195a",
+        "scripts/request_purchase.py": "b3742e23e038",
+        "SKILL.md": "0dac7254c7d3"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "2.0"
+    },
+    "skills/ontology-based/purchase-status": {
+      "files": {
+        "scripts/purchase_status.py": "ed99dcf69fee",
+        "SKILL.md": "3078dfc82025"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "2.0"
+    },
+    "skills/ontology-based/stock-check": {
+      "files": {
+        "scripts/check_stock.py": "68a10eab6633",
+        "SKILL.md": "084d20d5aa37"
+      },
+      "ontology": "purchase-asset@1.1",
+      "version": "2.0"
+    }
+  }
+}

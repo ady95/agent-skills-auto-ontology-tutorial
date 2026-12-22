@@ -4,7 +4,7 @@ description: 제품의 창고 수량과 가용재고를 조회한다. "재고가
 metadata:
   author: ontocorp-general-affairs
   version: "2.0"
-  ontology: purchase-asset@1.0
+  ontology: purchase-asset@1.1
   ontology-refs: Product StockRecord available_stock
 ---
 

@@ -1,4 +1,4 @@
-"""기준일에 배정할 수 있는 장비를 고른다. 가용재고의 장비 목록에서 앞에서부터 고른다."""
+"""기준일(또는 기간)에 배정하거나 예약할 수 있는 장비를 고른다. 가용재고의 장비 목록에서 앞에서부터 고른다."""
 
 import argparse
 import sys
@@ -15,9 +15,10 @@ def main() -> dict:
     parser.add_argument("--product-id", required=True)
     parser.add_argument("--count", type=int, default=1)
     parser.add_argument("--date", help="쓰기 시작할 날짜 (YYYY-MM-DD). 생략하면 오늘")
+    parser.add_argument("--end-date", help="예약할 때의 종료일 (YYYY-MM-DD). 주면 기간 전체에 비어 있는 장비만 고른다")
     args = parser.parse_args()
 
-    extra = {"date": args.date} if args.date else {}
+    extra = {key: value for key, value in (("date", args.date), ("end_date", args.end_date)) if value}
     result = store.metric("available_stock", product_id=args.product_id, **extra)
     skill_support.note_stock(result)
     return {

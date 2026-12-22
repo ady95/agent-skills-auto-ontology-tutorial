@@ -294,3 +294,66 @@ candidates:
       result: ""
     status: candidate
     approved_by: null
+
+  # ----- v5.0: 새로 들어온 offboarding-recovery Skill에서 나온 후보 (CP-0003) -----
+  - id: K13
+    statement: 장비 회수 대상자는 재직 상태가 퇴사 예정이거나 퇴사인 직원이다.
+    kind: rule
+    origin: code
+    sources:
+      - {type: skill, ref: "offboarding-recovery의 지침과 list_targets.py"}
+      - {type: llm, ref: "skill_intake extract, 3회 실행 모두 추출"}
+    evidence:
+      - 초기 데이터에서 퇴사 예정자는 E013 한 명이고 장비 2대를 쓰고 있다. 퇴사한 직원은 없다.
+    counterexamples: []
+    questions:
+      - 휴직이나 전출처럼 퇴사가 아닌 경우에도 장비를 회수하는가?
+    scores: {reuse: 1, conflict: false, risk: 2}
+    placement: hold
+    verification:
+      method: 현업 확인
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K14
+    statement: 퇴사하는 직원의 장비는 퇴사일 7일 전부터 회수할 수 있다.
+    kind: rule
+    origin: code
+    sources:
+      - {type: skill, ref: "offboarding-recovery의 지침과 list_targets.py의 RECOVERY_LEAD_DAYS"}
+      - {type: llm, ref: "skill_intake extract, 3회 실행 모두 추출"}
+    evidence:
+      - 7이라는 값은 Skill의 지침 1곳과 스크립트 1곳에 있다. 정책 문서에는 없다.
+    counterexamples:
+      - 담당자 기록 H04는 퇴사 예정자에게 반납 예정일을 퇴사일(3월 31일)로 적고 장비를 더 배정했다. (K07) 퇴사일 7일 전에 회수하면 그 장비도 회수 대상이 된다.
+    questions:
+      - 7일은 정책인가, 이 Skill을 쓴 사람의 판단인가?
+      - K07로 반납 예정일을 정해 배정한 장비는 그 날짜까지 회수하지 않는가?
+    scores: {reuse: 1, conflict: true, risk: 2}
+    placement: hold
+    verification:
+      method: 현업 확인 뒤 규칙 표의 매개변수로 옮길지 결정
+      result: ""
+    status: candidate
+    approved_by: null
+
+  - id: K15
+    statement: 퇴사하는 직원이 올린 승인 대기 구매 요청은 알리기만 하고 취소하지 않는다.
+    kind: procedure
+    origin: code
+    sources:
+      - {type: skill, ref: "offboarding-recovery의 지침"}
+      - {type: db, ref: "PR-2027-0002 (E013, 승인 대기)"}
+    evidence:
+      - 구매 요청을 취소하는 업무 API가 없다. 승인 대기에서 갈 수 있는 상태는 승인과 반려뿐이다.
+    counterexamples: []
+    questions:
+      - 퇴사하는 직원의 승인 대기 요청은 누가 이어받는가? 반려하는가?
+    scores: {reuse: 1, conflict: false, risk: 2}
+    placement: hold
+    verification:
+      method: 현업 확인
+      result: ""
+    status: candidate
+    approved_by: null

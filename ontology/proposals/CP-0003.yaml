@@ -1,0 +1,183 @@
+# 변경 제안서 초안. python -m auto_ontology.skill_intake propose 가 만들었다.
+# LLM이 낸 문장이 들어 있다. 근거 인용문이 원문에 있는지와 가리킨 ID가 있는지만 확인했고, 내용은 사람이 검토하지 않았다.
+# 정의를 바꾸는 changes는 비어 있다. 무엇을 바꿀지는 검토한 사람이 채운다.
+
+id: CP-0003
+title: 새 Skill offboarding-recovery의 지식을 온톨로지와 맞춘다
+kind: addition
+written_by: auto_ontology.skill_intake (정적 분석 + LLM gpt-6.1-terra 3회). 사람이 검토하지 않은 초안
+from_version: '1.1'
+to_version: null
+source_skill: skills/incoming/offboarding-recovery
+reuse:
+  summary: Skill이 따로 적은 것 가운데 온톨로지에 이미 있는 것
+  refs_to_declare:
+  - Asset
+  - Employee
+  - EmploymentStatus
+  - Product
+  - PurchaseRequest
+  - RequestStatus
+  - held_by
+  - instance_of
+  - requested_by
+  - requests_product
+  - return_asset
+  columns:
+    assets.asset_id: Asset.asset_id
+    assets.assigned_to: held_by
+    assets.product_id: instance_of
+    assets.status: Asset.status
+    employees.employee_id: Employee.employee_id
+    employees.status: Employee.status
+    employees.termination_date: Employee.termination_date
+    products.name: Product.name
+    products.product_id: Product.product_id
+    purchase_requests.product_id: requests_product
+    purchase_requests.quantity: PurchaseRequest.quantity
+    purchase_requests.request_id: PurchaseRequest.request_id
+    purchase_requests.requester_id: requested_by
+    purchase_requests.status: PurchaseRequest.status
+    purchase_requests.total_amount: PurchaseRequest.request_amount
+  state_literals:
+  - file: list_targets.py
+    value: LEAVING
+    state_types:
+    - EmploymentStatus
+  - file: list_targets.py
+    value: LEFT
+    state_types:
+    - EmploymentStatus
+  - file: list_targets.py
+    value: PENDING
+    state_types:
+    - RequestStatus
+  direct_api_calls:
+  - file: recover.py
+    call: api.return_asset
+    bypasses_action: return_asset
+similar:
+- statement: 장비 회수는 총무팀 담당자만 할 수 있다.
+  quote: 회수는 총무팀 담당자만 할 수 있다. `FORBIDDEN`이 나오면 총무팀에 요청하도록 안내한다.
+  related:
+  - asset_admin
+  - return_asset
+  seen_in_runs: 3/3
+  questions:
+  - 여기서 총무팀 담당자는 총무팀에 현재 소속된 모든 직원을 뜻하나요?
+  - 회수 권한이 있는 총무팀 담당자는 총무팀에 현재 소속된 모든 직원을 뜻합니까?
+conflicts:
+- statement: 회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.
+  quote: 회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.
+  related:
+  - AssetStatus
+  - K03
+  - R002
+  - R008
+  - StockRecord
+  - assign_asset
+  - available_stock
+  - return_asset
+  seen_in_runs: 3/3
+  questions:
+  - 회수한 장비가 고장 또는 수리 중인 경우에도 즉시 다른 직원에게 배정할 수 있습니까?
+  - 회수한 장비도 다른 직원에게 배정하기 전에 상태와 예약 등 가용 조건을 확인해야 하나요?
+  - 회수한 장비도 다른 직원에게 배정하기 전에 장비 상태와 예약 여부를 확인해야 하나요?
+new_candidates:
+- statement: 직원을 지정하지 않고 회수 대상을 조회하면 회수 대상자 전체를 본다.
+  quote: 1. 회수 대상을 조회한다. 직원을 지정하지 않으면 회수 대상자 전체를 본다.
+  related:
+  - Employee
+  seen_in_runs: 3/3
+  questions: []
+- statement: 회수 가능한 장비만 한 대씩 회수한다.
+  quote: 2. `recoverable`이 `true`인 장비만 한 대씩 회수한다.
+  related:
+  - Asset
+  - return_asset
+  seen_in_runs: 3/3
+  questions:
+  - 회수 가능 여부 조건은 일반 반납이 아닌 퇴사자 장비 회수에만 적용되나요?
+- statement: 회수한 장비, 아직 회수할 수 없는 장비와 회수 가능 날짜, 승인 대기 구매 요청을 나누어 보고한다.
+  quote: 3. 회수한 장비, 아직 회수할 수 없는 장비와 회수할 수 있게 되는 날짜, 승인 대기 구매 요청을 나누어 보고한다.
+  related:
+  - Asset
+  - PurchaseRequest
+  - RequestStatus
+  seen_in_runs: 3/3
+  questions: []
+- statement: 장비는 퇴사일 7일 전부터 회수할 수 있으며 그 전에는 목록만 안내한다.
+  quote: 퇴사일 7일 전부터 회수할 수 있다. 그 전에는 목록만 안내한다.
+  related:
+  - return_asset
+  seen_in_runs: 3/3
+  questions:
+  - 퇴사자 장비 회수에만 퇴사일 7일 전이라는 제한을 적용하는 것인가요?
+- statement: 회수 대상 장비는 회수 대상자가 사용 중인 장비 전부다.
+  quote: 회수 대상 장비는 회수 대상자가 사용 중인 장비 전부다.
+  related:
+  - Asset
+  - Assignment
+  - held_by
+  seen_in_runs: 3/3
+  questions: []
+- statement: 회수 대상자가 올린 승인 대기 구매 요청은 함께 알리고 취소하지 않는다.
+  quote: 회수 대상자가 올린 승인 대기 구매 요청이 있으면 함께 알린다. 요청을 취소하지는 않는다.
+  related:
+  - PurchaseRequest
+  - RequestStatus
+  - requested_by
+  seen_in_runs: 3/3
+  questions: []
+- statement: 회수 대상자는 퇴사 예정 또는 퇴사 상태인 직원이다.
+  quote: 회수 대상자는 상태가 `LEAVING`(퇴사 예정)이거나 `LEFT`(퇴사)인 직원이다.
+  related:
+  - Employee
+  - EmploymentStatus
+  seen_in_runs: 3/3
+  questions: []
+- statement: 퇴사일까지 남은 일수는 퇴사일에서 오늘을 뺀 일수다.
+  quote: days_left = (date.fromisoformat(person["termination_date"]) - today).days
+  related:
+  - Employee
+  seen_in_runs: 2/3
+  questions: []
+- statement: Skill의 상수 RECOVERY_LEAD_DAYS = 7
+  quote: RECOVERY_LEAD_DAYS = 7
+  related: []
+  seen_in_runs: 정적 분석
+  questions:
+  - 이 값은 정책인가, 이 Skill을 쓴 사람의 판단인가?
+unstable:
+- quote: 2. `recoverable`이 `true`인 장비만 한 대씩 회수한다.
+  seen_in_runs: 3/3
+  verdicts:
+    기존 정의와 어긋남: 1
+    새 지식: 2
+- quote: 퇴사일 7일 전부터 회수할 수 있다. 그 전에는 목록만 안내한다.
+  seen_in_runs: 3/3
+  verdicts:
+    기존 정의와 어긋남: 1
+    새 지식: 2
+changes: []
+expected_changes: []
+questions:
+- 여기서 총무팀 담당자는 총무팀에 현재 소속된 모든 직원을 뜻하나요?
+- 퇴사자 장비 회수에만 퇴사일 7일 전이라는 제한을 적용하는 것인가요?
+- 회수 가능 여부 조건은 일반 반납이 아닌 퇴사자 장비 회수에만 적용되나요?
+- 회수 권한이 있는 총무팀 담당자는 총무팀에 현재 소속된 모든 직원을 뜻합니까?
+- 회수한 장비가 고장 또는 수리 중인 경우에도 즉시 다른 직원에게 배정할 수 있습니까?
+- 회수한 장비도 다른 직원에게 배정하기 전에 상태와 예약 등 가용 조건을 확인해야 하나요?
+- 회수한 장비도 다른 직원에게 배정하기 전에 장비 상태와 예약 여부를 확인해야 하나요?
+status: draft
+approved_by: null
+
+# ----- 아래는 초안을 읽은 저자가 덧붙인 검토 기록이다. 현업 책임자의 검토가 아니다. -----
+review_notes:
+  reviewed_by: 저자(실습)
+  decisions:
+    - reuse의 컬럼과 호출은 Skill을 고쳐 온톨로지의 조회와 반납 행위를 쓰게 했다. (skills/ontology-based/offboarding-recovery 0.2)
+    - similar의 권한 문장은 반납 행위의 권한(asset_admin)과 같은 것으로 보고 지침에서 뺐다.
+    - conflicts의 문장은 지침에서 지웠다. 고장 난 장비를 회수하면 창고로 돌아오지만 가용재고에 들지 않는다. (tests/test_intake.py)
+    - new_candidates 가운데 판단 기준 셋을 등록부에 K13, K14, K15로 올렸다. 절차 세 단계는 올리지 않았다.
+    - 온톨로지 정의는 바꾸지 않았다. K13~K15에 현업이 답하면 changes를 채운다.

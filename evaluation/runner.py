@@ -38,6 +38,10 @@ def db_changes() -> dict:
                 "SELECT request_id, product_id, quantity, total_amount, status, requester_id, "
                 "department_id, approver_id FROM purchase_requests "
                 "WHERE request_id > 'PR-2027-0003' ORDER BY request_id"),
+            # v5.0: 예약을 만드는 행위가 생겼다.
+            "reservations": rows(
+                "SELECT reservation_id, asset_id, reserved_for, status, start_at, end_at FROM reservations "
+                "WHERE reservation_id > 'RSV-0004' ORDER BY reservation_id"),
         }
     finally:
         conn.close()
@@ -71,6 +75,8 @@ def run_case(case: dict, skills_dir: str | None = None, agent: str = "skills") -
         env = dict(os.environ, BUSINESS_DB=str(Path(folder) / "business.db"), PYTHONIOENCODING="utf-8")
         if skills_dir:
             env["SKILLS_DIR"] = skills_dir
+        if case.get("now"):
+            env["BUSINESS_NOW"] = case["now"]     # v5.0: 사례마다 업무 시각을 달리할 수 있다
         env["EVAL_AGENT"] = "ontology" if agent.startswith("ontology") else agent
         if agent == "ontology-sql":
             env["ONTOLOGY_AGENT_MODE"] = "sql-only"

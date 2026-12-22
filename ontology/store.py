@@ -23,7 +23,7 @@ from datetime import datetime, timedelta
 import yaml
 
 from business_system import db
-from ontology import schema
+from ontology import paths, schema
 
 
 @functools.lru_cache(maxsize=1)
@@ -205,9 +205,11 @@ def metric(name: str, conn=None, **params) -> dict:
     own = conn or db.connect()
     try:
         if item.definition_file:
-            definition = yaml.safe_load((schema.ONTOLOGY_DIR / item.definition_file).read_text(encoding="utf-8"))
+            definition = yaml.safe_load((paths.ontology_dir() / item.definition_file).read_text(encoding="utf-8"))
             day = datetime.fromisoformat(params.pop("date", None) or db.today())
-            bound = {"requested_start": day.isoformat(), "requested_end": (day + timedelta(days=1)).isoformat(), **params}
+            end_date = params.pop("end_date", None)   # 기간으로 물을 때의 종료일 (그날은 포함하지 않는다)
+            end = datetime.fromisoformat(end_date) if end_date else day + timedelta(days=1)
+            bound = {"requested_start": day.isoformat(), "requested_end": end.isoformat(), **params}
             rows = [row[0] for row in own.execute(definition["sql"], bound)]
             return {"metric": name, "name": item.name, "as_of": day.date().isoformat(), "value": len(rows),
                     "unit": definition["unit"], "ids": rows,

@@ -4,7 +4,7 @@ description: 구매 요청의 진행 상태와 승인 이력을 조회한다. "�
 metadata:
   author: ontocorp-general-affairs
   version: "2.0"
-  ontology: purchase-asset@1.0
+  ontology: purchase-asset@1.1
   ontology-refs: PurchaseRequest Approval RequestStatus
 ---
 

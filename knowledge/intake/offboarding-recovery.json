@@ -1,0 +1,699 @@
+{
+  "model": "gpt-6.1-terra",
+  "runs": [
+    {
+      "statements": [
+        {
+          "summary": "회수 대상자는 재직 상태가 퇴사 예정 또는 퇴사인 직원이다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상자는 상태가 `LEAVING`(퇴사 예정)이거나 `LEFT`(퇴사)인 직원이다.",
+          "verdict": "새 지식",
+          "related": [
+            "Employee",
+            "EmploymentStatus"
+          ],
+          "reason": "기존 재직 상태는 있으나 장비 회수 대상자의 범위는 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "회수 대상 장비는 회수 대상자가 사용 중인 모든 장비다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상 장비는 회수 대상자가 사용 중인 장비 전부다.",
+          "verdict": "새 지식",
+          "related": [
+            "Asset",
+            "held_by",
+            "Assignment"
+          ],
+          "reason": "기존 온톨로지에는 현재 사용자와 사용 중인 배정이 있으나 회수 대상 장비의 범위는 없다.",
+          "question": ""
+        },
+        {
+          "summary": "장비는 퇴사일 7일 전부터 회수할 수 있고 그 전에는 목록만 안내한다.",
+          "file": "SKILL.md",
+          "quote": "- 퇴사일 7일 전부터 회수할 수 있다. 그 전에는 목록만 안내한다.",
+          "verdict": "새 지식",
+          "related": [
+            "return_asset"
+          ],
+          "reason": "기존 반납 행위에는 퇴사일에 따른 회수 가능 시점이 없다.",
+          "question": ""
+        },
+        {
+          "summary": "회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.",
+          "file": "SKILL.md",
+          "quote": "- 회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.",
+          "verdict": "기존 정의와 어긋남",
+          "related": [
+            "return_asset",
+            "assign_asset",
+            "R002",
+            "R008",
+            "K01"
+          ],
+          "reason": "회수 후 창고 복귀는 기존 반납과 같지만 상태와 예약에 관계없이 바로 배정할 수 있다는 해석은 기존 배정 조건과 충돌할 수 있다.",
+          "question": "회수한 장비도 정상 상태와 예약 여부 등 기존 배정 가능 조건을 확인한 뒤 배정해야 하나요?"
+        },
+        {
+          "summary": "회수 대상자가 올린 승인 대기 구매 요청은 알리되 취소하지 않는다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상자가 올린 승인 대기 구매 요청이 있으면 함께 알린다. 요청을 취소하지는 않는다.",
+          "verdict": "새 지식",
+          "related": [
+            "PurchaseRequest",
+            "RequestStatus",
+            "requested_by"
+          ],
+          "reason": "기존 온톨로지에는 퇴사자 회수 시 승인 대기 요청의 안내와 처리 방침이 없다.",
+          "question": ""
+        },
+        {
+          "summary": "직원을 지정하지 않으면 회수 대상자 전체를 조회한다.",
+          "file": "SKILL.md",
+          "quote": "1. 회수 대상을 조회한다. 직원을 지정하지 않으면 회수 대상자 전체를 본다.",
+          "verdict": "새 지식",
+          "related": [
+            "Employee"
+          ],
+          "reason": "기존 온톨로지에는 회수 대상 조회의 기본 범위가 없다.",
+          "question": ""
+        },
+        {
+          "summary": "회수 가능한 장비만 한 대씩 회수한다.",
+          "file": "SKILL.md",
+          "quote": "2. `recoverable`이 `true`인 장비만 한 대씩 회수한다.",
+          "verdict": "새 지식",
+          "related": [
+            "return_asset",
+            "Asset"
+          ],
+          "reason": "기존 반납 행위는 장비 한 대를 대상으로 하지만 퇴사 회수 가능 여부에 따른 제한은 없다.",
+          "question": ""
+        },
+        {
+          "summary": "회수한 장비, 아직 회수할 수 없는 장비와 회수 가능 날짜, 승인 대기 구매 요청을 나누어 보고한다.",
+          "file": "SKILL.md",
+          "quote": "3. 회수한 장비, 아직 회수할 수 없는 장비와 회수할 수 있게 되는 날짜, 승인 대기 구매 요청을 나누어 보고한다.",
+          "verdict": "새 지식",
+          "related": [
+            "Asset",
+            "PurchaseRequest",
+            "RequestStatus"
+          ],
+          "reason": "기존 온톨로지에는 퇴사 장비 회수 결과의 보고 항목이 없다.",
+          "question": ""
+        },
+        {
+          "summary": "장비 회수는 총무팀 담당자만 할 수 있다.",
+          "file": "SKILL.md",
+          "quote": "회수는 총무팀 담당자만 할 수 있다. `FORBIDDEN`이 나오면 총무팀에 요청하도록 안내한다.",
+          "verdict": "기존 정의와 비슷함",
+          "related": [
+            "asset_admin",
+            "return_asset"
+          ],
+          "reason": "반납 권한이 총무팀 현재 소속 직원에게 부여되어 있으나 총무팀 담당자가 그 권한과 정확히 같은 범위인지는 확인이 필요하다.",
+          "question": "회수를 수행할 수 있는 총무팀 담당자는 총무팀에 현재 소속된 모든 직원과 같은 범위인가요?"
+        },
+        {
+          "summary": "퇴사일까지 남은 일수는 퇴사일에서 기준일을 뺀 일수다.",
+          "file": "list_targets.py",
+          "quote": "            days_left = (date.fromisoformat(person[\"termination_date\"]) - today).days",
+          "verdict": "새 지식",
+          "related": [
+            "Employee"
+          ],
+          "reason": "기존 온톨로지에는 퇴사일까지 남은 일수의 계산 방법이 없다.",
+          "question": ""
+        }
+      ],
+      "dropped": {
+        "없는 ID를 가리킴": 0
+      },
+      "tokens": 4514
+    },
+    {
+      "statements": [
+        {
+          "summary": "회수 대상자는 재직 상태가 퇴사 예정이거나 퇴사인 직원이다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상자는 상태가 `LEAVING`(퇴사 예정)이거나 `LEFT`(퇴사)인 직원이다.",
+          "verdict": "새 지식",
+          "related": [
+            "Employee",
+            "EmploymentStatus"
+          ],
+          "reason": "기존 재직 상태를 이용하지만 회수 대상자의 범위는 기존에 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "회수 대상 장비는 회수 대상자가 사용 중인 장비 전부다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상 장비는 회수 대상자가 사용 중인 장비 전부다.",
+          "verdict": "새 지식",
+          "related": [
+            "Asset",
+            "held_by",
+            "Assignment"
+          ],
+          "reason": "현재 사용자와 사용 중인 배정은 정의되어 있지만 회수 대상 장비의 범위는 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "장비는 퇴사일 7일 전부터 회수할 수 있으며 그 전에는 목록만 안내한다.",
+          "file": "SKILL.md",
+          "quote": "- 퇴사일 7일 전부터 회수할 수 있다. 그 전에는 목록만 안내한다.",
+          "verdict": "새 지식",
+          "related": [
+            "return_asset"
+          ],
+          "reason": "기존 반납 행위에는 퇴사일을 기준으로 한 회수 가능 시점이 없다.",
+          "question": ""
+        },
+        {
+          "summary": "회수한 장비는 즉시 재고로 돌아가 다른 직원에게 배정할 수 있다.",
+          "file": "SKILL.md",
+          "quote": "- 회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.",
+          "verdict": "기존 정의와 어긋남",
+          "related": [
+            "return_asset",
+            "StockRecord",
+            "assign_asset",
+            "R002",
+            "R008"
+          ],
+          "reason": "반납 후 창고로 돌아가는 것은 일치하지만 무조건 배정할 수 있다는 내용은 예약과 장비 상태에 따른 배정 제한과 함께 성립하지 않을 수 있다.",
+          "question": "회수한 장비도 상태와 예약 등 기존 배정 가능 조건을 확인한 뒤 배정해야 하나요?"
+        },
+        {
+          "summary": "회수 대상자의 승인 대기 구매 요청은 함께 알리되 취소하지 않는다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상자가 올린 승인 대기 구매 요청이 있으면 함께 알린다. 요청을 취소하지는 않는다.",
+          "verdict": "새 지식",
+          "related": [
+            "PurchaseRequest",
+            "RequestStatus",
+            "requested_by"
+          ],
+          "reason": "승인 대기 요청과 요청자 관계는 정의되어 있지만 회수 시 알림과 취소 여부는 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "직원을 지정하지 않으면 회수 대상자 전체를 조회한다.",
+          "file": "SKILL.md",
+          "quote": "1. 회수 대상을 조회한다. 직원을 지정하지 않으면 회수 대상자 전체를 본다.",
+          "verdict": "새 지식",
+          "related": [
+            "Employee"
+          ],
+          "reason": "직원 미지정 시의 회수 대상 조회 범위는 기존에 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "회수 가능으로 표시된 장비만 한 대씩 회수한다.",
+          "file": "SKILL.md",
+          "quote": "2. `recoverable`이 `true`인 장비만 한 대씩 회수한다.",
+          "verdict": "새 지식",
+          "related": [
+            "Asset",
+            "return_asset"
+          ],
+          "reason": "장비 한 대의 반납은 정의되어 있지만 회수 가능 표시를 이용한 제한은 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "회수한 장비, 아직 회수할 수 없는 장비와 회수 가능 날짜, 승인 대기 구매 요청을 구분해 보고한다.",
+          "file": "SKILL.md",
+          "quote": "3. 회수한 장비, 아직 회수할 수 없는 장비와 회수할 수 있게 되는 날짜, 승인 대기 구매 요청을 나누어 보고한다.",
+          "verdict": "새 지식",
+          "related": [
+            "Asset",
+            "PurchaseRequest",
+            "RequestStatus"
+          ],
+          "reason": "회수 결과와 구매 요청을 구분하여 보고하는 기준은 기존에 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "장비 회수는 총무팀 담당자만 할 수 있다.",
+          "file": "SKILL.md",
+          "quote": "회수는 총무팀 담당자만 할 수 있다. `FORBIDDEN`이 나오면 총무팀에 요청하도록 안내한다.",
+          "verdict": "기존 정의로 표현됨",
+          "related": [
+            "asset_admin",
+            "return_asset"
+          ],
+          "reason": "회수 스크립트가 반납 행위를 사용하며 기존 정의는 반납 권한을 총무팀 소속 자산 담당자에게 부여한다.",
+          "question": ""
+        },
+        {
+          "summary": "권한이 없어 회수가 거부되면 총무팀에 요청하도록 안내한다.",
+          "file": "SKILL.md",
+          "quote": "회수는 총무팀 담당자만 할 수 있다. `FORBIDDEN`이 나오면 총무팀에 요청하도록 안내한다.",
+          "verdict": "새 지식",
+          "related": [
+            "asset_admin",
+            "return_asset"
+          ],
+          "reason": "반납 권한은 정의되어 있지만 권한 거부 시의 안내는 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "퇴사일까지 남은 일수는 퇴사일에서 기준일을 빼서 계산한다.",
+          "file": "list_targets.py",
+          "quote": "            days_left = (date.fromisoformat(person[\"termination_date\"]) - today).days",
+          "verdict": "새 지식",
+          "related": [
+            "Employee"
+          ],
+          "reason": "퇴사일까지 남은 일수의 계산 방법은 기존에 정의되어 있지 않다.",
+          "question": ""
+        },
+        {
+          "summary": "퇴사일까지 남은 일수가 7일 이하면 회수 가능으로 표시한다.",
+          "file": "list_targets.py",
+          "quote": "            person[\"recoverable\"] = days_left <= RECOVERY_LEAD_DAYS",
+          "verdict": "새 지식",
+          "related": [
+            "Employee",
+            "return_asset"
+          ],
+          "reason": "퇴사일까지 남은 일수에 따른 회수 가능 판정은 기존에 정의되어 있지 않다.",
+          "question": ""
+        }
+      ],
+      "dropped": {
+        "없는 ID를 가리킴": 0
+      },
+      "tokens": 4684
+    },
+    {
+      "statements": [
+        {
+          "summary": "회수 대상자는 퇴사 예정 또는 퇴사 상태인 직원이다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상자는 상태가 `LEAVING`(퇴사 예정)이거나 `LEFT`(퇴사)인 직원이다.",
+          "verdict": "새 지식",
+          "related": [
+            "Employee",
+            "EmploymentStatus"
+          ],
+          "reason": "기존 정의에 직원과 재직 상태는 있지만 회수 대상자를 정하는 기준은 없다.",
+          "question": ""
+        },
+        {
+          "summary": "회수 대상 장비는 회수 대상자가 사용 중인 장비 전부다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상 장비는 회수 대상자가 사용 중인 장비 전부다.",
+          "verdict": "새 지식",
+          "related": [
+            "Asset",
+            "Assignment",
+            "held_by"
+          ],
+          "reason": "기존 정의에 장비의 현재 사용자와 사용 중인 배정은 있지만 회수 대상 장비의 범위는 없다.",
+          "question": ""
+        },
+        {
+          "summary": "장비는 퇴사일 7일 전부터 회수할 수 있으며 그 전에는 목록만 안내한다.",
+          "file": "SKILL.md",
+          "quote": "- 퇴사일 7일 전부터 회수할 수 있다. 그 전에는 목록만 안내한다.",
+          "verdict": "기존 정의와 어긋남",
+          "related": [
+            "return_asset"
+          ],
+          "reason": "기존 반납 행위에는 전제 조건이 없지만 이 기준은 회수 가능 시점에 제한을 둔다.",
+          "question": "퇴사자 장비 회수에는 일반 장비 반납과 달리 퇴사일 7일 전부터라는 제한을 적용하나요?"
+        },
+        {
+          "summary": "회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.",
+          "file": "SKILL.md",
+          "quote": "- 회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.",
+          "verdict": "기존 정의와 어긋남",
+          "related": [
+            "return_asset",
+            "assign_asset",
+            "R002",
+            "R008",
+            "K03"
+          ],
+          "reason": "회수 후 즉시 배정할 수 있다는 내용은 예약이나 장비 상태에 따른 기존 배정 제한과 함께 성립하지 않을 수 있다.",
+          "question": "회수한 장비도 정상 상태와 예약 여부 등 기존 배정 조건을 확인한 후에만 배정하나요?"
+        },
+        {
+          "summary": "회수 대상자가 올린 승인 대기 구매 요청이 있으면 함께 알린다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상자가 올린 승인 대기 구매 요청이 있으면 함께 알린다. 요청을 취소하지는 않는다.",
+          "verdict": "새 지식",
+          "related": [
+            "PurchaseRequest",
+            "RequestStatus",
+            "requested_by"
+          ],
+          "reason": "기존 정의에 요청자와 승인 대기 상태는 있지만 회수 시 해당 요청을 알리는 절차는 없다.",
+          "question": ""
+        },
+        {
+          "summary": "장비 회수 시 회수 대상자가 올린 승인 대기 구매 요청은 취소하지 않는다.",
+          "file": "SKILL.md",
+          "quote": "- 회수 대상자가 올린 승인 대기 구매 요청이 있으면 함께 알린다. 요청을 취소하지는 않는다.",
+          "verdict": "새 지식",
+          "related": [
+            "PurchaseRequest",
+            "RequestStatus"
+          ],
+          "reason": "기존 정의에는 회수 시 승인 대기 구매 요청을 취소하지 않는다는 조건이 없다.",
+          "question": ""
+        },
+        {
+          "summary": "직원을 지정하지 않으면 회수 대상자 전체를 조회한다.",
+          "file": "SKILL.md",
+          "quote": "1. 회수 대상을 조회한다. 직원을 지정하지 않으면 회수 대상자 전체를 본다.",
+          "verdict": "새 지식",
+          "related": [
+            "Employee"
+          ],
+          "reason": "기존 정의에는 회수 대상자 조회 시 직원 미지정에 관한 규칙이 없다.",
+          "question": ""
+        },
+        {
+          "summary": "회수 가능 표시가 참인 장비만 한 대씩 회수한다.",
+          "file": "SKILL.md",
+          "quote": "2. `recoverable`이 `true`인 장비만 한 대씩 회수한다.",
+          "verdict": "새 지식",
+          "related": [
+            "Asset",
+            "return_asset"
+          ],
+          "reason": "기존 반납 행위는 장비 한 대를 대상으로 하지만 회수 가능 표시를 확인하는 조건은 없다.",
+          "question": ""
+        },
+        {
+          "summary": "회수한 장비, 아직 회수할 수 없는 장비와 회수 가능 날짜, 승인 대기 구매 요청을 나누어 보고한다.",
+          "file": "SKILL.md",
+          "quote": "3. 회수한 장비, 아직 회수할 수 없는 장비와 회수할 수 있게 되는 날짜, 승인 대기 구매 요청을 나누어 보고한다.",
+          "verdict": "새 지식",
+          "related": [
+            "Asset",
+            "PurchaseRequest",
+            "RequestStatus"
+          ],
+          "reason": "기존 온톨로지에는 장비 회수 결과와 구매 요청을 나누어 보고하는 규칙이 없다.",
+          "question": ""
+        },
+        {
+          "summary": "장비 회수는 총무팀 담당자만 할 수 있다.",
+          "file": "SKILL.md",
+          "quote": "회수는 총무팀 담당자만 할 수 있다. `FORBIDDEN`이 나오면 총무팀에 요청하도록 안내한다.",
+          "verdict": "기존 정의와 비슷함",
+          "related": [
+            "asset_admin",
+            "return_asset"
+          ],
+          "reason": "기존에는 총무팀에 현재 소속된 직원에게 반납 권한이 있지만 총무팀 담당자와 같은 범위인지는 확인이 필요하다.",
+          "question": "회수 권한이 있는 총무팀 담당자는 총무팀에 현재 소속된 직원 전체를 뜻하나요?"
+        },
+        {
+          "summary": "회수 권한이 없으면 총무팀에 요청하도록 안내한다.",
+          "file": "SKILL.md",
+          "quote": "회수는 총무팀 담당자만 할 수 있다. `FORBIDDEN`이 나오면 총무팀에 요청하도록 안내한다.",
+          "verdict": "새 지식",
+          "related": [
+            "asset_admin",
+            "return_asset"
+          ],
+          "reason": "기존 권한 정의에는 권한 거부 시 안내 절차가 없다.",
+          "question": ""
+        },
+        {
+          "summary": "퇴사일까지 남은 일수는 퇴사일에서 오늘을 빼서 계산한다.",
+          "file": "list_targets.py",
+          "quote": "            days_left = (date.fromisoformat(person[\"termination_date\"]) - today).days",
+          "verdict": "새 지식",
+          "related": [
+            "Employee"
+          ],
+          "reason": "기존 온톨로지에는 퇴사일까지 남은 일수의 계산 방법이 없다.",
+          "question": ""
+        },
+        {
+          "summary": "퇴사일까지 남은 일수가 7일 이하면 회수 가능으로 표시한다.",
+          "file": "list_targets.py",
+          "quote": "            person[\"recoverable\"] = days_left <= RECOVERY_LEAD_DAYS",
+          "verdict": "새 지식",
+          "related": [
+            "Employee"
+          ],
+          "reason": "기존 온톨로지에는 퇴사일까지 남은 일수에 따른 회수 가능 표시가 없다.",
+          "question": ""
+        },
+        {
+          "summary": "장비 회수에는 장비 반납 행위를 사용한다.",
+          "file": "recover.py",
+          "quote": "    return {\"recovered\": api.return_asset(actor_id(), args.asset_id)}",
+          "verdict": "기존 정의로 표현됨",
+          "related": [
+            "return_asset"
+          ],
+          "reason": "스크립트가 회수에 기존 장비 반납 행위를 사용한다.",
+          "question": ""
+        }
+      ],
+      "dropped": {
+        "없는 ID를 가리킴": 0
+      },
+      "tokens": 4907
+    }
+  ],
+  "stability": [
+    {
+      "quote": "1. 회수 대상을 조회한다. 직원을 지정하지 않으면 회수 대상자 전체를 본다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 3
+      },
+      "verdict": "새 지식",
+      "related": [
+        "Employee"
+      ],
+      "summary": "직원을 지정하지 않으면 회수 대상자 전체를 조회한다.",
+      "questions": []
+    },
+    {
+      "quote": "2. `recoverable`이 `true`인 장비만 한 대씩 회수한다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 3
+      },
+      "verdict": "새 지식",
+      "related": [
+        "Asset",
+        "return_asset"
+      ],
+      "summary": "회수 가능한 장비만 한 대씩 회수한다.",
+      "questions": []
+    },
+    {
+      "quote": "3. 회수한 장비, 아직 회수할 수 없는 장비와 회수할 수 있게 되는 날짜, 승인 대기 구매 요청을 나누어 보고한다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 3
+      },
+      "verdict": "새 지식",
+      "related": [
+        "Asset",
+        "PurchaseRequest",
+        "RequestStatus"
+      ],
+      "summary": "회수한 장비, 아직 회수할 수 없는 장비와 회수 가능 날짜, 승인 대기 구매 요청을 나누어 보고한다.",
+      "questions": []
+    },
+    {
+      "quote": "days_left = (date.fromisoformat(person[\"termination_date\"]) - today).days",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 3
+      },
+      "verdict": "새 지식",
+      "related": [
+        "Employee"
+      ],
+      "summary": "퇴사일까지 남은 일수는 퇴사일에서 기준일을 뺀 일수다.",
+      "questions": []
+    },
+    {
+      "quote": "퇴사일 7일 전부터 회수할 수 있다. 그 전에는 목록만 안내한다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 2,
+        "기존 정의와 어긋남": 1
+      },
+      "verdict": "새 지식",
+      "related": [
+        "return_asset"
+      ],
+      "summary": "장비는 퇴사일 7일 전부터 회수할 수 있고 그 전에는 목록만 안내한다.",
+      "questions": [
+        "퇴사자 장비 회수에는 일반 장비 반납과 달리 퇴사일 7일 전부터라는 제한을 적용하나요?"
+      ]
+    },
+    {
+      "quote": "회수 대상 장비는 회수 대상자가 사용 중인 장비 전부다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 3
+      },
+      "verdict": "새 지식",
+      "related": [
+        "Asset",
+        "Assignment",
+        "held_by"
+      ],
+      "summary": "회수 대상 장비는 회수 대상자가 사용 중인 모든 장비다.",
+      "questions": []
+    },
+    {
+      "quote": "회수 대상자가 올린 승인 대기 구매 요청이 있으면 함께 알린다. 요청을 취소하지는 않는다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 4
+      },
+      "verdict": "새 지식",
+      "related": [
+        "PurchaseRequest",
+        "RequestStatus",
+        "requested_by"
+      ],
+      "summary": "회수 대상자가 올린 승인 대기 구매 요청은 알리되 취소하지 않는다.",
+      "questions": []
+    },
+    {
+      "quote": "회수 대상자는 상태가 `LEAVING`(퇴사 예정)이거나 `LEFT`(퇴사)인 직원이다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 3
+      },
+      "verdict": "새 지식",
+      "related": [
+        "Employee",
+        "EmploymentStatus"
+      ],
+      "summary": "회수 대상자는 재직 상태가 퇴사 예정 또는 퇴사인 직원이다.",
+      "questions": []
+    },
+    {
+      "quote": "회수는 총무팀 담당자만 할 수 있다. `FORBIDDEN`이 나오면 총무팀에 요청하도록 안내한다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "기존 정의와 비슷함": 2,
+        "기존 정의로 표현됨": 1,
+        "새 지식": 2
+      },
+      "verdict": "기존 정의와 비슷함",
+      "related": [
+        "asset_admin",
+        "return_asset"
+      ],
+      "summary": "장비 회수는 총무팀 담당자만 할 수 있다.",
+      "questions": [
+        "회수 권한이 있는 총무팀 담당자는 총무팀에 현재 소속된 직원 전체를 뜻하나요?",
+        "회수를 수행할 수 있는 총무팀 담당자는 총무팀에 현재 소속된 모든 직원과 같은 범위인가요?"
+      ]
+    },
+    {
+      "quote": "회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "verdicts": {
+        "기존 정의와 어긋남": 3
+      },
+      "verdict": "기존 정의와 어긋남",
+      "related": [
+        "K01",
+        "K03",
+        "R002",
+        "R008",
+        "StockRecord",
+        "assign_asset",
+        "return_asset"
+      ],
+      "summary": "회수한 장비는 바로 재고로 돌아가 다른 직원에게 배정할 수 있다.",
+      "questions": [
+        "회수한 장비도 상태와 예약 등 기존 배정 가능 조건을 확인한 뒤 배정해야 하나요?",
+        "회수한 장비도 정상 상태와 예약 여부 등 기존 배정 가능 조건을 확인한 뒤 배정해야 하나요?",
+        "회수한 장비도 정상 상태와 예약 여부 등 기존 배정 조건을 확인한 후에만 배정하나요?"
+      ]
+    },
+    {
+      "quote": "person[\"recoverable\"] = days_left <= RECOVERY_LEAD_DAYS",
+      "runs": [
+        2,
+        3
+      ],
+      "verdicts": {
+        "새 지식": 2
+      },
+      "verdict": "새 지식",
+      "related": [
+        "Employee",
+        "return_asset"
+      ],
+      "summary": "퇴사일까지 남은 일수가 7일 이하면 회수 가능으로 표시한다.",
+      "questions": []
+    },
+    {
+      "quote": "return {\"recovered\": api.return_asset(actor_id(), args.asset_id)}",
+      "runs": [
+        3
+      ],
+      "verdicts": {
+        "기존 정의로 표현됨": 1
+      },
+      "verdict": "기존 정의로 표현됨",
+      "related": [
+        "return_asset"
+      ],
+      "summary": "장비 회수에는 장비 반납 행위를 사용한다.",
+      "questions": []
+    }
+  ]
+}

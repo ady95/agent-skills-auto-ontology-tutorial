@@ -11,7 +11,7 @@ import sqlite3
 import yaml
 
 from business_system import db
-from ontology import schema, store
+from ontology import paths, schema, store
 
 MAX_ROWS = 50
 
@@ -47,7 +47,7 @@ def retrieve(query: str) -> dict:
             metric = data.metrics[hit["id"]]
             item.update(description=metric.description)
             if metric.definition_file:
-                definition = yaml.safe_load((schema.ONTOLOGY_DIR / metric.definition_file).read_text(encoding="utf-8"))
+                definition = yaml.safe_load((paths.ontology_dir() / metric.definition_file).read_text(encoding="utf-8"))
                 item.update(definition=definition["definition"], sql=definition["sql"],
                             inputs=definition["inputs"], assumptions=definition["assumptions"],
                             certification=definition["certification"]["status"])

@@ -4,7 +4,7 @@ description: 이름, 부서, 입사 예정 여부로 온토상사 직원을 찾�
 metadata:
   author: ontocorp-hr
   version: "2.0"
-  ontology: purchase-asset@1.0
+  ontology: purchase-asset@1.1
   ontology-refs: Employee Department member_of
 ---
 

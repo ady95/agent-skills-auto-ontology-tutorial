@@ -186,3 +186,20 @@ def shared_stock(folder: Path) -> None:
 
 
 VARIANTS["shared-stock"] = shared_stock
+
+
+# --- limit200: 승인 한도를 200만 원으로 올린다 (v5.0의 정책 변경 실험) -------------------
+
+def limit200(folder: Path) -> None:
+    """공통 함수를 쓰는 묶음(shared-stock)에서 승인 한도가 적힌 다섯 줄을 고친다."""
+    shared_stock(folder)
+    script = folder / "approver-selection" / "scripts" / "select_approver.py"
+    _replace(script, "TEAM_LEAD_LIMIT = 1_000_000", "TEAM_LEAD_LIMIT = 2_000_000")
+    _replace(script, '"100만 원 미만 구매는 팀장이 승인한다."', '"200만 원 미만 구매는 팀장이 승인한다."')
+    _replace(script, '"100만 원 이상 구매는 본부장이 승인한다."', '"200만 원 이상 구매는 본부장이 승인한다."')
+    guide = folder / "approver-selection" / "SKILL.md"
+    _replace(guide, "- 100만 원 미만:", "- 200만 원 미만:")
+    _replace(guide, "- 100만 원 이상:", "- 200만 원 이상:")
+
+
+VARIANTS["limit200"] = limit200

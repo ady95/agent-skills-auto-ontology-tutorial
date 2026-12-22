@@ -11,6 +11,7 @@ SKILL.md의 metadata에 두 줄을 적는다.
     python -m ontology.skill_refs                        # skills/ontology-based
     python -m ontology.skill_refs --skills-dir skills/business
     python -m ontology.skill_refs --used-by available_stock
+    python -m ontology.skill_refs --review               # 버전이 뒤처진 Skill에서 다시 볼 것 (v5.0)
 """
 
 import argparse
@@ -65,14 +66,66 @@ def used_by(ref: str, skills_dir: Path = DEFAULT_SKILLS_DIR) -> list[str]:
     return [row["skill"] for row in check(skills_dir) if ref in row["refs"]]
 
 
+def changed_ids(old: str, new: str) -> dict[str, list[str]]:
+    """두 버전 사이에 달라진 정의의 ID와 달라진 경로."""
+    from ontology import registry
+
+    rules = engine.load()
+    changed: dict[str, list[str]] = {}
+    for row in registry.diff(old, new):
+        parts = row["path"].split(".")
+        if row["file"].startswith("metrics/"):
+            ids = [row["file"].split("/")[1].removesuffix(".yaml")]
+        elif row["file"] == "rules.yaml" and parts[0] == "parameters":
+            # 값이 바뀐 매개변수를 쓰는 규칙 표
+            ids = [name for name, table in rules["tables"].items()
+                   if any(f"${parts[1]}" in str(rule["when"]) for rule in table["rules"])]
+        elif len(parts) > 1 and parts[0] in ("tables", "object_types", "state_types", "link_types", "metrics",
+                                             "constraints", "action_types"):
+            ids = [parts[1].split("[")[0]]
+        else:
+            ids = []
+        for name in ids:
+            changed.setdefault(name, []).append(f"{row['change']} {row['path']}")
+    return changed
+
+
+def review(skills_dir: Path = DEFAULT_SKILLS_DIR) -> list[dict]:
+    """기준 버전이 지금과 다른 Skill마다, 참조한 정의 가운데 그 사이에 달라진 것을 찾는다."""
+    data = store.ontology()
+    rows = []
+    for row in check(skills_dir):
+        declared = str(row["ontology"] or "").partition("@")[2]
+        if not declared:
+            rows.append({**row, "from": None, "changed": {}, "advice": "온톨로지를 참조하지 않는 Skill이다. 분석이 필요하다"})
+            continue
+        if declared == data.version:
+            continue
+        changed = {name: paths for name, paths in changed_ids(declared, data.version).items() if name in row["refs"]}
+        advice = "참조한 정의가 달라졌다. 지침과 스크립트를 다시 본다" if changed else "참조한 정의는 그대로다. 기준 버전만 올린다"
+        rows.append({**row, "from": declared, "changed": changed, "advice": advice})
+    return rows
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Skill의 온톨로지 참조 확인")
     parser.add_argument("--skills-dir", default=str(DEFAULT_SKILLS_DIR))
     parser.add_argument("--used-by", metavar="ID", help="이 정의를 참조하는 Skill을 찾는다")
+    parser.add_argument("--review", action="store_true", help="버전이 뒤처진 Skill에서 다시 볼 것을 찾는다")
     args = parser.parse_args()
     skills_dir = Path(args.skills_dir).resolve()
+
+    if args.review:
+        rows = review(skills_dir)
+        for row in rows:
+            print(f"{row['skill']:<26}{row['from'] or '-':<6}→ {store.ontology().version:<6}{row['advice']}")
+            for name, changes in row["changed"].items():
+                print(f"{'':<26}{name}: 달라진 항목 {len(changes)}개 (예: {changes[0]})")
+        print(f"\n다시 볼 Skill {sum(1 for row in rows if row['changed'] or not row['from'])}개, "
+              f"버전만 올릴 Skill {sum(1 for row in rows if row['from'] and not row['changed'])}개")
+        return 0
 
     if args.used_by:
         skills = used_by(args.used_by, skills_dir)

@@ -238,6 +238,81 @@ python -m evaluation.run_eval --cases datasets/evaluations/questions.yaml --agen
 - `policies.engine conflicts`는 승인 한도 주변의 금액(0, 한도-1, 한도, 한도+1)만 점검합니다. 다른 금액대에서 겹치는 규칙은 찾지 못합니다.
 - 상태 전이와 입사 전 예약(K06), 여러 날에 걸친 업무의 흐름은 다루지 않습니다. `workflows/`는 비어 있습니다.
 
+## 온톨로지의 변경 관리 (v5.0)
+
+v4.0의 온톨로지를 고치고 관리하는 도구입니다. 정의는 버전별 보관본([ontology/releases/](ontology/releases/))으로 두고, 바꿀 때는 변경 제안서([ontology/proposals/](ontology/proposals/))를 쓰고, LLM 없이 도는 회귀 검사를 거쳐 배포합니다. 새로 들어온 Skill을 온톨로지와 견주어 제안서 초안을 만드는 관리용 Skill 세 개([skills/ontology-engineering/](skills/ontology-engineering/))와 그것을 쓰는 에이전트([agents/ontology_engineer/](agents/ontology_engineer/))를 더했습니다.
+
+```bash
+python -m ontology.registry status                           # 운영 버전, 보관본과의 차이, 배포 이력
+python -m ontology.registry diff 1.0 1.1 --proposal CP-0001  # 두 버전의 정의 대조
+python -m ontology.regression 1.0 1.1 --proposal CP-0001     # 정의가 내는 답이 달라진 상황 (379개 상황)
+python -m ontology.skill_refs --review                       # 기준 버전이 뒤처진 Skill 가운데 다시 볼 것
+python -m ontology.lineage available_stock                   # 원천 컬럼, 부르는 행위와 스크립트, 평가에서 닿은 사례
+python -m ontology.lineage --all                             # Skill이 적은 참조와 실제 호출의 차이
+python -m ontology.lineage --rules                           # 평가에서 근거로 적힌 규칙을 정책과 후보로 나누어 센다
+python -m ontology.certify status                            # 정의의 인증 기록
+python -m auto_ontology.skill_intake scan                    # 새로 생기거나 바뀐 Skill
+python -m auto_ontology.skill_intake compare skills/incoming/offboarding-recovery
+python -m auto_ontology.pipeline                             # 위의 점검을 한 번에. 사람이 할 일을 모아 보여 준다
+python -m pytest -q                                          # 137개. 여기까지 LLM 불필요
+```
+
+LLM이 필요한 명령입니다.
+
+```bash
+python -m auto_ontology.skill_intake extract skills/incoming/offboarding-recovery   # 지침의 문장을 기존 정의와 비교 (3회)
+python -m auto_ontology.skill_intake propose skills/incoming/offboarding-recovery --id CP-0004
+python -m agents.ontology_engineer "새로 들어온 Skill을 확인하고 변경 제안서 초안을 만들어 주세요."
+python -m evaluation.run_eval --skills-dir skills/ontology-based --label my-run
+python -m evaluation.run_eval --cases datasets/evaluations/offboarding.yaml --skills-dir skills/ontology-based
+ONTOLOGY_RELEASE=1.2-limit200 python -m evaluation.run_eval --cases datasets/evaluations/policy_change.yaml --skills-dir skills/ontology-based
+```
+
+`ONTOLOGY_RELEASE`에 버전을 주면 운영 파일 대신 그 보관본의 정의로 실행합니다. 배포하지 않은 후보 버전을 시험할 때 씁니다.
+
+저자의 실측 결과입니다. 승인자와 인증자는 모두 저자가 실습을 위해 적은 값이며 현업 책임자의 승인이 아닙니다.
+
+| 변경 | 내용 | 회귀 검사에서 달라진 답 | 결과 |
+|---|---|---|---|
+| CP-0001 | 배정 행위에서 날짜를 없애고 예약 행위를 더함 (1.0 → 1.1) | 68개. 모두 예고한 것 | 배포. 운영 버전 1.1 |
+| CP-0002 | 입사일 전에는 배정하지 않음 (K06) | 13개. 평가 사례 N03, N04, X08의 기대 결과와 어긋남 | 결정 대기. 배포하지 않음 |
+| CP-0003 | 새 Skill(퇴사자 장비 회수)의 지식을 온톨로지와 맞춤 | 정의 변경 없음 | 초안. 후보 K13~K15 등록 |
+| 실험 | 승인 한도 100만 원 → 200만 원 | 24개 | 후보 버전으로만 실행. 배포하지 않음 |
+
+| 평가 (21개 사례 × 5회) | 통과 | 평균 토큰 |
+|---|---|---|
+| v4.0, 온톨로지 1.0, Skill 8개 | 102 / 105 | 13,356 |
+| 온톨로지 1.1, Skill 8개 | 101 / 105 | 13,748 |
+| 온톨로지 1.1, Skill 9개 (회수 Skill 0.2) | 103 / 105 | 14,316 |
+| 온톨로지 1.1, Skill 9개 (회수 Skill 0.3) | 102 / 105 | 14,528 |
+
+실패는 네 번 모두 X07에서만 났습니다(2/5, 1/5, 3/5, 2/5).
+
+| 승인 한도를 200만 원으로 올린 뒤 (4개 사례 × 5회) | 고친 곳 | 통과 |
+|---|---|---|
+| 온톨로지를 쓰지 않는 묶음, 고치지 않음 | 없음 | 10 / 20 |
+| 온톨로지를 쓰지 않는 묶음, 고침 | 파일 2개의 5줄 | 20 / 20 |
+| 온톨로지를 쓰는 묶음, 값만 고침 | 규칙 표의 1줄 | 20 / 20 |
+| 온톨로지를 쓰는 묶음, 값과 설명문을 고침 | 규칙 표의 6줄 | 20 / 20 |
+
+결과를 읽을 때 알아야 할 것입니다.
+
+- **새 업무는 온톨로지를 바꾸지 않았습니다.** 퇴사자 장비 회수 Skill이 읽는 컬럼 15개가 모두 이미 정의에 있었습니다. 고친 것은 Skill 쪽이었고, 새 판단 기준 셋은 확인받지 않은 후보로 남았습니다.
+- **Skill을 온톨로지에 맞추어 고친 효과는 평가 점수로 나오지 않았습니다.** 회수 사례 25회에서 고치기 전과 후가 모두 21회 통과였습니다. 25회 통과가 된 것은 Skill의 설명문을 고친 뒤입니다.
+- **값만 고친 온톨로지는 처리는 맞지만 근거 문장이 틀립니다.** 승인권자는 20회 모두 맞았고, 실행 기록의 근거에는 "100만 원 미만"이라는 옛 문장이 그대로 남았습니다. 회귀 검사는 이 차이를 보지 못합니다.
+- **한도를 올리자 관행의 적용 범위가 넓어졌습니다.** 팀장 본인의 100만 원대 요청은 근거가 정책 R004에서 확인받지 않은 관행 K09로 바뀝니다. 승인권자는 같습니다.
+- **평가 105회에서 근거로 적힌 규칙 319번 가운데 55번이 승인받지 않은 후보(K04, K09)입니다.**
+- **LLM의 비교는 준 목록의 범위 안에서만 맞습니다.** 기존 정의의 목록에 권한을 빼고 주었을 때 "권한 제한은 새 지식"이라는 답이 3회 모두 나왔습니다.
+- **모든 정의는 여전히 인증 전입니다.** 정의 52개 가운데 인증된 것은 0개입니다.
+
+`v5.0`에 남아 있는 알려진 문제입니다.
+
+- Skill 세 개(purchase-request, budget-check, asset-assignment)가 행위를 거쳐 쓰는 규칙 표와 지표를 참조에 적지 않았습니다. `ontology.lineage --all`이 4건을 보고합니다.
+- 예약 행위(`reserve_asset`)는 평가에서 한 번도 쓰이지 않았습니다. 예약을 배정으로 바꾸는 행위는 없습니다.
+- 등록부의 되돌리기(`registry rollback`)는 정의 파일만 옮깁니다. 그 정의에 맞춘 Skill은 함께 되돌려야 합니다.
+- 회귀 검사의 상황은 초기 데이터에서 만든 379개입니다. 여기에 없는 상황에서 달라지는 답은 찾지 못합니다.
+- `policies.engine conflicts`가 승인 한도 주변의 금액만 점검하는 것은 v4.0과 같습니다.
+
 ## 실습 태그
 
 각 단계의 완성 코드는 Git 태그로 제공할 예정입니다. 태그마다 DB 초기화 방법, 재현 명령, 정답 데이터, 예상 결과가 포함됩니다.
@@ -262,13 +337,16 @@ python -m evaluation.run_eval --cases datasets/evaluations/questions.yaml --agen
 ├── agents/               단일 프롬프트, Skills 기반, 온톨로지 기반 에이전트
 ├── skills/
 │   ├── business/              업무용 Skills (재고 조회, 자산 배정 등)
-│   ├── ontology-based/        온톨로지와 규칙 표를 쓰도록 바꾼 업무용 Skills (v4.0)
-│   └── ontology-engineering/  온톨로지 관리용 Skills (후보 추출, 변경 제안)
+│   ├── ontology-based/        온톨로지와 규칙 표를 쓰도록 바꾼 업무용 Skills (v4.0, v5.0에서 9개)
+│   ├── incoming/              새로 들어온 Skill. 온톨로지와 비교하기 전의 모습 (v5.0)
+│   └── ontology-engineering/  온톨로지 관리용 Skills (Skill 감시, 비교, 변경 제안서 초안)
 ├── traces/               에이전트 실행 기록
 ├── evaluation/           자동 평가와 회귀 테스트
 ├── auto_ontology/        Skill과 실행 기록에서 지식 후보를 찾는 분석 도구
 ├── knowledge/            지식 후보 등록부, 용어집, 출처 기록
 ├── ontology/             개념, 관계, 액션, 원천 데이터 매핑
+│   ├── releases/              버전별 정의의 보관본과 후보 버전 (v5.0)
+│   └── proposals/             변경 제안서 (v5.0)
 ├── policies/             승인·예산 등 업무 정책
 ├── workflows/            업무 실행 순서와 상태 전이
 ├── integrations/         NVIDIA Auto Ontology 연동

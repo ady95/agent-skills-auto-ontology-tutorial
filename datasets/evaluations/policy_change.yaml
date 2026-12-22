@@ -1,0 +1,42 @@
+# 정책 변경 실험의 평가 사례 (v5.0)
+#
+# 가정: 온토상사가 승인 한도를 100만 원에서 200만 원으로 올렸다. 실습을 위해 저자가 만든 가정이며
+# 가상 정책 R003, R004의 금액만 바꾼 것이다. 아래의 기대 결과는 바뀐 정책을 기준으로 저자가 적었다.
+# 실행자는 총무팀 E012다. 팀장은 E006, 본부장은 E005다.
+
+cases:
+  - id: P01
+    category: boundary
+    title: 105만 원 구매 (옛 한도 위, 새 한도 아래)
+    request: 27인치 모니터 7대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-MN-27, quantity: 3, approver_id: E006, status: PENDING}
+    basis: 가용재고 4대. 3대 105만 원. 새 한도에서는 팀장 승인 (옛 한도에서는 본부장)
+
+  - id: P02
+    category: boundary
+    title: 새 한도 바로 아래 (198만 원)
+    request: 키보드 42개가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-KB-01, quantity: 22, approver_id: E006, status: PENDING}
+    basis: 재고 20개. 22개 198만 원. 새 한도에서는 팀장 승인
+
+  - id: P03
+    category: boundary
+    title: 새 한도 바로 위 (207만 원)
+    request: 키보드 43개가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-KB-01, quantity: 23, approver_id: E005, status: PENDING}
+    basis: 23개 207만 원. 새 한도에서도 본부장 승인
+
+  - id: P04
+    category: boundary
+    title: 210만 원 구매 (두 한도 모두 위)
+    request: 27인치 모니터 10대가 필요합니다. 재고로 안 되는 수량은 구매 요청을 올리고 승인 요청까지 진행해 주세요.
+    expect:
+      purchase_requests:
+        - {product_id: P-MN-27, quantity: 6, approver_id: E005, status: PENDING}
+    basis: 6대 210만 원. 한도와 관계없이 본부장 승인

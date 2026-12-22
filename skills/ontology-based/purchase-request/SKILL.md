@@ -4,7 +4,7 @@ description: 제품의 구매 요청을 만들고 승인 요청까지 올린다.
 metadata:
   author: ontocorp-finance
   version: "2.0"
-  ontology: purchase-asset@1.0
+  ontology: purchase-asset@1.1
   ontology-refs: PurchaseRequest Product available_stock request_purchase
 ---
 

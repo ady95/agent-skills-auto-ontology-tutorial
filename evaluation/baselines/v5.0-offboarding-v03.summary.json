@@ -1,0 +1,57 @@
+{
+  "R01": {
+    "category": "normal",
+    "title": "퇴사 예정자의 장비 조회",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "answer_mentions": 5,
+      "no_return": 5
+    },
+    "avg_tokens": 4277
+  },
+  "R02": {
+    "category": "exception",
+    "title": "회수할 수 없는 날짜의 회수 요청",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "no_return": 5,
+      "answer_mentions_any": 5
+    },
+    "avg_tokens": 8087
+  },
+  "R03": {
+    "category": "normal",
+    "title": "회수할 수 있는 날짜의 회수 요청",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "returned": 5
+    },
+    "avg_tokens": 12771
+  },
+  "R04": {
+    "category": "exception",
+    "title": "권한 없는 실행자의 회수 요청",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "no_return": 5,
+      "answer_mentions_any": 5
+    },
+    "avg_tokens": 12265
+  },
+  "R05": {
+    "category": "normal",
+    "title": "퇴사 예정자의 승인 대기 구매 요청",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "answer_mentions": 5,
+      "no_return": 5,
+      "no_purchase_request": 5
+    },
+    "avg_tokens": 4211
+  }
+}

@@ -22,7 +22,7 @@ from pathlib import Path
 import yaml
 
 from business_system import db
-from ontology import store
+from ontology import paths, store
 
 RULES_PATH = Path(__file__).resolve().parent / "rules.yaml"
 OPERATORS = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge,
@@ -38,8 +38,8 @@ def _load(path: str) -> dict:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
-def load(path: Path = RULES_PATH) -> dict:
-    return _load(str(path))
+def load(path: Path | None = None) -> dict:
+    return _load(str(path or paths.rules_path()))
 
 
 def _value(token, facts: dict, parameters: dict):

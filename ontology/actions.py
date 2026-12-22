@@ -36,7 +36,7 @@ def asset_available(params: dict, context: dict):
         return False, "없는 장비입니다.", {}
     product = store.related("Asset", params["asset_id"], "instance_of")[0]
     result = store.metric("available_stock", product_id=product["product_id"],
-                          date=params.get("start_date") or db.today())
+                          date=params.get("start_date") or db.today(), end_date=params.get("end_date"))
     if params["asset_id"] in result["ids"]:
         return True, f"{result['as_of']} 기준 가용재고에 포함", {}
     holder = store.related("Asset", params["asset_id"], "held_by")
@@ -47,6 +47,23 @@ def asset_available(params: dict, context: dict):
     else:
         reason = f"{result['as_of']}에 걸린 진행 중 예약이 있음"
     return False, reason, {}
+
+
+def period_valid(params: dict, context: dict):
+    start, end = params["start_date"], params["end_date"]
+    if start < db.today():
+        return False, f"시작일 {start}이 오늘({db.today()})보다 앞", {}
+    if not start < end:
+        return False, f"종료일 {end}이 시작일 {start}보다 뒤가 아님", {}
+    return True, f"{start}부터 {end} 전날까지", {}
+
+
+def employee_started(params: dict, context: dict):
+    """입사일 전인 직원인가. (K06. 운영 중인 정의에서는 쓰지 않는다. CP-0002 참고)"""
+    employee = store.get("Employee", params["employee_id"])
+    if employee and employee["hire_date"] > db.today():
+        return False, f"입사일 {employee['hire_date']}", {}
+    return True, "입사한 직원", {}
 
 
 def employee_not_leaving(params: dict, context: dict):
@@ -88,8 +105,8 @@ def approver_resolved(params: dict, context: dict):
         {"approver_id": result["approver_id"], "approver_rule": result["rule"]}
 
 
-CHECKS = {f.__name__: f for f in (asset_available, employee_not_leaving, department_resolved,
-                                  no_duplicate_request, within_budget, approver_resolved)}
+CHECKS = {f.__name__: f for f in (asset_available, period_valid, employee_started, employee_not_leaving,
+                                  department_resolved, no_duplicate_request, within_budget, approver_resolved)}
 
 
 # --- 실행 -------------------------------------------------------------------
@@ -99,6 +116,10 @@ def _effects(name: str, actor_id: str, params: dict, context: dict) -> dict:
         return api.assign_asset(actor_id, params["asset_id"], params["employee_id"])
     if name == "return_asset":
         return api.return_asset(actor_id, params["asset_id"])
+    if name == "reserve_asset":
+        return api.create_reservation(actor_id, params["asset_id"], params["employee_id"],
+                                      f"{params['start_date']}T00:00:00", f"{params['end_date']}T00:00:00",
+                                      params.get("purpose") or "")
     draft = api.create_purchase_request(actor_id, params["requester_id"], params["product_id"],
                                         int(params["quantity"]), params.get("reason", ""),
                                         department_id=context["department_id"])
@@ -108,10 +129,14 @@ def _effects(name: str, actor_id: str, params: dict, context: dict) -> dict:
 def plan(name: str, actor_id: str, params: dict) -> dict:
     """권한과 전제 조건을 확인한다. 아무것도 바꾸지 않는다."""
     action = store.ontology().action_types[name]
-    missing = [key for key, param in action.parameters.items() if param.required and not params.get(key)]
-    if missing:
+    params = {key: value for key, value in params.items() if value not in (None, "")}
+    missing = [key for key, param in action.parameters.items() if param.required and key not in params]
+    unknown = [key for key in params if key not in action.parameters]
+    if missing or unknown:
+        message = (f"필요한 값이 없습니다: {', '.join(missing)}" if missing
+                   else f"{action.name}에 없는 값입니다: {', '.join(unknown)}")
         return {"action": name, "allowed": False, "outcome": "block", "code": "INVALID",
-                "message": f"필요한 값이 없습니다: {', '.join(missing)}", "checks": [], "context": {}}
+                "message": message, "checks": [], "context": {}}
     permission = store.ontology().permissions[action.permission]
     if not _permitted(permission, actor_id, params):
         return {"action": name, "allowed": False, "outcome": "block", "code": "FORBIDDEN",

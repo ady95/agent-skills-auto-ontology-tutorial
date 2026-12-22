@@ -4,7 +4,7 @@ description: 부서의 예산 잔액을 조회하고 구매 금액이 잔액 안
 metadata:
   author: ontocorp-finance
   version: "2.0"
-  ontology: purchase-asset@1.0
+  ontology: purchase-asset@1.1
   ontology-refs: Budget Department budget_remaining
 ---
 

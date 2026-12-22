@@ -25,7 +25,8 @@ def main() -> dict:
     try:
         done = actions.execute("request_purchase", actor_id(), params)
     except api.BusinessError as error:
-        skill_support.note_checks(error.plan)
+        if hasattr(error, "plan"):      # 행위의 확인에서 걸린 경우에만 확인 결과가 있다
+            skill_support.note_checks(error.plan)
         raise
     skill_support.note_checks(done)
     return {"request": done["result"], "approver_id": done["context"]["approver_id"]}

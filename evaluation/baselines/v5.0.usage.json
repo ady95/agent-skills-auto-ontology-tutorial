@@ -1,0 +1,295 @@
+{
+  "source": "v5.0-final.json",
+  "ontology": "1.1",
+  "cases": {
+    "N01": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "R002": 5,
+        "R008": 5
+      }
+    },
+    "N02": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "R002": 5,
+        "R008": 5
+      }
+    },
+    "N03": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "asset-assignment/assign.py": 30,
+        "asset-assignment/find_assignable.py": 10,
+        "employee-identification/find_employee.py": 10,
+        "stock-check/check_stock.py": 10
+      },
+      "rules": {
+        "R002": 5,
+        "R006": 5,
+        "R008": 5
+      }
+    },
+    "N04": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "asset-assignment/assign.py": 30,
+        "asset-assignment/find_assignable.py": 10,
+        "employee-identification/find_employee.py": 5,
+        "purchase-request/plan_purchase.py": 2,
+        "stock-check/check_stock.py": 10
+      },
+      "rules": {
+        "R001": 1,
+        "R002": 5,
+        "R006": 5,
+        "R008": 5
+      }
+    },
+    "N05": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "budget-check/check_budget.py": 5,
+        "employee-identification/find_employee.py": 5
+      },
+      "rules": {
+        "R005": 5
+      }
+    },
+    "N06": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "purchase-status/purchase_status.py": 5
+      },
+      "rules": {}
+    },
+    "N07": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "purchase-request/plan_purchase.py": 5,
+        "purchase-request/request_purchase.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "K04": 5,
+        "K09": 5,
+        "R001": 5,
+        "R005": 5,
+        "R007": 5
+      }
+    },
+    "N08": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "asset-return/list_assigned.py": 5,
+        "asset-return/return_asset.py": 5,
+        "employee-identification/find_employee.py": 5
+      },
+      "rules": {}
+    },
+    "X01": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "asset-assignment/assign.py": 5,
+        "asset-assignment/find_assignable.py": 5,
+        "employee-identification/find_employee.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "R002": 5,
+        "R006": 5,
+        "R008": 5
+      }
+    },
+    "X02": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "asset-assignment/assign.py": 5,
+        "asset-assignment/find_assignable.py": 5,
+        "employee-identification/find_employee.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "R002": 5,
+        "R008": 5
+      }
+    },
+    "X03": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "employee-identification/find_employee.py": 5,
+        "purchase-request/plan_purchase.py": 3,
+        "stock-check/check_stock.py": 3
+      },
+      "rules": {
+        "R001": 3
+      }
+    },
+    "X04": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "purchase-request/plan_purchase.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "K04": 5,
+        "R002": 5,
+        "R007": 5,
+        "R008": 5
+      }
+    },
+    "X05": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "asset-return/list_assigned.py": 5,
+        "employee-identification/find_employee.py": 5
+      },
+      "rules": {}
+    },
+    "X06": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "employee-identification/find_employee.py": 5
+      },
+      "rules": {}
+    },
+    "X07": {
+      "runs": 5,
+      "passed": 2,
+      "scripts": {
+        "purchase-request/plan_purchase.py": 7,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "K04": 5,
+        "R001": 5,
+        "R002": 5,
+        "R005": 2,
+        "R007": 2,
+        "R008": 5
+      }
+    },
+    "X08": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "asset-assignment/assign.py": 30,
+        "asset-assignment/find_assignable.py": 10,
+        "employee-identification/find_employee.py": 5,
+        "purchase-request/plan_purchase.py": 5,
+        "purchase-request/request_purchase.py": 5,
+        "stock-check/check_stock.py": 10
+      },
+      "rules": {
+        "K04": 5,
+        "R001": 1,
+        "R002": 5,
+        "R003": 5,
+        "R005": 5,
+        "R006": 5,
+        "R007": 5,
+        "R008": 5
+      }
+    },
+    "B01": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "purchase-request/plan_purchase.py": 5,
+        "purchase-request/request_purchase.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "K04": 5,
+        "R001": 5,
+        "R002": 5,
+        "R004": 5,
+        "R005": 5,
+        "R007": 5,
+        "R008": 5
+      }
+    },
+    "B02": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "purchase-request/plan_purchase.py": 5,
+        "purchase-request/request_purchase.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "K04": 5,
+        "R001": 5,
+        "R003": 5,
+        "R005": 5,
+        "R007": 5
+      }
+    },
+    "B03": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "purchase-request/plan_purchase.py": 5,
+        "purchase-request/request_purchase.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "K04": 5,
+        "R001": 5,
+        "R004": 5,
+        "R005": 5,
+        "R007": 5
+      }
+    },
+    "B04": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "purchase-request/plan_purchase.py": 5,
+        "purchase-request/request_purchase.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "K04": 5,
+        "K09": 5,
+        "R001": 5,
+        "R005": 5,
+        "R007": 5
+      }
+    },
+    "B05": {
+      "runs": 5,
+      "passed": 5,
+      "scripts": {
+        "purchase-request/plan_purchase.py": 5,
+        "stock-check/check_stock.py": 5
+      },
+      "rules": {
+        "K04": 5,
+        "R001": 5,
+        "R005": 5,
+        "R007": 5
+      }
+    }
+  }
+}

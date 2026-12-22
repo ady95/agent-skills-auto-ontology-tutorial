@@ -190,10 +190,32 @@ def test_blocked_action_changes_nothing():
     assert done["result"]["asset_id"] == "A-MN-009"
 
 
-def test_reserved_asset_is_free_after_the_reservation():
+def test_assignment_takes_no_date():
+    """1.0은 날짜를 받아 그 날짜로 확인하고 오늘 배정했다. 1.1은 날짜를 받지 않는다. (CP-0001)"""
     params = {"asset_id": "A-LT-004", "employee_id": "E015"}
     assert not actions.plan("assign_asset", "E012", params)["allowed"]
-    assert actions.plan("assign_asset", "E012", {**params, "start_date": "2027-03-16"})["allowed"]
+    dated = actions.plan("assign_asset", "E012", {**params, "start_date": "2027-03-16"})
+    assert (dated["allowed"], dated["code"]) == (False, "INVALID")
+
+
+def test_reservation_checks_the_whole_period():
+    base = {"asset_id": "A-LT-004", "employee_id": "E008"}
+    # 3월 15일까지 걸린 예약이 있다. 그 뒤의 기간은 예약할 수 있고, 걸치는 기간은 안 된다.
+    assert actions.plan("reserve_asset", "E012", {**base, "start_date": "2027-03-16", "end_date": "2027-03-30"})["allowed"]
+    assert not actions.plan("reserve_asset", "E012", {**base, "start_date": "2027-03-10", "end_date": "2027-03-20"})["allowed"]
+    past = actions.plan("reserve_asset", "E012", {**base, "start_date": "2027-03-01", "end_date": "2027-03-30"})
+    assert [check["id"] for check in past["checks"] if not check["passed"]] == ["P1"]
+
+
+def test_reserved_asset_is_no_longer_available_in_that_period():
+    params = {"asset_id": "A-LT-001", "employee_id": "E015", "start_date": "2027-03-08", "end_date": "2027-03-22"}
+    done = actions.execute("reserve_asset", "E012", params)
+    assert done["result"]["status"] == "ACTIVE"
+    assert "A-LT-001" not in store.metric("available_stock", product_id="P-LT-STD", date="2027-03-10")["ids"]
+    assert "A-LT-001" in store.metric("available_stock", product_id="P-LT-STD", date="2027-03-22")["ids"]
+    # 예약은 장비를 내주지 않는다. 오늘은 다른 사람에게 배정할 수 있다.
+    assert store.related("Asset", "A-LT-001", "held_by") == []
+    assert not actions.plan("reserve_asset", "E012", params)["allowed"]
 
 
 def test_purchase_request_preconditions():
@@ -280,7 +302,7 @@ def test_skill_references_resolve():
     from ontology import skill_refs
 
     rows = skill_refs.check()
-    assert len(rows) == 8 and all(not row["problems"] for row in rows)
+    assert len(rows) == 9 and all(not row["problems"] for row in rows)
     assert skill_refs.used_by("available_stock") == ["asset-assignment", "purchase-request", "stock-check"]
 
 
