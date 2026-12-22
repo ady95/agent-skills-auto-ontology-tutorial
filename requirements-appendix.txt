@@ -1,0 +1,5 @@
+# 부록 실습(integrations/)에서만 쓰는 패키지. 본문 실습에는 필요하지 않다.
+rdflib>=7.6
+pyshacl>=0.40
+owlrl>=7.6
+mcp>=2.4

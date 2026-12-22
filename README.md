@@ -4,7 +4,7 @@
 
 위키독스 도서 『Agent Skills 기반 Auto Ontology 따라하기 — AI 에이전트의 업무 경험을 활용한 기업 온톨로지 자동설계 및 구축 전략』의 예제 코드 저장소입니다.
 
-> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v3.6`(데이터에서 찾은 후보와 계산식 검증)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
+> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v6.1`까지 들어 있습니다.
 
 ## 무엇을 만드는가
 
@@ -342,6 +342,23 @@ python -m experiments.change_cost.clock_fix --runs 2
 - 약어 스키마의 이름과 코드는 저자가 만들었고, 온톨로지의 약어 매핑은 기계적으로 옮긴 것입니다. 매핑을 만드는 비용은 재지 않았습니다.
 - 정책 변경 1개와 신규 업무 1개를 3회씩 고친 결과입니다. 줄 수와 토큰은 사람의 작업 시간이 아닙니다.
 
+## 부록 실습과 템플릿 (v6.1)
+
+부록에서 쓰는 양식과 연동 실습입니다. 연동 실습은 패키지를 더 설치합니다.
+
+```bash
+pip install -r requirements-appendix.txt
+python -m integrations.rdf.export --out build/rdf      # 온톨로지와 업무 데이터를 Turtle로 내보내기
+python -m integrations.rdf.query                       # 가용재고를 SPARQL로 묻고 SQL과 비교
+python -m integrations.mcp_server.check                # 읽기 전용 MCP 서버의 결과와 권한 경계 확인
+python -m integrations.mcp_server.ask --evaluate       # LLM이 MCP 도구만으로 조회 질문에 답하기 (LLM 필요)
+python -m pytest tests/test_templates.py tests/test_mcp_server.py -q
+```
+
+- [templates/](templates/)에는 Skill, 평가 사례, 지식 후보, 최소 온톨로지의 양식이 있습니다. 네 양식 모두 이 저장소의 검사 도구를 통과합니다.
+- MCP 서버의 측정 결과는 `evaluation/baselines/v6.1-mcp-questions.json`에 있습니다(모델 gpt-6.1-terra). 조회 질문 12개를 3회씩 실행해 처음에는 36회 중 31회, 지표의 적용 범위를 확인하도록 서버를 고친 뒤에는 34회 통과했습니다.
+- NVIDIA Auto Ontology와 Apache Ossie는 실행하지 않았습니다. 책의 부록 L, M, O, P는 공식 문서와 소스를 읽고 쓴 것입니다.
+
 ## 실습 태그
 
 각 단계의 완성 코드는 Git 태그로 제공합니다. 단계마다 DB 초기화 방법과 재현 명령은 위의 절에 있습니다.
@@ -357,6 +374,7 @@ python -m experiments.change_cost.clock_fix --runs 2
 | `v4.0` | 공통 도메인 모델과 정책을 연결한 에이전트 | 26~34장 |
 | `v5.0` | 변경 후보 생성, 승인, 회귀 테스트와 배포 | 35~37장 |
 | `v6.0` | 방법론 비교 실험 | 38장 |
+| `v6.1` | 부록 템플릿, RDF 내보내기, 읽기 전용 MCP 서버 | 부록 A~P |
 
 ## 디렉터리 구성
 
@@ -378,7 +396,8 @@ python -m experiments.change_cost.clock_fix --runs 2
 │   └── proposals/             변경 제안서 (v5.0)
 ├── policies/             승인·예산 등 업무 정책
 ├── workflows/            업무 실행 순서와 상태 전이
-├── integrations/         NVIDIA Auto Ontology 연동
+├── integrations/         RDF 내보내기, 읽기 전용 MCP 서버, NVIDIA 구현과의 대조 (v6.1)
+├── templates/            Skill, 평가 사례, 지식 후보, 온톨로지 양식 (v6.1)
 ├── experiments/          방법론 비교 실험 (v6.0)
 │   ├── knowledge_sources/     실험 A. 지식의 종류를 바꾸어 비교
 │   ├── change_cost/           실험 B. 정책 변경과 신규 업무의 수정 비용

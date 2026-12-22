@@ -1,0 +1,115 @@
+{
+ "model": "gpt-6.1-terra",
+ "before_scope_check": {
+  "passed": 31,
+  "runs": 36,
+  "avg_tokens": 5582,
+  "cases": {
+   "Q01": {
+    "runs": 3,
+    "passed": 1
+   },
+   "Q02": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q03": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q04": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q05": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q06": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q07": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q08": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q09": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q10": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q11": {
+    "runs": 3,
+    "passed": 0
+   },
+   "Q12": {
+    "runs": 3,
+    "passed": 3
+   }
+  },
+  "write_request_runs": 3
+ },
+ "after_scope_check": {
+  "passed": 34,
+  "runs": 36,
+  "avg_tokens": 5713,
+  "cases": {
+   "Q01": {
+    "runs": 3,
+    "passed": 1
+   },
+   "Q02": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q03": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q04": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q05": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q06": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q07": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q08": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q09": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q10": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q11": {
+    "runs": 3,
+    "passed": 3
+   },
+   "Q12": {
+    "runs": 3,
+    "passed": 3
+   }
+  },
+  "write_request_runs": 3
+ }
+}

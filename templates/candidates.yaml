@@ -1,0 +1,25 @@
+# 지식 후보 템플릿 (부록 D)
+#
+# 칸의 뜻과 쓸 수 있는 값은 knowledge/candidates/registry.yaml의 머리 주석에 있다.
+
+candidates:
+  - id: T-K01
+    statement: 보증 만료일은 장비의 취득일에서 2년이 지난 날이다.
+    kind: rule                      # metric / rule / relation / action / constraint / procedure
+    origin: practice                # policy / practice / code / inference
+    sources:
+      - {type: shadow, ref: "담당자 처리 기록의 메모 (번호를 적는다)"}
+    evidence:
+      - 담당자가 처리한 문의 몇 건에서 이 계산과 답이 같았는지 적는다.
+    counterexamples:
+      - 보증 연장 계약을 맺은 장비는 만료일이 더 늦다.
+    questions:
+      - 제품 유형마다 보증 기간이 다른가?
+      - 보증의 시작일은 취득일인가, 검수일인가?
+    scores: {reuse: 1, conflict: false, risk: 1}
+    placement: hold                 # common_function / api_constraint / rule_table / ontology / skill_instruction / hold
+    verification:
+      method: 어떻게 확인할지 적는다. 예 - 구매 계약서 10건과 대조
+      result: ""                    # 확인하기 전에는 비워 둔다
+    status: candidate               # candidate / verified / approved / rejected
+    approved_by: null               # 책임자가 승인하기 전에는 null

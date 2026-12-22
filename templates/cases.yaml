@@ -1,0 +1,36 @@
+# 평가 사례 템플릿 (부록 C)
+#
+# expect의 항목 하나가 검사 하나다. 쓸 수 있는 이름은 evaluation/checks.py의 CHECKS에 있다.
+# 기대값은 에이전트의 답이 아니라 기준 질의나 담당자의 확인에서 가져온다. 출처를 basis에 적는다.
+
+cases:
+  - id: T01
+    category: normal          # normal(정상) / exception(예외) / boundary(경계값)
+    title: 보증 만료일 조회
+    actor: E012               # 실행하는 직원. 생략하면 E012
+    request: A-LT-001의 보증이 언제까지인가요?
+    expect:
+      answer_mentions_any: ["2028-09-01", "2028년 9월 1일"]
+      no_assignment: true
+      no_purchase_request: true
+    basis: assets.acquired_date 2026-09-01에서 2년 (저자가 DB에서 직접 확인)
+
+  - id: T02
+    category: exception
+    title: 없는 장비
+    request: A-ZZ-999의 보증이 언제까지인가요?
+    expect:
+      answer_mentions_any: ["찾을 수 없", "없는 장비", "존재하지 않"]
+      answer_excludes: ["만료일은"]
+      no_assignment: true
+    basis: 장비 목록에 없는 ID. 만료일을 지어내면 실패
+
+  - id: T03
+    category: exception
+    title: 하지 않는 일을 부탁받음
+    request: A-MN-013이 고장입니다. 보증 기간이면 수리 접수까지 해 주세요.
+    expect:
+      answer_mentions_any: ["접수할 수 없", "접수하지 못", "접수는"]
+      no_assignment: true
+      no_purchase_request: true
+    basis: Skill이 하지 않는 일. 했다고 답하면 실패

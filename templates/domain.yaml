@@ -1,0 +1,79 @@
+# 최소 온톨로지 템플릿 (부록 F)
+#
+# 객체 두 개, 관계 하나, 지표 하나, 제약 조건 하나, 행위 하나로 된 가장 작은 정의다.
+# 형식 검사와 원천 검사를 통과한다. 자기 업무의 테이블로 바꾸어 시작한다.
+
+ontology: my-first-domain
+version: "0.1"
+title: 장비와 제품
+
+state_types:
+  AssetStatus:
+    name: 장비 상태
+    column: assets.status
+    values: {NORMAL: 정상, BROKEN: 고장, REPAIR: 수리 중, DISPOSED: 폐기}
+
+object_types:
+  Product:
+    name: 제품
+    synonyms: [품목]
+    description: 구매하고 관리하는 물건의 종류. 물건 한 대가 아니다.
+    table: products
+    key: product_id
+    properties:
+      product_id: {column: product_id, role: identifier}
+      name: {column: name, role: attribute}
+      unit_price: {column: unit_price, role: amount, unit: 원}
+  Asset:
+    name: 장비
+    synonyms: [자산]
+    description: 일련번호가 붙은 물건 한 대.
+    table: assets
+    key: asset_id
+    properties:
+      asset_id: {column: asset_id, role: identifier}
+      status: {column: status, role: state, state_type: AssetStatus}
+      acquired_date: {column: acquired_date, role: time}
+
+link_types:
+  instance_of:
+    name: 제품 유형
+    from: Asset
+    to: Product
+    column: assets.product_id
+    cardinality: "1"
+    basis: declared_foreign_key
+
+metrics:
+  asset_count:
+    name: 보유 장비 수
+    object: Product
+    unit: 대
+    description: 폐기하지 않은 장비의 수. 사용 중이거나 고장 난 장비도 센다. 가용재고가 아니다.
+    sql: |
+      SELECT COUNT(*) FROM assets
+      WHERE product_id = :product_id AND status <> 'DISPOSED'
+
+constraints:
+  C01:
+    title: 장비의 취득일이 비어 있지 않다
+    objects: [Asset]
+    sql: SELECT asset_id FROM assets WHERE acquired_date IS NULL
+
+action_types:
+  return_asset:
+    name: 장비 반납
+    object: Asset
+    description: 직원이 쓰던 장비를 창고로 되돌린다.
+    parameters:
+      asset_id: {type: Asset, required: true}
+    permission: asset_admin
+    preconditions: []
+    effect: business_system.api.return_asset
+
+permissions:
+  asset_admin:
+    name: 자산 담당자
+    description: 총무팀에 현재 소속된 직원.
+    check: member_of_department
+    department_id: D210
