@@ -86,6 +86,10 @@ def main() -> int:
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--label", default="latest", help="결과 파일 이름")
     parser.add_argument("--variant", help="skills/business 대신 평가할 Skill 변형 이름")
+    parser.add_argument("--skills-dir", help="평가할 Skill 묶음의 폴더. 예: skills/ontology-based (v4.0)")
+    parser.add_argument("--agent", choices=["skills", "ontology", "ontology-sql"], default="skills",
+                        help="ontology는 온톨로지 조회 도구를 함께 가진 에이전트, ontology-sql은 retrieve 없이 "
+                             "테이블 이름만 받는 비교용 설정이다 (v4.0)")
     parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--recheck", metavar="LABEL",
                         help="에이전트를 다시 실행하지 않고 저장된 결과에 성공 조건만 다시 적용한다")
@@ -105,11 +109,13 @@ def main() -> int:
 
         skills_dir = str(variants.build(args.variant))
 
+    if args.skills_dir:
+        skills_dir = str((PROJECT_DIR / args.skills_dir).resolve())
     jobs = [(case, index) for case in cases for index in range(1, args.runs + 1)]
 
     def work(job):
         case, index = job
-        run = runner.run_case(case, skills_dir)
+        run = runner.run_case(case, skills_dir, args.agent)
         run["run"] = index
         run["evaluation"] = checks.evaluate(case, run)
         return case["id"], run

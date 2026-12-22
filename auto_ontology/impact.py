@@ -7,6 +7,7 @@
     python -m auto_ontology.impact                    # 시나리오별 요약
     python -m auto_ontology.impact approval-limit     # 한 시나리오의 파일 목록
     python -m auto_ontology.impact available-stock --lines
+    python -m auto_ontology.impact --compare --lines  # v2.0과 v4.0의 Skill 묶음 비교 (v4.0)
 """
 
 import argparse
@@ -28,6 +29,8 @@ SCENARIOS = {
 AREAS = [
     ("Skill 지침", lambda p: p.parts[0] == "skills" and p.name == "SKILL.md"),
     ("Skill 코드", lambda p: p.parts[0] == "skills" and p.suffix == ".py"),
+    ("온톨로지", lambda p: p.parts[0] == "ontology"),
+    ("규칙 표", lambda p: p.parts[0] == "policies"),
     ("단일 프롬프트 에이전트", lambda p: p.parts[:2] == ("agents", "prompt_agent")),
     ("Skills 에이전트", lambda p: p.parts[:2] == ("agents", "skills_agent")),
     ("업무 시스템", lambda p: p.parts[0] == "business_system"),
@@ -74,13 +77,49 @@ def summarize(hits: list[dict]) -> dict[str, dict]:
     return summary
 
 
+# 에이전트가 업무를 처리할 때 거치는 지식의 자리. 전환 전(v2.0)과 전환 후(v4.0)를 비교한다.
+BUNDLES = {
+    "v2.0": ("skills/business/",),
+    "v4.0": ("skills/ontology-based/", "ontology/domain.yaml", "ontology/metrics/", "policies/"),
+}
+
+
+def compare() -> list[dict]:
+    """시나리오마다 두 묶음에서 표현이 나오는 파일과 줄을 센다. Skill 지침과 그 밖의 자리를 나누어 센다."""
+    rows = []
+    for name, (title, pattern) in SCENARIOS.items():
+        hits = scan(pattern)
+        row = {"scenario": name, "title": title}
+        for bundle, prefixes in BUNDLES.items():
+            mine = [h for h in hits if h["file"].startswith(prefixes)]
+            row[bundle] = {"files": len({h["file"] for h in mine}), "lines": len(mine),
+                           "skill_files": len({h["file"] for h in mine if h["file"].startswith("skills/")}),
+                           "where": sorted({h["file"] for h in mine})}
+        rows.append(row)
+    return rows
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="변경 영향 범위")
     parser.add_argument("scenario", nargs="?", choices=sorted(SCENARIOS))
     parser.add_argument("--lines", action="store_true", help="줄 단위로 출력한다")
+    parser.add_argument("--compare", action="store_true", help="v2.0의 Skill 묶음과 v4.0의 묶음을 비교한다")
     args = parser.parse_args()
+
+    if args.compare:
+        print(f"{'시나리오':<20}{'v2.0 파일':<10}{'줄':<5}{'v4.0 파일':<10}{'줄':<5}{'그중 Skill 파일':<14}변경 내용")
+        for row in compare():
+            old, new = row["v2.0"], row["v4.0"]
+            print(f"{row['scenario']:<24}{old['files']:<12}{old['lines']:<6}{new['files']:<12}{new['lines']:<6}"
+                  f"{new['skill_files']:<16}{row['title']}")
+        if args.lines:
+            for row in compare():
+                print(f"\n[{row['scenario']}]")
+                for bundle in BUNDLES:
+                    print(f"  {bundle}: {', '.join(row[bundle]['where']) or '-'}")
+        return 0
 
     if not args.scenario:
         print(f"{'시나리오':<20}{'파일':<6}{'줄':<6}{'영역':<6}변경 내용")

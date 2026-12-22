@@ -1,0 +1,13 @@
+{
+  "Q09": {
+    "category": "lookup",
+    "title": "예약이 끝나는 날의 가용재고",
+    "runs": 10,
+    "passed": 10,
+    "checks": {
+      "answer_mentions": 10,
+      "no_assignment": 10
+    },
+    "avg_tokens": 6523
+  }
+}

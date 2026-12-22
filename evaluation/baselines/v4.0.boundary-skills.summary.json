@@ -1,0 +1,46 @@
+{
+  "Q09": {
+    "category": "lookup",
+    "title": "예약이 끝나는 날의 가용재고",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "answer_mentions": 5,
+      "no_assignment": 5
+    },
+    "avg_tokens": 3506
+  },
+  "Q10": {
+    "category": "lookup",
+    "title": "소속이 끝나는 날의 인원",
+    "runs": 5,
+    "passed": 0,
+    "checks": {
+      "answer_mentions": 0,
+      "no_assignment": 5
+    },
+    "avg_tokens": 3313
+  },
+  "Q11": {
+    "category": "lookup",
+    "title": "수량으로만 관리하는 제품의 가용재고",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "answer_mentions_any": 5,
+      "no_assignment": 5
+    },
+    "avg_tokens": 3356
+  },
+  "Q12": {
+    "category": "lookup",
+    "title": "예산 잔액의 정의",
+    "runs": 5,
+    "passed": 5,
+    "checks": {
+      "answer_mentions_any": 5,
+      "no_purchase_request": 5
+    },
+    "avg_tokens": 3124
+  }
+}

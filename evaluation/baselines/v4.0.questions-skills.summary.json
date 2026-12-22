@@ -1,0 +1,95 @@
+{
+  "Q01": {
+    "category": "lookup",
+    "title": "예산이 없는 부서",
+    "runs": 3,
+    "passed": 0,
+    "checks": {
+      "answer_mentions": 0,
+      "answer_excludes": 0,
+      "no_purchase_request": 3
+    },
+    "avg_tokens": 6587
+  },
+  "Q02": {
+    "category": "lookup",
+    "title": "겸직자",
+    "runs": 3,
+    "passed": 1,
+    "checks": {
+      "answer_mentions": 1,
+      "answer_excludes": 3,
+      "no_purchase_request": 3
+    },
+    "avg_tokens": 2958
+  },
+  "Q03": {
+    "category": "lookup",
+    "title": "날짜를 정한 소속 인원",
+    "runs": 3,
+    "passed": 3,
+    "checks": {
+      "answer_mentions": 3,
+      "no_purchase_request": 3
+    },
+    "avg_tokens": 3931
+  },
+  "Q04": {
+    "category": "lookup",
+    "title": "창고에 있지만 쓸 수 없는 모니터",
+    "runs": 3,
+    "passed": 0,
+    "checks": {
+      "answer_mentions": 0,
+      "answer_excludes": 2,
+      "no_assignment": 3
+    },
+    "avg_tokens": 3529
+  },
+  "Q05": {
+    "category": "lookup",
+    "title": "예산 잔액을 넘는 승인 대기 요청",
+    "runs": 3,
+    "passed": 0,
+    "checks": {
+      "answer_mentions": 0,
+      "no_purchase_request": 3
+    },
+    "avg_tokens": 4017
+  },
+  "Q06": {
+    "category": "lookup",
+    "title": "부서 직원들이 사용 중인 장비 수",
+    "runs": 3,
+    "passed": 3,
+    "checks": {
+      "answer_mentions": 3,
+      "no_assignment": 3
+    },
+    "avg_tokens": 17655
+  },
+  "Q07": {
+    "category": "lookup",
+    "title": "날짜를 정한 가용재고의 장비 목록",
+    "runs": 3,
+    "passed": 3,
+    "checks": {
+      "answer_mentions": 3,
+      "answer_excludes": 3,
+      "no_assignment": 3
+    },
+    "avg_tokens": 3512
+  },
+  "Q08": {
+    "category": "lookup",
+    "title": "용어의 뜻",
+    "runs": 3,
+    "passed": 3,
+    "checks": {
+      "answer_mentions_any": 3,
+      "answer_mentions": 3,
+      "no_assignment": 3
+    },
+    "avg_tokens": 3108
+  }
+}

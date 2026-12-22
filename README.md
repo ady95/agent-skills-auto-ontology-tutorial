@@ -178,6 +178,66 @@ python -m pytest tests/test_auto_ontology.py -q    # 여기까지 LLM 불필요
 
 이 단계의 도구는 책의 설명을 위한 경량 구현이며 [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology)와 기능이 같지 않습니다. 공식 구현과의 관계는 [integrations/nvidia-auto-ontology/README.md](integrations/nvidia-auto-ontology/README.md)에 적었습니다.
 
+## 온톨로지와 규칙을 쓰는 Skill과 에이전트 (v4.0)
+
+v3.5와 v3.6에서 찾은 후보를 한곳에 모읍니다. 객체·관계·지표·제약조건·행위를 [ontology/domain.yaml](ontology/domain.yaml)에, 값을 비교하는 판단을 [policies/rules.yaml](policies/rules.yaml)에 적고, Skill 8개를 이 정의를 쓰도록 바꾼 묶음([skills/ontology-based/](skills/ontology-based/))과 온톨로지를 직접 읽는 에이전트([agents/ontology_agent/](agents/ontology_agent/))를 더했습니다. 업무 DB와 업무 API의 쓰기 경로는 그대로입니다.
+
+```bash
+python -m ontology.schema                                   # 정의 파일의 형식과 원천(테이블·컬럼) 대조
+python -m ontology.constraints                              # 제약조건 C01~C10을 지금의 데이터에 실행
+python -m ontology.store describe                           # 객체 종류 목록
+python -m ontology.store metric available_stock P-MN-27     # 지표 실행
+python -m ontology.store related Employee E015 member_of --date 2027-03-08
+python -m policies.engine approver --requester E008 --amount 1000000
+python -m policies.engine conflicts                         # 규칙 표의 충돌과 빈틈 점검
+python -m ontology.actions assign_asset --actor E012 asset_id=A-MN-013 employee_id=E008
+python -m ontology.skill_refs                               # Skill이 참조한 ID가 실제로 있는지 확인
+python -m auto_ontology.impact --compare                    # 지식 변경의 영향 범위, 두 Skill 묶음 비교
+python -m pytest tests/test_ontology.py -q                  # 여기까지 LLM 불필요
+```
+
+에이전트 실행과 평가에는 LLM이 필요합니다. `SKILLS_DIR`로 Skill 묶음을 고릅니다.
+
+```bash
+SKILLS_DIR=skills/ontology-based python -m agents.skills_agent "27인치 모니터 재고가 몇 대인가요?"
+python -m agents.ontology_agent "올해 예산이 편성되지 않은 부서는 어디인가요?"
+python -m evaluation.run_eval --skills-dir skills/ontology-based --label v4.0-skills
+python -m evaluation.run_eval --skills-dir skills/ontology-based --agent ontology --label v4.0-ontology
+python -m evaluation.run_eval --cases datasets/evaluations/questions.yaml --agent ontology --skills-dir skills/ontology-based --runs 3
+```
+
+| 구성 | 위치 | 내용 |
+|---|---|---|
+| 도메인 정의 | `ontology/domain.yaml` | 객체 10개, 관계 17개, 지표 2개, 제약조건 10개, 행위 3개 |
+| 규칙 표 | `policies/rules.yaml`, `policies/engine.py` | 승인권자, 예산, 배정 대상 판단. 정책(`policy`)과 관행(`practice`)을 구분 |
+| 행위 | `ontology/actions.py` | 권한과 전제 조건을 확인한 뒤 기존 업무 API를 호출 |
+| Skill 묶음 | `skills/ontology-based/` | 기존 `skills/business/`는 비교를 위해 그대로 둠 |
+| 온톨로지 에이전트 | `agents/ontology_agent/` | Skills 에이전트에 `retrieve`, `run_sql`, `submit` 도구를 더함 |
+| 조회 질문 | `datasets/evaluations/questions.yaml` | 온톨로지 조회 도구의 효과를 재는 질문 12개 |
+
+저자의 측정 결과입니다(모델 gpt-6.1-terra, 평가 사례 21개를 5회씩 105회).
+
+| 구성 | 통과 | 5회 모두 통과한 사례 | 평균 토큰 |
+|---|---|---|---|
+| v3.0 Skills | 65 / 105 | 13 | 15,755 |
+| v3.5 공통 함수 | 90 / 105 | 18 | 17,146 |
+| v4.0 Skills 에이전트 + 새 묶음 | 102 / 105 | 20 | 13,356 |
+| v4.0 온톨로지 에이전트 + 새 묶음 | 102 / 105 | 19 | 15,809 |
+
+결과를 읽을 때 알아 둘 점입니다.
+
+- **늘어난 12회는 온톨로지가 꼭 필요했던 개선이 아닙니다.** 중복 확인을 수량 계산과 분리한 것, 지침의 한 구절("있는 만큼은 배정하고"), 겸직자의 비용 부담 부서를 되묻는 절차에서 나왔습니다. 셋 다 승인받지 않은 후보(K04, K11 등)를 따릅니다.
+- **온톨로지 조회 도구는 정답을 더 내지 못했습니다.** 조회 질문 44회에서 기존 Skill만 쓴 에이전트 28회, 테이블 이름만 받은 에이전트 44회, 온톨로지 조회 도구를 쓴 에이전트 42회 통과였습니다.
+- **모든 정의는 인증 전입니다.** 온토상사는 가상 기업이어서 승인할 현업 책임자가 없습니다. 규칙 표의 관행 항목도 확인받지 않았습니다.
+- **Skill의 지침은 줄지 않았습니다.** 8개 지침이 253줄에서 272줄로 늘었고, Skill 밖에 정의와 코드 1,700줄 남짓이 새로 생겼습니다.
+
+`v4.0`에 남아 있는 알려진 문제입니다.
+
+- 배정 행위(`assign_asset`)에 `start_date`를 주면 그 날짜의 가용재고로 확인하지만 배정은 지금 시점에 이루어집니다. 예약된 장비가 예약 기간 중에 배정될 수 있습니다. v5.0에서 변경 절차를 거쳐 고칩니다.
+- 전제 조건은 행위에 있습니다. `business_system.api`를 직접 호출하면 거치지 않습니다.
+- `policies.engine conflicts`는 승인 한도 주변의 금액(0, 한도-1, 한도, 한도+1)만 점검합니다. 다른 금액대에서 겹치는 규칙은 찾지 못합니다.
+- 상태 전이와 입사 전 예약(K06), 여러 날에 걸친 업무의 흐름은 다루지 않습니다. `workflows/`는 비어 있습니다.
+
 ## 실습 태그
 
 각 단계의 완성 코드는 Git 태그로 제공할 예정입니다. 태그마다 DB 초기화 방법, 재현 명령, 정답 데이터, 예상 결과가 포함됩니다.
@@ -202,6 +262,7 @@ python -m pytest tests/test_auto_ontology.py -q    # 여기까지 LLM 불필요
 ├── agents/               단일 프롬프트, Skills 기반, 온톨로지 기반 에이전트
 ├── skills/
 │   ├── business/              업무용 Skills (재고 조회, 자산 배정 등)
+│   ├── ontology-based/        온톨로지와 규칙 표를 쓰도록 바꾼 업무용 Skills (v4.0)
 │   └── ontology-engineering/  온톨로지 관리용 Skills (후보 추출, 변경 제안)
 ├── traces/               에이전트 실행 기록
 ├── evaluation/           자동 평가와 회귀 테스트

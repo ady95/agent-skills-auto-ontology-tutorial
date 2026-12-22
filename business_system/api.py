@@ -249,9 +249,13 @@ def list_purchase_requests(requester_id: str = "", status: str = "") -> list[dic
 # ---------------------------------------------------------------------------
 
 def create_purchase_request(
-    actor_id: str, requester_id: str, product_id: str, quantity: int, reason: str = ""
+    actor_id: str, requester_id: str, product_id: str, quantity: int, reason: str = "",
+    department_id: str = "",
 ) -> dict:
-    """구매 요청 초안(DRAFT)을 만든다. 요청 부서는 요청자의 현재 첫 소속 부서로 정한다."""
+    """구매 요청 초안(DRAFT)을 만든다. 요청 부서를 주지 않으면 요청자의 현재 첫 소속 부서로 정한다.
+
+    department_id는 v4.0에서 추가했다. 요청자가 현재 속한 부서여야 한다.
+    """
     with _session() as conn:
         _require(conn, "employees", "employee_id", actor_id, "실행자")
         _require(conn, "employees", "employee_id", requester_id, "요청자")
@@ -262,13 +266,17 @@ def create_purchase_request(
         if not departments:
             raise BusinessError("INVALID", f"요청자의 현재 소속 부서가 없습니다: {requester_id}")
 
+        if department_id and department_id not in [d["department_id"] for d in departments]:
+            raise BusinessError("INVALID", f"요청자가 현재 속하지 않은 부서입니다: {department_id}")
+        charged = department_id or departments[0]["department_id"]
+
         request_id = _next_id(conn, "purchase_requests", "request_id", f"PR-{db.today()[:4]}-")
         total = product["unit_price"] * quantity
         conn.execute(
             "INSERT INTO purchase_requests (request_id, requester_id, department_id, product_id, "
             "quantity, unit_price, total_amount, reason, status, approver_id, created_at) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', NULL, ?)",
-            (request_id, requester_id, departments[0]["department_id"], product_id,
+            (request_id, requester_id, charged, product_id,
              quantity, product["unit_price"], total, reason, db.now()),
         )
         _audit(conn, actor_id, "CREATE_PURCHASE_REQUEST", "purchase_request", request_id,

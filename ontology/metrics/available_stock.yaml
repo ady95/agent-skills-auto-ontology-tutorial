@@ -14,8 +14,11 @@ result: 장비 ID 목록. 수량은 목록의 길이다.
 
 inputs:
   - {name: product_id, meaning: 제품 유형}
-  - {name: requested_start, meaning: 요청 기간의 시작 시각, boundary: 포함}
-  - {name: requested_end, meaning: 요청 기간의 종료 시각, boundary: 제외}
+  - {name: requested_start, meaning: 요청 기간의 시작 시각, boundary: 포함, format: "YYYY-MM-DDTHH:MM:SS"}
+  - {name: requested_end, meaning: 요청 기간의 종료 시각, boundary: 제외, format: "YYYY-MM-DDTHH:MM:SS"}
+
+# 시각은 DB에 글자로 저장되어 있고 SQL은 글자 순서로 비교한다. 날짜와 시각 사이에 T 대신 공백을 쓰면
+# 같은 시각이 다르게 비교되어, 요청 기간이 시작하는 순간에 끝나는 예약이 겹치는 것으로 계산된다. (v4.0, 32-2)
 
 usage:
   point_in_time: 기준일 하루를 기간으로 준다. 기준일 0시부터 다음 날 0시 전까지.

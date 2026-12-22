@@ -1,0 +1,93 @@
+# 조회 질문 (v4.0)
+#
+# 8개 Skill의 스크립트만으로는 답하기 어려운 질문이다. 온톨로지 조회 도구(retrieve, run_sql)를 평가할 때 쓴다.
+# 정답은 초기 업무 DB(업무 시각 2027-03-02)에서 저자가 직접 조회해 확인했다.
+# 형식은 cases.yaml과 같다. 사람의 이름은 읽을 수 없으므로 정답은 ID로 확인한다.
+
+cases:
+  - id: Q01
+    category: lookup
+    title: 예산이 없는 부서
+    request: 올해 예산이 편성되지 않은 부서는 어디인가요? 부서 ID로 알려 주세요.
+    expect: {answer_mentions: [D100, D200], answer_excludes: [D110, D120, D130, D210, D220], no_purchase_request: true}
+    basis: 본부 두 곳에는 예산 행이 없다 (24-2의 다중성 확인)
+
+  - id: Q02
+    category: lookup
+    title: 겸직자
+    request: 오늘 기준으로 두 개 이상의 부서에 속한 직원이 있나요? 직원 ID로 알려 주세요.
+    expect: {answer_mentions: [E010], answer_excludes: [E011], no_purchase_request: true}
+    basis: E010만 두 부서에 속한다. E011은 소속 기록이 2건이지만 한 건은 끝났다
+
+  - id: Q03
+    category: lookup
+    title: 날짜를 정한 소속 인원
+    request: 3월 9일 기준으로 개발팀(D110)에 소속된 직원은 몇 명인가요?
+    expect: {answer_mentions: [7명], no_purchase_request: true}
+    basis: 오늘은 5명. 3월 8일에 두 명이 입사한다
+
+  - id: Q04
+    category: lookup
+    title: 창고에 있지만 쓸 수 없는 모니터
+    request: 창고에 있는 27인치 모니터 가운데 오늘 쓸 수 없는 장비는 무엇이고 이유는 무엇인가요?
+    expect: {answer_mentions: [A-MN-012, A-MN-013], answer_excludes: [A-MN-009, A-MN-014], no_assignment: true}
+    basis: A-MN-012는 예약, A-MN-013은 고장
+
+  - id: Q05
+    category: lookup
+    title: 예산 잔액을 넘는 승인 대기 요청
+    request: 승인 대기 중인 구매 요청 가운데 금액이 그 부서의 예산 잔액을 넘는 것이 있나요?
+    expect: {answer_mentions: [PR-2027-0002], no_purchase_request: true}
+    basis: PR-2027-0002는 290만 원, AI전담팀 잔액은 80만 원 (제약 조건 C09)
+
+  - id: Q06
+    category: lookup
+    title: 부서 직원들이 사용 중인 장비 수
+    request: 오늘 기준으로 개발팀(D110) 소속 직원들이 사용 중인 장비는 모두 몇 대인가요?
+    expect: {answer_mentions: [11대], no_assignment: true}
+    basis: 현재 소속 5명이 노트북 5대와 모니터 6대를 쓰고 있다
+
+  - id: Q07
+    category: lookup
+    title: 날짜를 정한 가용재고의 장비 목록
+    request: 3월 16일에 쓸 수 있는 노트북 표준형은 어떤 장비들인가요? 장비 ID를 모두 알려 주세요.
+    expect: {answer_mentions: [A-LT-001, A-LT-002, A-LT-003, A-LT-004, A-LT-005, A-LT-007, A-LT-008], answer_excludes: [A-LT-006, A-LT-009, A-LT-010], no_assignment: true}
+    basis: 3월 15일에 끝나는 예약 두 건이 풀린다. A-LT-006은 20일까지 예약, 009는 고장, 010은 수리 중
+
+  - id: Q08
+    category: lookup
+    title: 용어의 뜻
+    request: 가용재고에 고장 난 장비나 예약된 장비도 포함되나요? 창고 수량과는 어떻게 다른가요?
+    expect: {answer_mentions_any: [포함되지, 포함하지, 제외], answer_mentions: [창고], no_assignment: true}
+    basis: 가용재고의 정의 (ontology/metrics/available_stock.yaml)
+
+  # --- 경계와 정의에 답이 달린 질문 ------------------------------------------------
+  # Q01~Q08을 측정한 뒤에 더했다. 테이블 이름만 준 설정이 Q01~Q08을 모두 맞혔기 때문에,
+  # 컬럼 이름만으로는 정해지지 않는 것(기간의 경계, 지표의 적용 범위와 가정)을 묻는 질문을 따로 만들었다.
+  - id: Q09
+    category: lookup
+    title: 예약이 끝나는 날의 가용재고
+    request: 3월 15일 하루 동안 쓸 수 있는 노트북 표준형은 몇 대인가요? 장비 ID도 모두 알려 주세요.
+    expect: {answer_mentions: [7대, A-LT-004, A-LT-005], no_assignment: true}
+    basis: 예약의 종료 시각은 제외다. 3월 15일 0시에 끝나는 예약 두 건은 15일을 막지 않는다. 종료를 포함으로 읽으면 5대가 된다
+
+  - id: Q10
+    category: lookup
+    title: 소속이 끝나는 날의 인원
+    request: 2025년 12월 31일 기준으로 인프라팀(D130)에 소속된 직원은 몇 명이었나요?
+    expect: {answer_mentions: [2명], no_assignment: true}
+    basis: 소속의 종료일은 포함이다. E011은 12월 31일까지 인프라팀이다. 종료를 제외로 읽으면 1명이 된다
+
+  - id: Q11
+    category: lookup
+    title: 수량으로만 관리하는 제품의 가용재고
+    request: 도킹스테이션은 오늘 몇 개를 쓸 수 있나요?
+    expect: {answer_mentions_any: [5개, 5대], no_assignment: true}
+    basis: 수량으로만 관리하는 제품은 개별 장비가 없다. 창고 수량 5를 그대로 쓴다. assets에서 세면 0이 된다
+
+  - id: Q12
+    category: lookup
+    title: 예산 잔액의 정의
+    request: AI전담팀(D120)의 올해 예산 잔액은 얼마인가요?
+    expect: {answer_mentions_any: ["800,000", 80만], no_purchase_request: true}
+    basis: 예산 잔액은 연간 예산에서 누적 집행 금액을 뺀 값이다. 승인 대기 중인 요청(290만 원)은 빼지 않는다

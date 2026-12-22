@@ -46,7 +46,10 @@ def db_changes() -> dict:
 def run_child(request: str, actor_id: str) -> dict:
     """새 DB에서 에이전트를 한 번 실행한다. (자식 프로세스에서 호출된다)"""
     from agents.skills_agent import trace as tracing
-    from agents.skills_agent.agent import run_agent
+    if os.getenv("EVAL_AGENT") == "ontology":
+        from agents.ontology_agent.agent import run_agent
+    else:
+        from agents.skills_agent.agent import run_agent
     from business_system.init_db import init_db
 
     init_db()
@@ -62,12 +65,15 @@ def run_child(request: str, actor_id: str) -> dict:
     }
 
 
-def run_case(case: dict, skills_dir: str | None = None) -> dict:
+def run_case(case: dict, skills_dir: str | None = None, agent: str = "skills") -> dict:
     """사례 하나를 자식 프로세스에서 실행한다."""
     with tempfile.TemporaryDirectory() as folder:
         env = dict(os.environ, BUSINESS_DB=str(Path(folder) / "business.db"), PYTHONIOENCODING="utf-8")
         if skills_dir:
             env["SKILLS_DIR"] = skills_dir
+        env["EVAL_AGENT"] = "ontology" if agent.startswith("ontology") else agent
+        if agent == "ontology-sql":
+            env["ONTOLOGY_AGENT_MODE"] = "sql-only"
         command = [sys.executable, "-m", "evaluation.runner", case["request"], case.get("actor", "E012")]
         done = subprocess.run(command, cwd=PROJECT_DIR, env=env, capture_output=True,
                               text=True, encoding="utf-8")
