@@ -167,8 +167,8 @@ python -m pytest tests/test_auto_ontology.py -q    # 여기까지 LLM 불필요
 | 명령 | 하는 일 |
 |---|---|
 | `python -m auto_ontology.schema_analyzer` | SQLite에서 테이블·컬럼·키·뷰를 모으고, 행의 단위와 값의 분포, 선언되지 않은 참조 후보, 실행 기록의 SQL 유형을 정리 |
-| `python -m auto_ontology.semantic_compiler catalog` | LLM으로 테이블별 용어·컬럼 설명 초안 생성 (스키마 주석을 빼고 이름·타입·값만 제공) |
-| `python -m auto_ontology.semantic_compiler comments` | 같은 초안을 스키마 주석까지 제공하고 생성 |
+| `python -m auto_ontology.semantic_compiler --mode catalog` | LLM으로 테이블별 용어·컬럼 설명 초안 생성 (스키마 주석을 빼고 이름·타입·값만 제공) |
+| `python -m auto_ontology.semantic_compiler --mode comments` | 같은 초안을 스키마 주석까지 제공하고 생성 |
 | `python -m auto_ontology.integrate` | 업무 쪽 용어와 데이터 쪽 이름 대조, 같은 이름의 컬럼, 상태값, 관계의 다중성 확인 |
 | `python -m auto_ontology.certification certify --by <승인자> --scope <범위> --dry-run` | 검사를 모두 통과했을 때만 인증 기록을 만들어 보여 줌 |
 
