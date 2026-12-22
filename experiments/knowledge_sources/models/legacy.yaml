@@ -1,0 +1,432 @@
+generated_by: auto_ontology.semantic_compiler (경량 구현)
+status: draft
+terms:
+- term: 승인 처리 내역
+  synonyms:
+  - 승인 기록
+  source_table: TB_APV_D
+  row_meaning: 행 하나는 특정 요청에 대한 승인 처리 내역 한 건을 뜻합니다.
+  key:
+  - APV_NO
+  column_attributes:
+  - column: APV_NO
+    description: 승인 처리 내역을 구분하는 번호입니다.
+    role: 식별자
+  - column: PRQ_NO
+    description: 승인 처리와 관련된 요청 번호입니다.
+    role: 참조
+  - column: APV_EMP
+    description: 승인 처리와 관련된 직원 식별값입니다.
+    role: 참조
+  - column: RSLT_CD
+    description: 승인 처리 결과를 나타내는 코드입니다.
+    role: 상태
+  - column: CMT
+    description: 승인 처리와 관련된 의견을 기록하는 항목입니다.
+    role: 속성
+  - column: APV_DTM
+    description: 승인 처리와 관련된 일시입니다.
+    role: 시점
+  questions:
+  - PRQ_NO가 가리키는 요청의 구체적인 업무 유형은 무엇인가요?
+  - APV_EMP는 승인 처리자 본인을 나타내나요?
+  - RSLT_CD 값 13의 의미와 가능한 다른 결과 코드는 무엇인가요?
+  - APV_DTM은 승인 요청 일시와 처리 완료 일시 중 무엇을 나타내나요?
+  - CMT에는 어떤 의견을 기록하나요?
+  certified: false
+- term: 자산 이력
+  synonyms:
+  - 자산 기록
+  source_table: TB_AST_H
+  row_meaning: 행 하나는 자산과 직원, 관련 일시를 연결한 이력 한 건을 뜻합니다.
+  key:
+  - HST_NO
+  column_attributes:
+  - column: HST_NO
+    description: 각 이력 건을 식별하는 번호입니다.
+    role: 식별자
+  - column: AST_NO
+    description: 이력과 관련된 자산의 번호입니다.
+    role: 참조
+  - column: EMP_NO
+    description: 이력과 관련된 직원의 번호입니다.
+    role: 참조
+  - column: DTM1
+    description: 이력에 기록된 첫 번째 일시입니다.
+    role: 시점
+  - column: DTM2
+    description: 이력에 기록된 두 번째 일시로, 값이 없을 수 있습니다.
+    role: 시점
+  questions:
+  - 이 이력은 자산의 어떤 업무상 사건을 기록하나요?
+  - 직원은 자산과 어떤 관계에 있나요?
+  - DTM1과 DTM2는 각각 어떤 일시를 뜻하나요?
+  - DTM2가 비어 있는 것은 무엇을 의미하나요?
+  certified: false
+- term: 자산
+  synonyms:
+  - 개별 자산
+  source_table: TB_AST_M
+  row_meaning: 한 행은 자산번호로 식별되는 개별 자산 하나를 뜻합니다.
+  key:
+  - AST_NO
+  column_attributes:
+  - column: AST_NO
+    description: 개별 자산을 식별하는 번호입니다.
+    role: 식별자
+  - column: PRD_CD
+    description: 자산에 해당하는 제품의 코드입니다.
+    role: 참조
+  - column: SER_NO
+    description: 자산의 일련번호입니다.
+    role: 식별자
+  - column: ST_CD
+    description: 자산의 상태를 나타내는 코드입니다.
+    role: 상태
+  - column: USR_NO
+    description: 자산과 관련된 사용자의 번호입니다.
+    role: 참조
+  - column: ACQ_DT
+    description: 자산의 취득일입니다.
+    role: 시점
+  questions:
+  - ST_CD의 01, 02, 03은 각각 어떤 상태를 뜻하나요?
+  - USR_NO는 현재 사용자, 관리자 또는 다른 관계자를 가리키나요?
+  - USR_NO가 없는 자산은 어떤 업무 상태를 뜻하나요?
+  - ACQ_DT는 실제 취득일인가요, 아니면 예정일을 포함하나요?
+  certified: false
+- term: 조직별 연도별 예산
+  synonyms:
+  - 조직 예산
+  source_table: TB_BGT_M
+  row_meaning: 한 행은 특정 조직과 연도에 연결된 예산 번호 및 두 금액 값을 뜻합니다.
+  key:
+  - BGT_NO
+  column_attributes:
+  - column: BGT_NO
+    description: 각 행을 구분하는 예산 번호입니다.
+    role: 식별자
+  - column: ORG_CD
+    description: 예산에 연결된 조직 코드입니다.
+    role: 참조
+  - column: YY
+    description: 예산에 연결된 연도입니다.
+    role: 시점
+  - column: AMT1
+    description: 예산에 기록된 첫 번째 금액 값입니다.
+    role: 수량·금액
+  - column: AMT2
+    description: 예산에 기록된 두 번째 금액 값입니다.
+    role: 수량·금액
+  questions:
+  - AMT1과 AMT2는 각각 어떤 금액을 뜻하며 단위와 통화는 무엇인가요?
+  - 동일한 조직과 연도에 여러 예산 번호가 존재할 수 있나요?
+  - ORG_CD는 어떤 조직 기준을 나타내며 별도의 조직 정보와 연결되나요?
+  certified: false
+- term: 직원 정보
+  synonyms:
+  - 임직원 정보
+  source_table: TB_EMP_M
+  row_meaning: 행 하나는 직원 한 명의 정보를 뜻합니다.
+  key:
+  - EMP_NO
+  column_attributes:
+  - column: EMP_NO
+    description: 직원을 구분하는 번호입니다.
+    role: 식별자
+  - column: NM
+    description: 직원의 이름입니다.
+    role: 속성
+  - column: EML
+    description: 직원의 이메일 주소입니다.
+    role: 속성
+  - column: TTL_NM
+    description: 팀장, 사원, 선임 등으로 표시된 직원의 직위 또는 직책 명칭입니다.
+    role: 속성
+  - column: ST_CD
+    description: 직원의 상태를 나타내는 코드입니다.
+    role: 상태
+  - column: DT1
+    description: 직원과 관련된 날짜입니다.
+    role: 시점
+  - column: DT2
+    description: 직원과 관련된 날짜로, 대부분의 행에서 값이 없습니다.
+    role: 시점
+  questions:
+  - TTL_NM은 직위, 직급, 직책 중 무엇을 나타내며 값별 업무상 의미는 무엇인가요?
+  - ST_CD의 10, 20, 30은 각각 어떤 상태를 뜻하나요?
+  - DT1과 DT2는 각각 어떤 업무상 날짜를 뜻하나요?
+  - EML은 업무용 이메일 주소인가요?
+  certified: false
+- term: 직원 조직 소속 이력
+  synonyms:
+  - 직원 조직 이력
+  source_table: TB_EMP_ORG_H
+  row_meaning: 한 행은 직원이 특정 시작일에 특정 조직에 소속된 이력 한 건을 뜻합니다.
+  key:
+  - EMP_NO
+  - ORG_CD
+  - ST_DT
+  column_attributes:
+  - column: EMP_NO
+    description: 직원을 구분하는 번호입니다.
+    role: 참조
+  - column: ORG_CD
+    description: 조직을 구분하는 코드입니다.
+    role: 참조
+  - column: ST_DT
+    description: 해당 조직 소속의 시작일입니다.
+    role: 시점
+  - column: ED_DT
+    description: 해당 조직 소속의 종료일입니다.
+    role: 시점
+  questions:
+  - 종료일이 비어 있는 행은 현재 유효한 소속을 뜻하나요?
+  - 시작일과 종료일은 실제 소속 기간을 나타내며, 종료일을 기간에 포함하나요?
+  - 미래 시작일이 있는 행은 예정된 소속 이력인가요?
+  - 직원은 같은 기간에 여러 조직에 소속될 수 있나요?
+  certified: false
+- term: 조직
+  synonyms:
+  - 조직 정보
+  source_table: TB_ORG_M
+  row_meaning: 한 행은 하나의 조직에 관한 정보를 뜻합니다.
+  key:
+  - ORG_CD
+  column_attributes:
+  - column: ORG_CD
+    description: 조직을 식별하는 코드입니다.
+    role: 식별자
+  - column: NM
+    description: 조직의 이름입니다.
+    role: 속성
+  - column: UP_CD
+    description: 상위 대상을 나타내는 코드로 보이며, 일부 행에는 값이 없습니다.
+    role: 참조
+  - column: MGR_NO
+    description: 관리자를 나타내는 번호로 보입니다.
+    role: 참조
+  questions:
+  - UP_CD는 상위 조직의 ORG_CD를 참조하며, 값이 없는 행은 최상위 조직을 뜻하나요?
+  - MGR_NO는 조직장의 사번인가요, 아니면 다른 관리자의 식별번호인가요?
+  certified: false
+- term: 상품 기본 정보
+  synonyms:
+  - 상품 정보
+  source_table: TB_PRD_M
+  row_meaning: 한 행은 상품 코드로 식별되는 상품 하나의 기본 정보를 뜻합니다.
+  key:
+  - PRD_CD
+  column_attributes:
+  - column: PRD_CD
+    description: 상품을 식별하는 코드입니다.
+    role: 식별자
+  - column: NM
+    description: 상품의 이름입니다.
+    role: 속성
+  - column: CTG_CD
+    description: 상품의 분류를 나타내는 코드입니다.
+    role: 속성
+  - column: UPR
+    description: 상품과 관련된 정수 값입니다.
+    role: 수량·금액
+  - column: MNG_TP
+    description: 상품의 관리 유형을 나타내는 값입니다.
+    role: 속성
+  questions:
+  - UPR은 상품의 단가를 뜻하나요? 단가라면 통화와 적용 기준은 무엇인가요?
+  - MNG_TP의 값 1과 2는 각각 어떤 관리 유형을 뜻하나요?
+  - CTG_CD는 별도의 분류 코드 정보를 참조하나요?
+  certified: false
+- term: 품목 요청 내역
+  synonyms:
+  - 품목 요청 기록
+  source_table: TB_PRQ_D
+  row_meaning: 각 행은 고유 번호로 식별되는 품목 요청과 관련 수량, 금액, 사유 및 상태를 나타냅니다.
+  key:
+  - PRQ_NO
+  column_attributes:
+  - column: PRQ_NO
+    description: 품목 요청 내역을 식별하는 번호입니다.
+    role: 식별자
+  - column: REQ_NO
+    description: 요청과 관련된 번호입니다.
+    role: 참조
+  - column: ORG_CD
+    description: 관련 조직을 나타내는 코드입니다.
+    role: 참조
+  - column: PRD_CD
+    description: 요청 품목을 나타내는 코드입니다.
+    role: 참조
+  - column: QTY2
+    description: 요청과 관련된 수량입니다.
+    role: 수량·금액
+  - column: UPR
+    description: 품목의 단가입니다.
+    role: 수량·금액
+  - column: AMT1
+    description: 요청과 관련된 금액입니다.
+    role: 수량·금액
+  - column: RSN
+    description: 요청과 관련된 사유입니다.
+    role: 속성
+  - column: ST_CD
+    description: 요청의 상태를 나타내는 코드입니다.
+    role: 상태
+  - column: APV_EMP
+    description: 승인과 관련된 직원을 나타내는 값입니다.
+    role: 참조
+  - column: REG_DTM
+    description: 내역이 등록된 일시입니다.
+    role: 시점
+  questions:
+  - 이 내역은 구매 요청을 나타내나요?
+  - REQ_NO는 요청 번호인가요, 요청 직원 번호인가요?
+  - QTY2의 수량 단위는 무엇인가요?
+  - UPR과 AMT1의 통화와 AMT1의 산정 방식은 무엇인가요?
+  - ST_CD의 각 코드 값은 어떤 상태를 뜻하나요?
+  - APV_EMP는 승인자, 승인 예정자 중 누구를 나타내나요?
+  certified: false
+- term: 자산 예약
+  synonyms:
+  - 자산 사용 예약
+  source_table: TB_RSV_D
+  row_meaning: 한 행은 특정 자산에 대한 예약 한 건을 나타냅니다.
+  key:
+  - RSV_NO
+  column_attributes:
+  - column: RSV_NO
+    description: 예약을 식별하는 번호입니다.
+    role: 식별자
+  - column: AST_NO
+    description: 예약과 관련된 자산 번호입니다.
+    role: 참조
+  - column: TGT_NO
+    description: 예약 대상과 관련된 번호입니다.
+    role: 참조
+  - column: RMK
+    description: 예약과 관련된 비고로, 예시에는 사용 목적이 기재되어 있습니다.
+    role: 속성
+  - column: ST_CD
+    description: 예약과 관련된 상태를 나타내는 코드입니다.
+    role: 상태
+  - column: ST_DTM
+    description: 예약과 관련된 시작 일시입니다.
+    role: 시점
+  - column: ED_DTM
+    description: 예약과 관련된 종료 일시입니다.
+    role: 시점
+  questions:
+  - TGT_NO는 직원 등 어떤 대상을 가리키나요?
+  - ST_CD의 20은 어떤 상태를 뜻하나요?
+  - ST_DTM과 ED_DTM은 실제 사용 기간이 아닌 예약 기간을 뜻하나요?
+  - ED_DTM의 종료 일시는 예약 기간에 포함되나요?
+  certified: false
+- term: 상품별 창고 수량
+  synonyms:
+  - 상품별 재고 수량
+  source_table: TB_STK_M
+  row_meaning: 한 행은 상품 코드 하나에 대해 기록된 장소와 수량을 나타냅니다.
+  key:
+  - PRD_CD
+  column_attributes:
+  - column: PRD_CD
+    description: 각 행을 구분하는 상품 코드입니다.
+    role: 식별자
+  - column: LOC
+    description: 상품과 관련해 기록된 장소입니다.
+    role: 속성
+  - column: QTY1
+    description: 상품에 대해 기록된 정수 수량입니다.
+    role: 수량·금액
+  questions:
+  - QTY1은 현재 재고 수량을 뜻하며, 수량의 단위는 무엇인가요?
+  - LOC는 재고가 보관된 장소를 뜻하나요?
+  - 상품별로 여러 장소의 수량을 관리할 수 있나요?
+  certified: false
+relationships:
+- from: TB_APV_D.PRQ_NO
+  to: TB_PRQ_D.PRQ_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_APV_D.APV_EMP
+  to: TB_EMP_M.EMP_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_AST_H.AST_NO
+  to: TB_AST_M.AST_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_AST_H.EMP_NO
+  to: TB_EMP_M.EMP_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_AST_M.PRD_CD
+  to: TB_PRD_M.PRD_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_AST_M.PRD_CD
+  to: TB_STK_M.PRD_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_AST_M.USR_NO
+  to: TB_EMP_M.EMP_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_BGT_M.ORG_CD
+  to: TB_ORG_M.ORG_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_EMP_ORG_H.EMP_NO
+  to: TB_EMP_M.EMP_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_EMP_ORG_H.ORG_CD
+  to: TB_ORG_M.ORG_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_ORG_M.UP_CD
+  to: TB_ORG_M.ORG_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_ORG_M.MGR_NO
+  to: TB_EMP_M.EMP_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_PRD_M.PRD_CD
+  to: TB_STK_M.PRD_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_PRQ_D.REQ_NO
+  to: TB_EMP_M.EMP_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_PRQ_D.ORG_CD
+  to: TB_ORG_M.ORG_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_PRQ_D.PRD_CD
+  to: TB_PRD_M.PRD_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_PRQ_D.PRD_CD
+  to: TB_STK_M.PRD_CD
+  basis: value_inclusion
+  certified: false
+- from: TB_PRQ_D.APV_EMP
+  to: TB_EMP_M.EMP_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_RSV_D.AST_NO
+  to: TB_AST_M.AST_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_RSV_D.TGT_NO
+  to: TB_EMP_M.EMP_NO
+  basis: value_inclusion
+  certified: false
+- from: TB_STK_M.PRD_CD
+  to: TB_PRD_M.PRD_CD
+  basis: value_inclusion
+  certified: false
+sql_attributes: []

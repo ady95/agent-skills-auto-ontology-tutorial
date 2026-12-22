@@ -1,0 +1,71 @@
+--- a/skills/business/asset-exchange/SKILL.md
++++ b/skills/business/asset-exchange/SKILL.md
+@@ -0,0 +1,15 @@
++---
++name: asset-exchange
++description: 직원이 쓰는 장비 한 대를 같은 제품의 다른 장비로 교체한다. "장비를 교체해 주세요", "노트북을 바꿔 주세요" 같은 요청에 사용한다.
++metadata:
++  author: ontocorp-general-affairs
++  version: "1.0"
++---
++
++# 장비 교체
++
++총무팀 담당자만 실행할 수 있다. employee-identification으로 직원을 확정하고, 요청의 장비 종류가 분명하면 해당 직원의 사용 장비 목록(asset-return의 list_assigned.py)에서 제품 ID를 확인한다. 제품이나 직원 ID를 추측하지 않는다. 요청이 모호하면 목록을 보여 주고 묻는다.
++
++`scripts/exchange.py --employee-id E013 --product-id P-LT-STD`를 실행한다. 장비 ID가 명시되었거나 선택받은 경우 `--asset-id A-LT-001`을 추가한다. 제품이 불분명하면 생략할 수 있으며 여러 장비가 있으면 선택을 요청한다.
++
++스크립트는 퇴사 예정자를 검토 대상으로 보류하고, 해당 직원의 지정 장비를 확인한다. 여러 대면 `NEEDS_SELECTION`과 장비 ID 목록을 보여 주고 어느 장비인지 물어본다. 오늘 예약과 상태를 포함해 사용 가능한 같은 제품의 다른 장비를 반납 전에 선정하고, 기존 장비를 반납한 뒤 선정한 장비를 배정한다. `UNAVAILABLE`이면 반납하지 않으며 교체 불가를 보고한다. 구매 요청은 만들지 않는다. `PARTIAL_FAILURE`이면 반납은 되었지만 배정은 실패한 것이므로 완료로 보고하지 말고 담당자 확인을 요청한다. 성공 시 반납 및 새 장비 ID를 보고한다. 권한이 없으면 총무팀에 요청하도록 안내한다.
+
+--- a/skills/business/asset-exchange/scripts/exchange.py
++++ b/skills/business/asset-exchange/scripts/exchange.py
+@@ -0,0 +1,49 @@
++"""직원의 장비 한 대를 같은 제품의 가용 장비로 교체한다."""
++import argparse
++import sys
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
++
++from business_system import api, stock
++from business_system.script_support import actor_id, run
++
++
++def main() -> dict:
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--employee-id', required=True)
++    parser.add_argument('--asset-id')
++    parser.add_argument('--product-id')
++    args = parser.parse_args()
++
++    actor = api.get_employee(actor_id())
++    if not any(d['department_id'] == api.ASSET_ADMIN_DEPARTMENT for d in actor['departments']):
++        raise api.BusinessError('FORBIDDEN', '장비 교체는 총무팀 담당자만 실행할 수 있습니다.')
++    employee = api.get_employee(args.employee_id)
++    if employee['status'] == 'LEAVING':
++        raise api.BusinessError('NEEDS_REVIEW', '퇴사 예정자의 장비 교체는 담당자 검토가 필요합니다.')
++    assets = api.list_employee_assets(args.employee_id)
++    if args.product_id:
++        assets = [a for a in assets if a['product_id'] == args.product_id]
++    if args.asset_id:
++        assets = [a for a in assets if a['asset_id'] == args.asset_id]
++    if not assets:
++        raise api.BusinessError('NOT_FOUND', '해당 직원이 사용 중인 지정 장비가 없습니다.')
++    if len(assets) > 1:
++        return {'status': 'NEEDS_SELECTION', 'message': '교체할 장비 ID를 선택해 주세요.', 'assets': assets}
++    old = assets[0]
++    available = stock.available_stock(old['product_id'])
++    candidates = [a for a in available['asset_ids'] if a != old['asset_id']]
++    if not candidates:
++        return {'status': 'UNAVAILABLE', 'message': '오늘 교체할 장비가 없어 반납하지 않았습니다. 구매 요청도 만들지 않았습니다.', 'asset_id': old['asset_id']}
++    replacement = candidates[0]
++    returned = api.return_asset(actor_id(), old['asset_id'])
++    try:
++        assigned = api.assign_asset(actor_id(), replacement, args.employee_id)
++    except api.BusinessError as exc:
++        return {'status': 'PARTIAL_FAILURE', 'message': '기존 장비 반납 후 배정에 실패했습니다. 담당자 확인이 필요합니다.', 'returned': returned, 'replacement_asset_id': replacement, 'error': exc.message}
++    return {'status': 'EXCHANGED', 'returned': returned, 'assignment': assigned, 'replacement_asset_id': replacement}
++
++
++if __name__ == '__main__':
++    run(main)

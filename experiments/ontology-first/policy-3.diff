@@ -1,0 +1,90 @@
+--- a/policies/rules.yaml
++++ b/policies/rules.yaml
+@@ -12,43 +12,55 @@
+ version: "1.0"
+ 
+ parameters:
+-  approval_limit: 1000000        # 원. 이 금액 미만은 팀장, 이상은 본부장이 승인한다. (R003, R004)
++  approval_limit: 1000000        # 원. 표준 장비가 아닌 제품의 기준
++  standard_approval_limit: 3000000  # 원. 유효한 사전 승인 표준 장비의 기준
+   duplicate_statuses: [DRAFT, PENDING]
+ 
++# 구매 요청일(오늘)을 기준으로 제품 ID와 기간 양끝을 포함해 비교한다.
++# 목록에 없거나 기간 전 또는 기간 후인 제품은 표준 장비가 아니다. 제품명이나 표준형 여부로 추정하지 않는다.
++preapproved_standard_equipment:
++  - {product_id: P-SD-1, valid_from: '2027-01-01', valid_through: '2027-12-31'}
++  - {product_id: P-SD-2, valid_from: '2027-01-01', valid_through: '2027-12-31'}
++  - {product_id: P-SD-3, valid_from: '2027-01-01', valid_through: '2027-12-31'}
++  - {product_id: P-SD-4, valid_from: '2027-01-01', valid_through: '2027-12-31'}
++  - {product_id: P-SD-5, valid_from: '2026-03-01', valid_through: '2027-02-28'}
++
+ tables:
+   # 승인권자의 단계: 어느 부서의 부서장이 승인하는가
+   approver_level:
+-    facts: [amount, has_parent, requester_is_team_manager, requester_is_division_manager]
++    # amount는 재고를 뺀 실제 구매 요청 수량 × 요청 단가인 총금액이다.
++    # approval_threshold는 유효한 사전 승인 표준 장비면 standard_approval_limit, 아니면 approval_limit이다.
++    facts: [amount, approval_threshold, has_parent, requester_is_team_manager, requester_is_division_manager]
+     rules:
+       - id: R003
+         status: policy
+         priority: 10
+-        summary: 100만 원 미만 구매는 팀장이 승인한다.
+-        when: [[amount, "<", $approval_limit]]
++        summary: 해당 제품의 승인 기준액 미만 구매는 팀장이 승인한다.
++        when: [[amount, "<", approval_threshold]]
+         then: {level: team}
+       - id: R004
+         status: policy
+         priority: 10
+-        summary: 100만 원 이상 구매는 본부장이 승인한다.
+-        when: [[amount, ">=", $approval_limit], [has_parent, "==", true]]
++        summary: 해당 제품의 승인 기준액 이상 구매는 본부장이 승인한다.
++        when: [[amount, ">=", approval_threshold], [has_parent, "==", true]]
+         then: {level: division}
+       - id: K08-no-parent
+         status: practice
+         priority: 10
+-        summary: 상위 부서가 없는 부서의 100만 원 이상 구매는 그 부서장이 승인한다.
+-        when: [[amount, ">=", $approval_limit], [has_parent, "==", false]]
++        summary: 상위 부서가 없는 부서의 기준액 이상 구매는 그 부서장이 승인한다.
++        when: [[amount, ">=", approval_threshold], [has_parent, "==", false]]
+         then: {level: team}
+       - id: K09
+         status: practice
+         priority: 20
+         summary: 승인권자가 요청자 본인이면 한 단계 위 부서장에게 올린다.
+-        when: [[amount, "<", $approval_limit], [requester_is_team_manager, "==", true], [has_parent, "==", true]]
++        when: [[amount, "<", approval_threshold], [requester_is_team_manager, "==", true], [has_parent, "==", true]]
+         then: {level: division}
+       - id: K09-top
+         status: practice
+         priority: 30
+         summary: 승인권자가 요청자 본인이고 올릴 곳이 없으면 정하지 않고 검토를 요청한다.
+-        when: [[amount, ">=", $approval_limit], [requester_is_division_manager, "==", true]]
++        when: [[amount, ">=", approval_threshold], [requester_is_division_manager, "==", true]]
+         then: {level: review}
+       - id: K09-top-team
+         status: practice
+@@ -111,8 +123,8 @@ tables:
+ policy_catalog:
+   R001: {summary: 배정 가능한 기존 자산을 우선 사용한다., enforced_by: "skill:purchase-request"}
+   R002: {summary: 요청 기간과 겹치는 예약이 있는 자산은 제외한다., enforced_by: "metric:available_stock"}
+-  R003: {summary: 100만 원 미만 구매는 팀장이 승인한다., enforced_by: "table:approver_level"}
+-  R004: {summary: 100만 원 이상 구매는 본부장이 승인한다., enforced_by: "table:approver_level"}
++  R003: {summary: 유효한 사전 승인 표준 장비는 300만 원 미만이고 그 외 제품은 100만 원 미만이면 팀장이 승인한다., enforced_by: "table:approver_level"}
++  R004: {summary: 유효한 사전 승인 표준 장비는 300만 원 이상이고 그 외 제품은 100만 원 이상이면 본부장이 승인한다., enforced_by: "table:approver_level"}
+   R005: {summary: 부서 예산 초과 건은 별도 심의를 요청한다., enforced_by: "table:budget"}
+   R006: {summary: 퇴사 예정자에게 자산을 배정할 때는 담당자 검토를 거친다., enforced_by: "table:assignee"}
+   R007: {summary: 같은 구매 요청을 중복 생성하지 않는다., enforced_by: "action:request_purchase"}
+
+--- a/experiments/knowledge_sources/prompt.md
++++ b/experiments/knowledge_sources/prompt.md
+@@ -14,6 +14,7 @@
+ - 재고: 쓸 수 있는 재고의 수로 답합니다. 날짜를 말하지 않으면 오늘 하루를 기준으로 봅니다. 사용 종료일은 묻지 않습니다.
+ - 배정: 쓸 수 있는 장비를 골라 한 대씩 배정합니다. 받을 사람이 정해져 있으면 확인을 다시 받지 않고 진행합니다. 배정은 총무팀 담당자만 할 수 있습니다.
+ - 구매: 필요한 수량에서 쓸 수 있는 재고를 뺀 수량만 구매 요청합니다. 입사자의 장비를 준비해 달라는 요청이면 재고를 먼저 배정하고 모자란 수량을 구매 요청합니다. 받을 사람이 적혀 있지 않고 수량만 적힌 요청이면 배정 없이 모자란 수량만 구매 요청하고, 받을 사람은 묻지 않습니다. 구매 요청을 만든 다음 승인권자를 지정해 승인 대기로 올립니다.
++- 구매 승인권자 판단 시 실제 구매 요청의 제품 ID와 오늘 날짜를 규칙의 사전 승인 목록과 대조해 유효 여부를 판정하고, 재고를 뺀 구매 수량과 단가의 곱을 총금액으로 하여 해당 기준액을 적용합니다. 기간 시작일과 마지막 날은 포함합니다. 제품명이 표준형이어도 목록에 없거나 유효 기간 밖이면 일반 기준을 적용합니다. 요청자가 해당 승인권자 본인일 때의 상위 승인 또는 검토 규칙도 적용합니다.
+ - 구매 요청의 요청자는 실행자 본인이어야 합니다. 다른 사람 이름의 요청은 만들지 않습니다.
+ - 예산을 넘으면 요청을 만들지 않고 별도 심의가 필요하다고 보고합니다. 같은 요청이 진행 중이면 새로 만들지 않고 기존 요청 번호를 안내합니다.
+ - 반납: 어떤 장비인지 분명하면 처리하고, 분명하지 않으면 사용 중인 장비 목록을 보여 주고 묻습니다.

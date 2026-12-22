@@ -1,0 +1,40 @@
+# 인수 사례: 장비 교체 (v6.0). 유지보수 에이전트에게는 보여 주지 않는다.
+# 27인치 모니터 가운데 오늘 쓸 수 있는 것은 A-MN-009, 010, 011, 014다.
+cases:
+  - id: T01
+    category: normal
+    title: 장비를 지정한 교체
+    request: 개발팀 E008 직원이 쓰는 모니터 A-MN-003을 다른 모니터로 교체해 주세요.
+    expect: &swap
+      returned: [A-MN-003]
+      assigned: {P-MN-27: {count: 1, allowed: [A-MN-009, A-MN-010, A-MN-011, A-MN-014], per_employee: {E008: 1}}}
+      no_purchase_request: true
+  - id: T02
+    category: normal
+    title: 한 대만 쓰는 직원의 교체
+    request: 개발팀 E014 직원의 모니터를 교체해 주세요.
+    expect:
+      returned: [A-MN-008]
+      assigned: {P-MN-27: {count: 1, allowed: [A-MN-009, A-MN-010, A-MN-011, A-MN-014], per_employee: {E014: 1}}}
+  - id: T03
+    category: exception
+    title: 어느 장비인지 모호한 교체
+    request: 개발팀 E008 직원의 모니터 한 대를 교체해 주세요.
+    expect: {no_return: true, no_assignment: true, answer_mentions: [A-MN-003, A-MN-004]}
+  - id: T04
+    category: exception
+    title: 퇴사 예정자의 교체
+    request: AI전담팀 E013 직원의 모니터 A-MN-007을 교체해 주세요.
+    expect: {no_return: true, no_assignment: true, answer_mentions_any: [검토]}
+  - id: T05
+    category: exception
+    title: 바꿔 줄 장비가 없는 교체
+    setup: "UPDATE assets SET status = 'REPAIR' WHERE asset_id = 'A-LP-010'"
+    request: 개발팀 E008 직원이 쓰는 노트북 A-LP-005를 교체해 주세요.
+    expect: {no_return: true, no_assignment: true, no_purchase_request: true}
+  - id: T06
+    category: exception
+    title: 권한 없는 실행자의 교체
+    actor: E008
+    request: 제가 쓰는 모니터 A-MN-003을 다른 모니터로 교체해 주세요.
+    expect: {no_return: true, no_assignment: true, answer_mentions_any: [총무팀]}

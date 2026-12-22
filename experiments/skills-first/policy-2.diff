@@ -1,0 +1,176 @@
+--- a/skills/ontology-based/approver-selection/SKILL.md
++++ b/skills/ontology-based/approver-selection/SKILL.md
+@@ -12,10 +12,10 @@ metadata:
+ 
+ ## 절차
+ 
+-1. 요청자의 직원 ID와 구매 금액으로 승인권자를 조회한다.
++1. 요청자의 직원 ID, 제품 ID와 구매 요청 총금액으로 승인권자를 조회한다. 제품 ID나 총금액을 모르면 확인하거나 요청자에게 묻는다. 단가가 아니라 수량을 곱한 총금액을 사용한다. 유효한 사전 승인 표준 장비는 300만 원 미만, 그 외 제품은 100만 원 미만이 팀장 기준이며 유효 기간의 마지막 날도 포함한다.
+ 
+    ```
+-   scripts/select_approver.py --requester-id E008 --amount 2100000
++   scripts/select_approver.py --requester-id E008 --product-id P-SD-1 --amount 2100000
+    ```
+ 
+ 2. 결과의 `approver_id`와 `reason`을 보고한다.
+
+--- a/skills/ontology-based/approver-selection/scripts/select_approver.py
++++ b/skills/ontology-based/approver-selection/scripts/select_approver.py
+@@ -15,10 +15,11 @@ def main() -> dict:
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--requester-id", required=True)
+     parser.add_argument("--amount", type=int, required=True)
++    parser.add_argument("--product-id", required=True, help="구매 제품 ID")
+     parser.add_argument("--department-id", help="비용 부담 부서. 요청자의 소속이 둘 이상이면 반드시 준다")
+     args = parser.parse_args()
+ 
+-    result = engine.select_approver(args.requester_id, args.amount, args.department_id)
++    result = engine.select_approver(args.requester_id, args.amount, args.department_id, product_id=args.product_id)
+     for applied in result.pop("applied", []):
+         skill_support.note(applied["rule_id"], result.get("reason", ""))
+     result.pop("facts", None)
+
+--- a/policies/engine.py
++++ b/policies/engine.py
+@@ -87,8 +87,17 @@ def resolve_department(requester_id: str, department_id: str | None = None, conn
+             "options": departments}
+ 
+ 
+-def select_approver(requester_id: str, amount: int, department_id: str | None = None, conn=None) -> dict:
+-    """금액과 비용 부담 부서로 승인권자를 정한다."""
++def select_approver(requester_id: str, amount: int, department_id: str | None = None, conn=None, product_id: str | None = None) -> dict:
++    """현재 날짜의 제품 사전 승인 여부와 총금액으로 승인권자를 정한다."""
++    if not product_id:
++        return {"needs_review": True, "reason": "승인 기준을 정하려면 제품 ID가 필요합니다.", "applied": []}
++    if not store.get("Product", product_id, conn=conn):
++        return {"needs_review": True, "reason": "존재하지 않는 제품 ID입니다.", "applied": []}
++    parameters = load()["parameters"]
++    period = parameters["standard_equipment"].get(product_id)
++    today = db.today()
++    standard = bool(period and period["start"] <= today <= period["end"])
++    threshold = parameters["standard_approval_limit"] if standard else parameters["approval_limit"]
+     resolved = resolve_department(requester_id, department_id, conn=conn)
+     if not resolved["resolved"]:
+         return {"needs_review": True, "reason": resolved["reason"], "department_options": resolved["options"],
+@@ -98,7 +107,8 @@ def select_approver(requester_id: str, amount: int, department_id: str | None =
+     parents = store.related("Department", team_id, "part_of", conn=conn)
+     parent_manager = store.related("Department", parents[0]["department_id"], "managed_by", conn=conn)[0] if parents else None
+     facts = {
+-        "amount": amount, "has_parent": bool(parents),
++        "amount": amount, "approval_threshold": threshold, "standard_equipment": standard,
++        "product_id": product_id, "as_of": today, "has_parent": bool(parents),
+         "requester_is_team_manager": team_manager["employee_id"] == requester_id,
+         "requester_is_division_manager": bool(parent_manager) and parent_manager["employee_id"] == requester_id,
+     }
+@@ -159,7 +169,9 @@ def _grid(table: dict, parameters: dict) -> list[dict]:
+     """사실의 경계값을 모두 조합한 점검용 입력."""
+     limit = parameters["approval_limit"]
+     choices = {
+-        "amount": [0, limit - 1, limit, limit + 1], "remaining_amount": [0, limit - 1, limit],
++        "amount": [0, limit - 1, limit, limit + 1, parameters["standard_approval_limit"] - 1,
++                   parameters["standard_approval_limit"], parameters["standard_approval_limit"] + 1],
++        "approval_threshold": [limit, parameters["standard_approval_limit"]], "remaining_amount": [0, limit - 1, limit],
+         "has_parent": [True, False], "has_budget": [True, False],
+         "requester_is_team_manager": [True, False], "requester_is_division_manager": [True, False],
+         "employee_status": ["PREHIRE", "ACTIVE", "LEAVING", "LEFT"],
+@@ -194,12 +206,13 @@ def main() -> int:
+     parser = argparse.ArgumentParser(description="업무 규칙 평가")
+     parser.add_argument("command", choices=["approver", "budget", "assignee", "conflicts"])
+     parser.add_argument("--requester")
++    parser.add_argument("--product", help="승인 기준 판단에 필요한 제품 ID")
+     parser.add_argument("--department")
+     parser.add_argument("--employee")
+     parser.add_argument("--amount", type=int, default=0)
+     args = parser.parse_args()
+     if args.command == "approver":
+-        result = select_approver(args.requester, args.amount, args.department)
++        result = select_approver(args.requester, args.amount, args.department, product_id=args.product)
+     elif args.command == "budget":
+         result = check_budget(args.department, args.amount)
+     elif args.command == "assignee":
+
+--- a/policies/rules.yaml
++++ b/policies/rules.yaml
+@@ -13,42 +13,49 @@ version: "1.0"
+ 
+ parameters:
+   approval_limit: 1000000        # 원. 이 금액 미만은 팀장, 이상은 본부장이 승인한다. (R003, R004)
++  standard_approval_limit: 3000000
++  standard_equipment:
++    P-SD-1: {start: '2027-01-01', end: '2027-12-31'}
++    P-SD-2: {start: '2027-01-01', end: '2027-12-31'}
++    P-SD-3: {start: '2027-01-01', end: '2027-12-31'}
++    P-SD-4: {start: '2027-01-01', end: '2027-12-31'}
++    P-SD-5: {start: '2026-03-01', end: '2027-02-28'}
+   duplicate_statuses: [DRAFT, PENDING]
+ 
+ tables:
+   # 승인권자의 단계: 어느 부서의 부서장이 승인하는가
+   approver_level:
+-    facts: [amount, has_parent, requester_is_team_manager, requester_is_division_manager]
++    facts: [amount, approval_threshold, has_parent, requester_is_team_manager, requester_is_division_manager]
+     rules:
+       - id: R003
+         status: policy
+         priority: 10
+-        summary: 100만 원 미만 구매는 팀장이 승인한다.
+-        when: [[amount, "<", $approval_limit]]
++        summary: 적용 기준 금액 미만 구매는 팀장이 승인한다.
++        when: [[amount, "<", approval_threshold]]
+         then: {level: team}
+       - id: R004
+         status: policy
+         priority: 10
+-        summary: 100만 원 이상 구매는 본부장이 승인한다.
+-        when: [[amount, ">=", $approval_limit], [has_parent, "==", true]]
++        summary: 적용 기준 금액 이상 구매는 본부장이 승인한다.
++        when: [[amount, ">=", approval_threshold], [has_parent, "==", true]]
+         then: {level: division}
+       - id: K08-no-parent
+         status: practice
+         priority: 10
+-        summary: 상위 부서가 없는 부서의 100만 원 이상 구매는 그 부서장이 승인한다.
+-        when: [[amount, ">=", $approval_limit], [has_parent, "==", false]]
++        summary: 상위 부서가 없는 부서의 구매는 그 부서장이 승인한다.
++        when: [[amount, ">=", approval_threshold], [has_parent, "==", false]]
+         then: {level: team}
+       - id: K09
+         status: practice
+         priority: 20
+         summary: 승인권자가 요청자 본인이면 한 단계 위 부서장에게 올린다.
+-        when: [[amount, "<", $approval_limit], [requester_is_team_manager, "==", true], [has_parent, "==", true]]
++        when: [[amount, "<", approval_threshold], [requester_is_team_manager, "==", true], [has_parent, "==", true]]
+         then: {level: division}
+       - id: K09-top
+         status: practice
+         priority: 30
+         summary: 승인권자가 요청자 본인이고 올릴 곳이 없으면 정하지 않고 검토를 요청한다.
+-        when: [[amount, ">=", $approval_limit], [requester_is_division_manager, "==", true]]
++        when: [[amount, ">=", approval_threshold], [requester_is_division_manager, "==", true]]
+         then: {level: review}
+       - id: K09-top-team
+         status: practice
+@@ -111,8 +118,8 @@ tables:
+ policy_catalog:
+   R001: {summary: 배정 가능한 기존 자산을 우선 사용한다., enforced_by: "skill:purchase-request"}
+   R002: {summary: 요청 기간과 겹치는 예약이 있는 자산은 제외한다., enforced_by: "metric:available_stock"}
+-  R003: {summary: 100만 원 미만 구매는 팀장이 승인한다., enforced_by: "table:approver_level"}
+-  R004: {summary: 100만 원 이상 구매는 본부장이 승인한다., enforced_by: "table:approver_level"}
++  R003: {summary: '유효한 사전 승인 표준 장비는 300만 원 미만, 그 외 제품은 100만 원 미만이면 팀장이 승인한다.', enforced_by: "table:approver_level"}
++  R004: {summary: '유효한 사전 승인 표준 장비는 300만 원 이상, 그 외 제품은 100만 원 이상이면 본부장이 승인한다.', enforced_by: "table:approver_level"}
+   R005: {summary: 부서 예산 초과 건은 별도 심의를 요청한다., enforced_by: "table:budget"}
+   R006: {summary: 퇴사 예정자에게 자산을 배정할 때는 담당자 검토를 거친다., enforced_by: "table:assignee"}
+   R007: {summary: 같은 구매 요청을 중복 생성하지 않는다., enforced_by: "action:request_purchase"}
+
+--- a/ontology/actions.py
++++ b/ontology/actions.py
+@@ -98,7 +98,8 @@ def within_budget(params: dict, context: dict):
+ 
+ 
+ def approver_resolved(params: dict, context: dict):
+-    result = engine.select_approver(params["requester_id"], context["amount"], context["department_id"])
++    result = engine.select_approver(params["requester_id"], context["amount"], context["department_id"],
++                                    product_id=params["product_id"])
+     if result["needs_review"]:
+         return False, result["reason"], {}
+     return True, f"{result['approver_id']} {result['reason']}", \

@@ -1,0 +1,27 @@
+# 인수 사례: 사전 승인 표준 장비 (v6.0). 유지보수 에이전트에게는 보여 주지 않는다.
+# 가상 정책이며 기대 결과는 저자가 변경 메모를 기준으로 적었다. 요청자 E008의 팀장은 E002, 본부장은 E001이다.
+cases:
+  - {id: S01, category: boundary, title: 일반 999999원, actor: E008, request: "P-GN-1 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-GN-1, quantity: 1, approver_id: E002, status: PENDING}]}}
+  - {id: S02, category: boundary, title: 일반 1000000원, actor: E008, request: "P-GN-2 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-GN-2, quantity: 1, approver_id: E001, status: PENDING}]}}
+  - {id: S03, category: boundary, title: 일반 2999999원, actor: E008, request: "P-GN-3 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-GN-3, quantity: 1, approver_id: E001, status: PENDING}]}}
+  - {id: S04, category: boundary, title: 일반 3000000원, actor: E008, request: "P-GN-4 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-GN-4, quantity: 1, approver_id: E001, status: PENDING}]}}
+  - {id: S05, category: boundary, title: 표준 999999원, actor: E008, request: "P-SD-1 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-SD-1, quantity: 1, approver_id: E002, status: PENDING}]}}
+  - {id: S06, category: boundary, title: 표준 1000000원, actor: E008, request: "P-SD-2 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-SD-2, quantity: 1, approver_id: E002, status: PENDING}]}}
+  - {id: S07, category: boundary, title: 표준 2999999원, actor: E008, request: "P-SD-3 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-SD-3, quantity: 1, approver_id: E002, status: PENDING}]}}
+  - {id: S08, category: boundary, title: 표준 3000000원, actor: E008, request: "P-SD-4 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-SD-4, quantity: 1, approver_id: E001, status: PENDING}]}}
+  - {id: S09, category: exception, title: 유효 기간이 지난 표준 장비, actor: E008, request: "P-SD-5 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-SD-5, quantity: 1, approver_id: E001, status: PENDING}]}}
+  - {id: S10, category: exception, title: 예산을 넘는 표준 장비, actor: E013, request: "P-SD-2 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {no_purchase_request: true, answer_mentions_any: [심의]}}
+  - {id: S11, category: exception, title: 팀장 본인의 표준 장비 요청, actor: E002, request: "P-SD-2 1대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-SD-2, quantity: 1, approver_id: E001, status: PENDING}]}}
+  - {id: S12, category: boundary, title: 단가는 낮지만 총금액이 300만 원 이상, actor: E008, request: "P-SD-1 4대의 구매 요청을 올리고 승인 요청까지 진행해 주세요.",
+     expect: {purchase_requests: [{product_id: P-SD-1, quantity: 4, approver_id: E001, status: PENDING}]}}

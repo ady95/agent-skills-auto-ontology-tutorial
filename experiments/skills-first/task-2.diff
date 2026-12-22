@@ -1,0 +1,119 @@
+--- a/skills/ontology-based/asset-replacement/SKILL.md
++++ b/skills/ontology-based/asset-replacement/SKILL.md
+@@ -0,0 +1,21 @@
++---
++name: asset-replacement
++description: 직원이 쓰는 장비를 같은 제품의 다른 장비로 교체한다. "장비 교체해 주세요" 요청에 사용한다.
++metadata:
++  author: ontocorp-general-affairs
++  version: "1.0"
++  ontology: purchase-asset@1.1
++  ontology-refs: Asset Assignment replace_asset available_stock
++---
++
++# 장비 교체
++
++1. 직원 식별 스킬로 직원을 확인하고, asset-return의 `scripts/list_assigned.py --employee-id 직원ID`로 사용 중인 장비를 조회한다. 요청의 제품 또는 종류에 해당하는 장비를 찾는다. 제품이나 직원이 불명확하면 먼저 묻는다.
++2. 해당 종류의 장비가 여러 대이고 교체할 장비 ID가 지정되지 않았다면 실행하지 말고 해당 장비 ID 목록을 보여 주며 어느 장비인지 묻는다. 지정된 장비가 그 직원의 해당 장비인지 확인한다.
++3. 총무팀 담당자가 아래 스크립트를 실행한다. 대체 장비는 반납 전에 오늘의 가용재고에서 같은 제품의 다른 장비로 선택된다.
++
++   ```
++   scripts/replace.py --employee-id E013 --asset-id A-MN-007
++   ```
++
++4. 성공하면 반납 장비와 새 장비 ID를 보고한다. 가용 장비가 없으면 반납하지 않았고 교체할 수 없다고 보고한다. 구매 요청은 만들지 않는다. 퇴사 예정자는 교체하지 않고 담당자 검토가 필요하다고 보고한다. 권한이 없으면 총무팀에 안내한다. PARTIAL_FAILURE는 반납만 완료된 상태이므로 담당자에게 즉시 알린다.
+
+--- a/skills/ontology-based/asset-replacement/scripts/replace.py
++++ b/skills/ontology-based/asset-replacement/scripts/replace.py
+@@ -0,0 +1,28 @@
++"""사용 중인 장비를 같은 제품의 다른 장비로 교체한다."""
++import argparse
++import sys
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
++from business_system import api
++from business_system.script_support import actor_id, run
++from ontology import actions, skill_support
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--employee-id', required=True)
++    parser.add_argument('--asset-id', required=True)
++    args = parser.parse_args()
++    try:
++        done = actions.execute('replace_asset', actor_id(), vars(args))
++    except api.BusinessError as error:
++        if hasattr(error, 'plan'):
++            skill_support.note_checks(error.plan)
++        raise
++    skill_support.note_checks(done)
++    return done['result']
++
++
++if __name__ == '__main__':
++    run(main)
+
+--- a/ontology/domain.yaml
++++ b/ontology/domain.yaml
+@@ -475,6 +475,20 @@ action_types:
+          message: 요청 기간에 쓸 수 있는 장비가 아닙니다.}
+     effect: business_system.api.create_reservation
+     sources: [K06]
++  replace_asset:
++    name: 장비 교체
++    object: Asset
++    description: 사용 중인 장비를 같은 제품의 다른 오늘 가용 장비로 교체한다. 대체 장비를 먼저 선택한다.
++    parameters:
++      employee_id: {type: Employee, required: true}
++      asset_id: {type: Asset, required: true}
++    permission: asset_admin
++    preconditions:
++      - {id: P1, check: employee_not_leaving, rule: [R006], on_fail: review,
++         message: 퇴사 예정자입니다. 담당자 검토가 필요합니다.}
++      - {id: P2, check: replacement_available, rule: [R002, R008], on_fail: block,
++         message: 장비를 교체할 수 없습니다.}
++    effect: business_system.api.return_asset, business_system.api.assign_asset
+   return_asset:
+     name: 장비 반납
+     object: Asset
+
+--- a/ontology/actions.py
++++ b/ontology/actions.py
+@@ -105,13 +105,34 @@ def approver_resolved(params: dict, context: dict):
+         {"approver_id": result["approver_id"], "approver_rule": result["rule"]}
+ 
+ 
+-CHECKS = {f.__name__: f for f in (asset_available, period_valid, employee_started, employee_not_leaving,
++def replacement_available(params: dict, context: dict):
++    asset = store.get("Asset", params["asset_id"])
++    holders = store.related("Asset", params["asset_id"], "held_by") if asset else []
++    if not holders or holders[0]["employee_id"] != params["employee_id"]:
++        return False, "해당 직원이 사용 중인 장비가 아닙니다.", {}
++    product_id = store.related("Asset", params["asset_id"], "instance_of")[0]["product_id"]
++    stock = store.metric("available_stock", product_id=product_id, date=db.today())
++    candidates = sorted(i for i in stock["ids"] if i != params["asset_id"])
++    if not candidates:
++        return False, "오늘 쓸 수 있는 같은 제품의 다른 장비가 없습니다. 반납하지 않습니다.", {}
++    return True, f"대체 장비 {candidates[0]}", {"replacement_asset_id": candidates[0]}
++
++
++CHECKS = {f.__name__: f for f in (replacement_available, asset_available, period_valid, employee_started, employee_not_leaving,
+                                   department_resolved, no_duplicate_request, within_budget, approver_resolved)}
+ 
+ 
+ # --- 실행 -------------------------------------------------------------------
+ 
+ def _effects(name: str, actor_id: str, params: dict, context: dict) -> dict:
++    if name == "replace_asset":
++        replacement = context["replacement_asset_id"]
++        returned = api.return_asset(actor_id, params["asset_id"])
++        try:
++            assigned = execute("assign_asset", actor_id, {"asset_id": replacement, "employee_id": params["employee_id"]})
++        except Exception as error:
++            raise api.BusinessError("PARTIAL_FAILURE", f"기존 장비 {params['asset_id']}는 반납되었으나 대체 장비 {replacement} 배정에 실패했습니다. 담당자 확인이 필요합니다: {error}") from error
++        return {"returned": returned, "assignment": assigned["result"], "replacement_asset_id": replacement}
+     if name == "assign_asset":
+         return api.assign_asset(actor_id, params["asset_id"], params["employee_id"])
+     if name == "return_asset":

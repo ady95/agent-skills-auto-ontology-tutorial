@@ -1,0 +1,469 @@
+generated_by: auto_ontology.semantic_compiler (경량 구현)
+status: draft
+terms:
+- term: 구매 요청 승인 결정
+  synonyms:
+  - 구매 요청 결재
+  source_table: approvals
+  row_meaning: 한 행은 구매 요청에 대해 한 승인자가 내린 승인 또는 반려 결정을 뜻합니다.
+  key:
+  - approval_id
+  column_attributes:
+  - column: approval_id
+    description: 승인 결정 기록을 식별하는 기본 키입니다.
+    role: 식별자
+  - column: request_id
+    description: 승인 결정의 대상인 구매 요청을 참조합니다.
+    role: 참조
+  - column: approver_id
+    description: 승인 결정을 내린 직원을 참조합니다.
+    role: 참조
+  - column: decision
+    description: 구매 요청에 대한 결정으로 APPROVED 또는 REJECTED 값을 가집니다.
+    role: 상태
+  - column: comment
+    description: 승인 결정에 관한 설명을 기록하며 값이 없을 수 있습니다.
+    role: 속성
+  - column: decided_at
+    description: 승인 결정이 내려진 일시를 나타냅니다.
+    role: 시점
+  questions:
+  - 구매 요청 하나에 여러 승인 결정 기록을 남길 수 있나요?
+  - 결정 일시의 시간대는 무엇인가요?
+  - 승인 결정에 대한 설명은 어떤 경우에 작성하나요?
+  certified: false
+- term: 직원 자산 배정 이력
+  synonyms:
+  - 직원 자산 배정 내역
+  source_table: asset_assignments
+  row_meaning: 한 행은 자산 하나를 직원 한 명에게 배정한 내역을 뜻합니다.
+  key:
+  - assignment_id
+  column_attributes:
+  - column: assignment_id
+    description: 각 자산 배정 내역을 식별하는 값입니다.
+    role: 식별자
+  - column: asset_id
+    description: 배정된 자산을 참조하는 값입니다.
+    role: 참조
+  - column: employee_id
+    description: 자산을 배정받은 직원을 참조하는 값입니다.
+    role: 참조
+  - column: assigned_at
+    description: 자산이 배정된 날짜와 시각입니다.
+    role: 시점
+  - column: returned_at
+    description: 자산이 반환된 날짜와 시각을 기록하는 값입니다.
+    role: 시점
+  questions:
+  - returned_at이 비어 있으면 아직 반환되지 않은 것으로 해석해도 되나요?
+  - 배정과 반환 시각에 적용되는 시간대는 무엇인가요?
+  - assignment_id는 기본 키인데 컬럼 정의에서 NULL을 허용하는 이유가 무엇인가요?
+  certified: false
+- term: 자산
+  synonyms:
+  - 보유 자산
+  source_table: assets
+  row_meaning: 한 행은 개별 자산 하나를 나타냅니다.
+  key:
+  - asset_id
+  column_attributes:
+  - column: asset_id
+    description: 자산을 식별하는 기본 키입니다.
+    role: 식별자
+  - column: product_id
+    description: 자산에 연결된 제품을 식별하며 products의 product_id를 참조합니다.
+    role: 참조
+  - column: serial_no
+    description: 자산의 일련번호입니다.
+    role: 식별자
+  - column: status
+    description: 자산의 상태를 나타내며 NORMAL, BROKEN, REPAIR, DISPOSED가 허용됩니다.
+    role: 상태
+  - column: assigned_to
+    description: 자산에 배정된 직원을 식별하며 employees의 employee_id를 참조합니다.
+    role: 참조
+  - column: acquired_date
+    description: 자산을 취득한 날짜입니다.
+    role: 시점
+  questions:
+  - assigned_to가 비어 있는 경우는 자산이 미배정된 상태를 뜻하나요?
+  - 각 status 값의 업무상 정확한 의미와 상태 변경 기준은 무엇인가요?
+  - asset_id가 기본 키인데 스키마에서 NULL을 허용하는 이유는 무엇인가요?
+  - serial_no는 업무 규칙상 항상 고유해야 하나요?
+  certified: false
+- term: 감사 기록
+  synonyms:
+  - 감사 이력
+  - 감사 로그
+  source_table: audit_logs
+  row_meaning: 각 행은 행위자와 그 대상, 수행한 행위 및 기록 시점을 나타내는 감사 기록 한 건을 뜻합니다.
+  key:
+  - log_id
+  column_attributes:
+  - column: log_id
+    description: 감사 기록을 식별하는 기본 키입니다.
+    role: 식별자
+  - column: actor_id
+    description: 행위자를 식별하는 값입니다.
+    role: 참조
+  - column: action
+    description: 수행한 행위를 나타냅니다.
+    role: 속성
+  - column: target_type
+    description: 행위 대상의 유형을 나타냅니다.
+    role: 속성
+  - column: target_id
+    description: 행위 대상을 식별하는 값입니다.
+    role: 참조
+  - column: detail
+    description: 감사 기록의 상세 내용을 나타냅니다.
+    role: 속성
+  - column: created_at
+    description: 감사 기록이 생성된 시점을 나타냅니다.
+    role: 시점
+  questions:
+  - actor_id는 어떤 종류의 행위자를 참조하며, 연결되는 데이터는 무엇인가요?
+  - action과 target_type에 사용되는 값과 각 값의 의미는 무엇인가요?
+  - target_id는 대상 유형별로 어떤 데이터를 참조하나요?
+  - detail에는 어떤 형식과 내용이 저장되나요?
+  - created_at의 날짜·시간 형식과 시간대는 무엇인가요?
+  - log_id가 기본 키인데 NULL이 허용된 것으로 표시된 이유는 무엇인가요?
+  certified: false
+- term: 부서별 회계연도 예산
+  synonyms:
+  - 부서 예산
+  - 연도별 부서 예산
+  source_table: budgets
+  row_meaning: 한 행은 특정 부서의 회계연도별 총예산과 지출 금액을 나타냅니다.
+  key:
+  - budget_id
+  column_attributes:
+  - column: budget_id
+    description: 예산을 식별하는 기본 키입니다.
+    role: 식별자
+  - column: department_id
+    description: 예산과 연결된 부서를 참조하는 외래 키입니다.
+    role: 참조
+  - column: fiscal_year
+    description: 예산이 해당하는 회계연도입니다.
+    role: 시점
+  - column: total_amount
+    description: 예산의 총금액입니다.
+    role: 수량·금액
+  - column: spent_amount
+    description: 예산에서 지출한 금액입니다.
+    role: 수량·금액
+  questions:
+  - 금액의 통화와 단위는 무엇인가요?
+  - 지출 금액은 어떤 시점을 기준으로 집계되며, 확정된 지출만 포함하나요?
+  - 한 부서에 같은 회계연도의 예산이 여러 건 존재할 수 있나요?
+  - budget_id는 기본 키인데 NULL 허용으로 표시된 이유가 있나요?
+  certified: false
+- term: 부서
+  synonyms:
+  - 조직 부서
+  source_table: departments
+  row_meaning: 각 행은 하나의 부서와 그 이름, 상위 부서 및 관리자 식별자를 나타냅니다.
+  key:
+  - department_id
+  column_attributes:
+  - column: department_id
+    description: 부서를 구분하는 기본 키입니다.
+    role: 식별자
+  - column: name
+    description: 부서의 이름입니다.
+    role: 속성
+  - column: parent_id
+    description: 같은 테이블에 있는 상위 부서의 식별자를 참조하며 값이 없을 수 있습니다.
+    role: 참조
+  - column: manager_id
+    description: 부서 관리자의 식별자이며 값이 없을 수 있습니다.
+    role: 참조
+  questions:
+  - parent_id가 없는 부서는 최상위 부서를 의미하나요?
+  - manager_id는 어떤 대상이나 테이블을 참조하나요?
+  certified: false
+- term: 직원 부서 소속 이력
+  synonyms:
+  - 직원 부서 배정 이력
+  source_table: employee_departments
+  row_meaning: 한 행은 특정 직원이 특정 부서에 소속되기 시작한 이력 한 건을 뜻합니다.
+  key:
+  - employee_id
+  - department_id
+  - start_date
+  column_attributes:
+  - column: employee_id
+    description: 소속 이력에 해당하는 직원을 식별하며 직원 정보를 참조합니다.
+    role: 참조
+  - column: department_id
+    description: 직원이 소속된 부서를 식별하며 부서 정보를 참조합니다.
+    role: 참조
+  - column: start_date
+    description: 직원의 해당 부서 소속 시작일입니다.
+    role: 시점
+  - column: end_date
+    description: 직원의 해당 부서 소속 종료일입니다.
+    role: 시점
+  questions:
+  - 종료일이 비어 있는 경우는 현재 소속을 뜻하나요, 아니면 종료일이 정해지지 않았거나 기록되지 않은 경우도 포함하나요?
+  - 미래의 시작일은 예정된 부서 소속을 뜻하나요?
+  - 한 직원이 같은 기간에 여러 부서에 소속될 수 있나요?
+  - 부서 식별자는 7종인데 제시된 값 분포에는 6종만 있습니다. 나머지 한 값과 건수는 무엇인가요?
+  certified: false
+- term: 직원 정보
+  synonyms:
+  - 인력 정보
+  source_table: employees
+  row_meaning: 한 행은 직원 한 명의 식별 정보와 재직 상태 및 날짜 정보를 뜻합니다.
+  key:
+  - employee_id
+  column_attributes:
+  - column: employee_id
+    description: 직원을 식별하는 기본 키입니다.
+    role: 식별자
+  - column: name
+    description: 직원의 이름입니다.
+    role: 속성
+  - column: email
+    description: 직원의 이메일 주소입니다.
+    role: 속성
+  - column: title
+    description: 팀장, 사원 등 직원에게 부여된 직함입니다.
+    role: 속성
+  - column: status
+    description: 직원의 상태를 PREHIRE, ACTIVE, LEAVING, LEFT 중 하나로 나타냅니다.
+    role: 상태
+  - column: hire_date
+    description: 직원의 입사일입니다.
+    role: 시점
+  - column: termination_date
+    description: 직원의 퇴사일이며 값이 없을 수 있습니다.
+    role: 시점
+  questions:
+  - 각 status 값은 업무적으로 어떤 상태를 뜻하며 상태 변경 기준은 무엇인가요?
+  - termination_date에는 예정 퇴사일도 기록하나요?
+  - title은 직급과 직책을 함께 나타내나요?
+  certified: false
+- term: 상품별 재고 현황
+  synonyms:
+  - 상품 재고
+  - 보유 재고 현황
+  source_table: inventory
+  row_meaning: 한 행은 한 상품의 보관 위치와 현재 보유 수량을 나타냅니다.
+  key:
+  - product_id
+  column_attributes:
+  - column: product_id
+    description: 재고 현황을 식별하며 상품 정보를 참조하는 상품 식별자입니다.
+    role: 식별자
+  - column: location
+    description: 상품의 보관 위치를 나타내며, 확인된 값은 모두 본사 창고입니다.
+    role: 속성
+  - column: quantity_on_hand
+    description: 상품의 현재 보유 수량을 나타냅니다.
+    role: 수량·금액
+  questions:
+  - 보유 수량의 단위는 무엇인가요?
+  - 보유 수량에는 판매 또는 사용이 불가능한 상품도 포함되나요?
+  - 상품별로 하나의 보관 위치만 기록하도록 운영하나요?
+  - 재고 수량은 언제, 어떤 방식으로 갱신되나요?
+  certified: false
+- term: 상품
+  synonyms:
+  - 제품
+  source_table: products
+  row_meaning: 한 행은 이름, 분류, 단가 및 추적 방식을 가진 상품 하나를 뜻합니다.
+  key:
+  - product_id
+  column_attributes:
+  - column: product_id
+    description: 상품을 구분하는 기본 키입니다.
+    role: 식별자
+  - column: name
+    description: 상품의 이름입니다.
+    role: 속성
+  - column: category
+    description: 상품의 분류이며 확인된 값은 LAPTOP, ACCESSORY, MONITOR입니다.
+    role: 속성
+  - column: unit_price
+    description: 상품의 단가입니다.
+    role: 수량·금액
+  - column: tracking
+    description: 상품의 추적 방식을 나타내며 허용 값은 ASSET과 QUANTITY입니다.
+    role: 속성
+  questions:
+  - 단가의 통화와 기준 단위는 무엇인가요?
+  - 추적 방식 ASSET과 QUANTITY는 각각 업무상 어떤 의미인가요?
+  - 기본 키인 product_id가 NULL 허용으로 표시된 이유는 무엇인가요?
+  certified: false
+- term: 물품 구매 요청
+  synonyms:
+  - 구매 신청
+  source_table: purchase_requests
+  row_meaning: 각 행은 특정 물품에 대한 구매 요청 한 건을 나타냅니다.
+  key:
+  - request_id
+  column_attributes:
+  - column: request_id
+    description: 구매 요청을 식별하는 기본 키입니다.
+    role: 식별자
+  - column: requester_id
+    description: 구매를 요청한 직원을 참조합니다.
+    role: 참조
+  - column: department_id
+    description: 구매 요청과 관련된 부서를 참조합니다.
+    role: 참조
+  - column: product_id
+    description: 구매를 요청한 물품을 참조합니다.
+    role: 참조
+  - column: quantity
+    description: 구매를 요청한 물품의 수량입니다.
+    role: 수량·금액
+  - column: unit_price
+    description: 요청 물품의 단가입니다.
+    role: 수량·금액
+  - column: total_amount
+    description: 구매 요청의 총금액입니다.
+    role: 수량·금액
+  - column: reason
+    description: 구매를 요청한 사유입니다.
+    role: 속성
+  - column: status
+    description: 구매 요청의 처리 상태입니다.
+    role: 상태
+  - column: approver_id
+    description: 구매 요청의 승인자를 직원 정보에서 참조합니다.
+    role: 참조
+  - column: created_at
+    description: 구매 요청이 생성된 일시입니다.
+    role: 시점
+  questions:
+  - department_id는 요청자의 소속 부서, 비용을 부담하는 부서 중 무엇을 나타내나요?
+  - unit_price와 total_amount의 통화는 무엇이며, 총금액에는 세금이나 기타 비용이 포함되나요?
+  - approver_id는 승인 예정자와 실제 승인자 중 누구를 나타내나요?
+  - status의 각 허용 값은 업무상 어떤 단계와 상태 전이 규칙을 의미하나요?
+  - created_at의 시간대는 무엇인가요?
+  - request_id가 기본 키인데 컬럼 정의에서 NULL을 허용하는 이유는 무엇인가요?
+  certified: false
+- term: 자산 예약
+  synonyms:
+  - 자산 사용 예약
+  source_table: reservations
+  row_meaning: 행 하나는 특정 직원을 위한 자산의 예약 한 건을 뜻합니다.
+  key:
+  - reservation_id
+  column_attributes:
+  - column: reservation_id
+    description: 예약 건을 식별하는 기본 키입니다.
+    role: 식별자
+  - column: asset_id
+    description: 예약된 자산을 참조하는 식별자입니다.
+    role: 참조
+  - column: reserved_for
+    description: 예약 대상 직원을 참조하는 식별자입니다.
+    role: 참조
+  - column: purpose
+    description: 예약 목적을 나타냅니다.
+    role: 속성
+  - column: status
+    description: 예약 상태를 나타내며 허용 값은 ACTIVE, CANCELLED, COMPLETED입니다.
+    role: 상태
+  - column: start_at
+    description: 예약의 시작 시점을 나타냅니다.
+    role: 시점
+  - column: end_at
+    description: 예약의 종료 시점을 나타냅니다.
+    role: 시점
+  questions:
+  - 예약 시작 및 종료 시점에 적용되는 시간대는 무엇인가요?
+  - 종료 시점은 예약 기간에 포함되나요?
+  - 예약 상태의 각 허용 값과 상태 변경 기준은 무엇인가요?
+  certified: false
+relationships:
+- from: approvals.request_id
+  to: purchase_requests.request_id
+  basis: declared_foreign_key
+  certified: false
+- from: approvals.approver_id
+  to: employees.employee_id
+  basis: declared_foreign_key
+  certified: false
+- from: asset_assignments.asset_id
+  to: assets.asset_id
+  basis: declared_foreign_key
+  certified: false
+- from: asset_assignments.employee_id
+  to: employees.employee_id
+  basis: declared_foreign_key
+  certified: false
+- from: assets.product_id
+  to: inventory.product_id
+  basis: value_inclusion
+  certified: false
+- from: assets.product_id
+  to: products.product_id
+  basis: declared_foreign_key
+  certified: false
+- from: assets.assigned_to
+  to: employees.employee_id
+  basis: declared_foreign_key
+  certified: false
+- from: budgets.department_id
+  to: departments.department_id
+  basis: declared_foreign_key
+  certified: false
+- from: departments.parent_id
+  to: departments.department_id
+  basis: declared_foreign_key
+  certified: false
+- from: departments.manager_id
+  to: employees.employee_id
+  basis: value_inclusion
+  certified: false
+- from: employee_departments.employee_id
+  to: employees.employee_id
+  basis: declared_foreign_key
+  certified: false
+- from: employee_departments.department_id
+  to: departments.department_id
+  basis: declared_foreign_key
+  certified: false
+- from: inventory.product_id
+  to: products.product_id
+  basis: declared_foreign_key
+  certified: false
+- from: products.product_id
+  to: inventory.product_id
+  basis: value_inclusion
+  certified: false
+- from: purchase_requests.requester_id
+  to: employees.employee_id
+  basis: declared_foreign_key
+  certified: false
+- from: purchase_requests.department_id
+  to: departments.department_id
+  basis: declared_foreign_key
+  certified: false
+- from: purchase_requests.product_id
+  to: inventory.product_id
+  basis: value_inclusion
+  certified: false
+- from: purchase_requests.product_id
+  to: products.product_id
+  basis: declared_foreign_key
+  certified: false
+- from: purchase_requests.approver_id
+  to: employees.employee_id
+  basis: declared_foreign_key
+  certified: false
+- from: reservations.asset_id
+  to: assets.asset_id
+  basis: declared_foreign_key
+  certified: false
+- from: reservations.reserved_for
+  to: employees.employee_id
+  basis: declared_foreign_key
+  certified: false
+sql_attributes: []

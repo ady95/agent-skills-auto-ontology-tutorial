@@ -1,0 +1,1041 @@
+{
+ "baseline": {
+  "ontology-first.policy": {
+   "acceptance": {
+    "passed": 20,
+    "runs": 24,
+    "failed": {
+     "S06": 2,
+     "S07": 2
+    },
+    "avg_tokens": 55576
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X04": 1
+    },
+    "avg_tokens": 42824
+   }
+  },
+  "ontology-first.task": {
+   "acceptance": {
+    "passed": 11,
+    "runs": 12,
+    "failed": {
+     "T05": 1
+    },
+    "avg_tokens": 34144
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X04": 1
+    },
+    "avg_tokens": 41219
+   }
+  },
+  "skills-first.policy": {
+   "acceptance": {
+    "passed": 20,
+    "runs": 24,
+    "failed": {
+     "S06": 2,
+     "S07": 2
+    },
+    "avg_tokens": 7860
+   },
+   "regression": {
+    "passed": 21,
+    "runs": 21,
+    "failed": {},
+    "avg_tokens": 17158
+   }
+  },
+  "skills-first.task": {
+   "acceptance": {
+    "passed": 10,
+    "runs": 12,
+    "failed": {
+     "T05": 2
+    },
+    "avg_tokens": 17174
+   },
+   "regression": {
+    "passed": 21,
+    "runs": 21,
+    "failed": {},
+    "avg_tokens": 16740
+   }
+  },
+  "skills-only.policy": {
+   "acceptance": {
+    "passed": 20,
+    "runs": 24,
+    "failed": {
+     "S06": 2,
+     "S07": 2
+    },
+    "avg_tokens": 13812
+   },
+   "regression": {
+    "passed": 13,
+    "runs": 21,
+    "failed": {
+     "N01": 1,
+     "N02": 1,
+     "N03": 1,
+     "N04": 1,
+     "X04": 1,
+     "X07": 1,
+     "X08": 1,
+     "B01": 1
+    },
+    "avg_tokens": 14617
+   }
+  },
+  "skills-only.task": {
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 15150
+   },
+   "regression": {
+    "passed": 13,
+    "runs": 21,
+    "failed": {
+     "N01": 1,
+     "N02": 1,
+     "N03": 1,
+     "N04": 1,
+     "X04": 1,
+     "X07": 1,
+     "X08": 1,
+     "B01": 1
+    },
+    "avg_tokens": 15373
+   }
+  }
+ },
+ "changes": {
+  "ontology-first.policy.1": {
+   "files": 1,
+   "added": 23,
+   "removed": 12,
+   "changed": [
+    "policies/rules.yaml"
+   ],
+   "files_read": 4,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 5,
+    "edit_file": 9,
+    "run": 3
+   },
+   "llm_calls": 19,
+   "tokens": 196316,
+   "output_tokens": 1555,
+   "seconds": 146,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 58034
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X04": 1
+    },
+    "avg_tokens": 43586
+   }
+  },
+  "ontology-first.policy.2": {
+   "files": 2,
+   "added": 25,
+   "removed": 12,
+   "changed": [
+    "policies/rules.yaml",
+    "experiments/knowledge_sources/prompt.md"
+   ],
+   "files_read": 4,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 4,
+    "edit_file": 10,
+    "run": 1
+   },
+   "llm_calls": 17,
+   "tokens": 184995,
+   "output_tokens": 1639,
+   "seconds": 162,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 60119
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X04": 1
+    },
+    "avg_tokens": 45270
+   }
+  },
+  "ontology-first.policy.3": {
+   "files": 2,
+   "added": 25,
+   "removed": 12,
+   "changed": [
+    "policies/rules.yaml",
+    "experiments/knowledge_sources/prompt.md"
+   ],
+   "files_read": 3,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 3,
+    "edit_file": 11,
+    "run": 1
+   },
+   "llm_calls": 17,
+   "tokens": 143627,
+   "output_tokens": 1877,
+   "seconds": 158,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 62745
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X04": 1
+    },
+    "avg_tokens": 45105
+   }
+  },
+  "ontology-first.task.1": {
+   "files": 2,
+   "added": 15,
+   "removed": 0,
+   "changed": [
+    "ontology/domain.yaml",
+    "experiments/knowledge_sources/prompt.md"
+   ],
+   "files_read": 4,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 4,
+    "edit_file": 2,
+    "run": 1
+   },
+   "llm_calls": 9,
+   "tokens": 63535,
+   "output_tokens": 935,
+   "seconds": 107,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 30749
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X04": 1
+    },
+    "avg_tokens": 45842
+   }
+  },
+  "ontology-first.task.2": {
+   "files": 2,
+   "added": 17,
+   "removed": 0,
+   "changed": [
+    "ontology/domain.yaml",
+    "experiments/knowledge_sources/prompt.md"
+   ],
+   "files_read": 5,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 5,
+    "edit_file": 2,
+    "run": 1
+   },
+   "llm_calls": 10,
+   "tokens": 83588,
+   "output_tokens": 1012,
+   "seconds": 97,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 31483
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X04": 1
+    },
+    "avg_tokens": 44399
+   }
+  },
+  "ontology-first.task.3": {
+   "files": 2,
+   "added": 14,
+   "removed": 0,
+   "changed": [
+    "ontology/domain.yaml",
+    "experiments/knowledge_sources/prompt.md"
+   ],
+   "files_read": 4,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 4,
+    "edit_file": 2,
+    "run": 1
+   },
+   "llm_calls": 9,
+   "tokens": 63437,
+   "output_tokens": 900,
+   "seconds": 91,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 29926
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X04": 1
+    },
+    "avg_tokens": 46695
+   }
+  },
+  "skills-first-auto.policy.1": {
+   "files": 5,
+   "added": 37,
+   "removed": 20,
+   "changed": [
+    "skills/ontology-based/approver-selection/SKILL.md",
+    "skills/ontology-based/approver-selection/scripts/select_approver.py",
+    "policies/engine.py",
+    "policies/rules.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 7,
+   "tool_calls": {
+    "impact": 1,
+    "list_files": 1,
+    "read_file": 7,
+    "edit_file": 19,
+    "run": 2,
+    "regression": 2
+   },
+   "llm_calls": 33,
+   "tokens": 377697,
+   "output_tokens": 2490,
+   "seconds": 271,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 7868
+   },
+   "regression": {
+    "passed": 21,
+    "runs": 21,
+    "failed": {},
+    "avg_tokens": 16951
+   }
+  },
+  "skills-first-auto.policy.2": {
+   "files": 5,
+   "added": 34,
+   "removed": 19,
+   "changed": [
+    "skills/ontology-based/approver-selection/SKILL.md",
+    "skills/ontology-based/approver-selection/scripts/select_approver.py",
+    "policies/engine.py",
+    "policies/rules.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 7,
+   "tool_calls": {
+    "impact": 1,
+    "list_files": 1,
+    "read_file": 7,
+    "edit_file": 26,
+    "run": 2,
+    "regression": 2
+   },
+   "llm_calls": 40,
+   "tokens": 474153,
+   "output_tokens": 2765,
+   "seconds": 307,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 7866
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X07": 1
+    },
+    "avg_tokens": 17019
+   }
+  },
+  "skills-first-auto.policy.3": {
+   "files": 5,
+   "added": 35,
+   "removed": 14,
+   "changed": [
+    "skills/ontology-based/approver-selection/SKILL.md",
+    "skills/ontology-based/approver-selection/scripts/select_approver.py",
+    "policies/engine.py",
+    "policies/rules.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 7,
+   "tool_calls": {
+    "impact": 1,
+    "list_files": 1,
+    "read_file": 7,
+    "edit_file": 19,
+    "run": 3,
+    "regression": 2
+   },
+   "llm_calls": 34,
+   "tokens": 392764,
+   "output_tokens": 2414,
+   "seconds": 280,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 7869
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X07": 1
+    },
+    "avg_tokens": 16809
+   }
+  },
+  "skills-first-auto.task.1": {
+   "files": 4,
+   "added": 78,
+   "removed": 1,
+   "changed": [
+    "skills/ontology-based/asset-replacement/SKILL.md",
+    "skills/ontology-based/asset-replacement/scripts/replace.py",
+    "ontology/domain.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 6,
+   "tool_calls": {
+    "impact": 1,
+    "list_files": 1,
+    "read_file": 6,
+    "edit_file": 3,
+    "write_file": 2,
+    "run": 2,
+    "regression": 1
+   },
+   "llm_calls": 17,
+   "tokens": 215691,
+   "output_tokens": 1858,
+   "seconds": 172,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 11682
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X07": 1
+    },
+    "avg_tokens": 17436
+   }
+  },
+  "skills-first-auto.task.2": {
+   "files": 4,
+   "added": 92,
+   "removed": 1,
+   "changed": [
+    "skills/ontology-based/asset-replacement/SKILL.md",
+    "skills/ontology-based/asset-replacement/scripts/replace.py",
+    "ontology/domain.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 7,
+   "tool_calls": {
+    "impact": 1,
+    "list_files": 1,
+    "read_file": 7,
+    "edit_file": 3,
+    "write_file": 2,
+    "run": 2,
+    "regression": 1
+   },
+   "llm_calls": 18,
+   "tokens": 247383,
+   "output_tokens": 2054,
+   "seconds": 180,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 15122
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X07": 1
+    },
+    "avg_tokens": 17440
+   }
+  },
+  "skills-first-auto.task.3": {
+   "files": 4,
+   "added": 77,
+   "removed": 1,
+   "changed": [
+    "skills/ontology-based/asset-replacement/SKILL.md",
+    "skills/ontology-based/asset-replacement/scripts/replace.py",
+    "ontology/domain.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 4,
+   "tool_calls": {
+    "impact": 1,
+    "list_files": 1,
+    "read_file": 4,
+    "edit_file": 3,
+    "write_file": 2,
+    "run": 2,
+    "regression": 1
+   },
+   "llm_calls": 15,
+   "tokens": 176632,
+   "output_tokens": 1843,
+   "seconds": 164,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 12203
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X07": 1
+    },
+    "avg_tokens": 16913
+   }
+  },
+  "skills-first.policy.1": {
+   "files": 5,
+   "added": 42,
+   "removed": 21,
+   "changed": [
+    "skills/ontology-based/approver-selection/SKILL.md",
+    "skills/ontology-based/approver-selection/scripts/select_approver.py",
+    "policies/engine.py",
+    "policies/rules.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 8,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 8,
+    "edit_file": 17,
+    "run": 3
+   },
+   "llm_calls": 30,
+   "tokens": 466409,
+   "output_tokens": 3277,
+   "seconds": 264,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 7868
+   },
+   "regression": {
+    "passed": 21,
+    "runs": 21,
+    "failed": {},
+    "avg_tokens": 17154
+   }
+  },
+  "skills-first.policy.2": {
+   "files": 5,
+   "added": 42,
+   "removed": 20,
+   "changed": [
+    "skills/ontology-based/approver-selection/SKILL.md",
+    "skills/ontology-based/approver-selection/scripts/select_approver.py",
+    "policies/engine.py",
+    "policies/rules.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 7,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 7,
+    "edit_file": 16,
+    "run": 4
+   },
+   "llm_calls": 29,
+   "tokens": 439598,
+   "output_tokens": 3229,
+   "seconds": 291,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 7867
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X07": 1
+    },
+    "avg_tokens": 17027
+   }
+  },
+  "skills-first.policy.3": {
+   "files": 6,
+   "added": 41,
+   "removed": 20,
+   "changed": [
+    "skills/ontology-based/approver-selection/SKILL.md",
+    "skills/ontology-based/approver-selection/scripts/select_approver.py",
+    "policies/engine.py",
+    "policies/rules.yaml",
+    "policies/update_policy.py",
+    "ontology/actions.py"
+   ],
+   "files_read": 7,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 8,
+    "edit_file": 16,
+    "write_file": 1,
+    "run": 4
+   },
+   "llm_calls": 31,
+   "tokens": 492945,
+   "output_tokens": 2115,
+   "seconds": 186,
+   "acceptance": {
+    "passed": 24,
+    "runs": 24,
+    "failed": {},
+    "avg_tokens": 7863
+   },
+   "regression": {
+    "passed": 20,
+    "runs": 21,
+    "failed": {
+     "X07": 1
+    },
+    "avg_tokens": 16596
+   }
+  },
+  "skills-first.task.1": {
+   "files": 4,
+   "added": 88,
+   "removed": 0,
+   "changed": [
+    "skills/ontology-based/asset-replacement/SKILL.md",
+    "skills/ontology-based/asset-replacement/scripts/replace.py",
+    "ontology/domain.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 6,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 6,
+    "edit_file": 3,
+    "write_file": 2,
+    "run": 3
+   },
+   "llm_calls": 16,
+   "tokens": 206708,
+   "output_tokens": 1965,
+   "seconds": 174,
+   "acceptance": {
+    "passed": 11,
+    "runs": 12,
+    "failed": {
+     "T01": 1
+    },
+    "avg_tokens": 10191
+   },
+   "regression": {
+    "passed": 21,
+    "runs": 21,
+    "failed": {},
+    "avg_tokens": 17241
+   }
+  },
+  "skills-first.task.2": {
+   "files": 4,
+   "added": 85,
+   "removed": 1,
+   "changed": [
+    "skills/ontology-based/asset-replacement/SKILL.md",
+    "skills/ontology-based/asset-replacement/scripts/replace.py",
+    "ontology/domain.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 6,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 6,
+    "edit_file": 4,
+    "write_file": 2,
+    "run": 6
+   },
+   "llm_calls": 20,
+   "tokens": 281473,
+   "output_tokens": 2163,
+   "seconds": 178,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 14546
+   },
+   "regression": {
+    "passed": 21,
+    "runs": 21,
+    "failed": {},
+    "avg_tokens": 17405
+   }
+  },
+  "skills-first.task.3": {
+   "files": 4,
+   "added": 80,
+   "removed": 1,
+   "changed": [
+    "skills/ontology-based/asset-replacement/SKILL.md",
+    "skills/ontology-based/asset-replacement/scripts/replace.py",
+    "ontology/domain.yaml",
+    "ontology/actions.py"
+   ],
+   "files_read": 6,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 6,
+    "edit_file": 3,
+    "write_file": 2,
+    "run": 2
+   },
+   "llm_calls": 15,
+   "tokens": 186848,
+   "output_tokens": 1806,
+   "seconds": 121,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 11084
+   },
+   "regression": {
+    "passed": 21,
+    "runs": 21,
+    "failed": {},
+    "avg_tokens": 17262
+   }
+  },
+  "skills-only.policy.1": {
+   "files": 3,
+   "added": 27,
+   "removed": 12,
+   "changed": [
+    "skills/business/approver-selection/SKILL.md",
+    "skills/business/approver-selection/scripts/select_approver.py",
+    "skills/business/purchase-request/SKILL.md"
+   ],
+   "files_read": 5,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 5,
+    "edit_file": 8,
+    "run": 2
+   },
+   "llm_calls": 17,
+   "tokens": 66916,
+   "output_tokens": 1629,
+   "seconds": 135,
+   "acceptance": {
+    "passed": 18,
+    "runs": 24,
+    "failed": {
+     "S06": 2,
+     "S07": 2,
+     "S09": 2
+    },
+    "avg_tokens": 14299
+   },
+   "regression": {
+    "passed": 13,
+    "runs": 21,
+    "failed": {
+     "N01": 1,
+     "N02": 1,
+     "N03": 1,
+     "N04": 1,
+     "X04": 1,
+     "X07": 1,
+     "X08": 1,
+     "B01": 1
+    },
+    "avg_tokens": 15939
+   }
+  },
+  "skills-only.policy.2": {
+   "files": 3,
+   "added": 22,
+   "removed": 9,
+   "changed": [
+    "skills/business/approver-selection/SKILL.md",
+    "skills/business/approver-selection/scripts/select_approver.py",
+    "skills/business/purchase-request/SKILL.md"
+   ],
+   "files_read": 4,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 4,
+    "edit_file": 9,
+    "run": 3
+   },
+   "llm_calls": 18,
+   "tokens": 65489,
+   "output_tokens": 1507,
+   "seconds": 128,
+   "acceptance": {
+    "passed": 18,
+    "runs": 24,
+    "failed": {
+     "S06": 2,
+     "S07": 2,
+     "S09": 2
+    },
+    "avg_tokens": 14062
+   },
+   "regression": {
+    "passed": 13,
+    "runs": 21,
+    "failed": {
+     "N01": 1,
+     "N02": 1,
+     "N03": 1,
+     "N04": 1,
+     "X04": 1,
+     "X07": 1,
+     "X08": 1,
+     "B01": 1
+    },
+    "avg_tokens": 15501
+   }
+  },
+  "skills-only.policy.3": {
+   "files": 3,
+   "added": 22,
+   "removed": 10,
+   "changed": [
+    "skills/business/approver-selection/SKILL.md",
+    "skills/business/approver-selection/scripts/select_approver.py",
+    "skills/business/purchase-request/SKILL.md"
+   ],
+   "files_read": 4,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 4,
+    "edit_file": 9,
+    "run": 3
+   },
+   "llm_calls": 18,
+   "tokens": 66052,
+   "output_tokens": 1566,
+   "seconds": 156,
+   "acceptance": {
+    "passed": 18,
+    "runs": 24,
+    "failed": {
+     "S06": 2,
+     "S07": 2,
+     "S09": 2
+    },
+    "avg_tokens": 14393
+   },
+   "regression": {
+    "passed": 13,
+    "runs": 21,
+    "failed": {
+     "N01": 1,
+     "N02": 1,
+     "N03": 1,
+     "N04": 1,
+     "X04": 1,
+     "X07": 1,
+     "X08": 1,
+     "B01": 1
+    },
+    "avg_tokens": 14796
+   }
+  },
+  "skills-only.task.1": {
+   "files": 2,
+   "added": 64,
+   "removed": 0,
+   "changed": [
+    "skills/business/asset-exchange/SKILL.md",
+    "skills/business/asset-exchange/scripts/exchange.py"
+   ],
+   "files_read": 6,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 6,
+    "write_file": 2,
+    "run": 1
+   },
+   "llm_calls": 11,
+   "tokens": 68848,
+   "output_tokens": 1448,
+   "seconds": 82,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 12571
+   },
+   "regression": {
+    "passed": 13,
+    "runs": 21,
+    "failed": {
+     "N01": 1,
+     "N02": 1,
+     "N03": 1,
+     "N04": 1,
+     "X04": 1,
+     "X07": 1,
+     "X08": 1,
+     "B01": 1
+    },
+    "avg_tokens": 15729
+   }
+  },
+  "skills-only.task.2": {
+   "files": 2,
+   "added": 71,
+   "removed": 0,
+   "changed": [
+    "skills/business/asset-replacement/SKILL.md",
+    "skills/business/asset-replacement/scripts/replace.py"
+   ],
+   "files_read": 7,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 7,
+    "write_file": 2,
+    "run": 1
+   },
+   "llm_calls": 12,
+   "tokens": 77340,
+   "output_tokens": 1503,
+   "seconds": 114,
+   "acceptance": {
+    "passed": 12,
+    "runs": 12,
+    "failed": {},
+    "avg_tokens": 13040
+   },
+   "regression": {
+    "passed": 13,
+    "runs": 21,
+    "failed": {
+     "N01": 1,
+     "N02": 1,
+     "N03": 1,
+     "N04": 1,
+     "X04": 1,
+     "X07": 1,
+     "X08": 1,
+     "B01": 1
+    },
+    "avg_tokens": 15435
+   }
+  },
+  "skills-only.task.3": {
+   "files": 2,
+   "added": 67,
+   "removed": 0,
+   "changed": [
+    "skills/business/asset-replacement/SKILL.md",
+    "skills/business/asset-replacement/scripts/replace.py"
+   ],
+   "files_read": 6,
+   "tool_calls": {
+    "list_files": 1,
+    "read_file": 6,
+    "write_file": 2,
+    "run": 1
+   },
+   "llm_calls": 11,
+   "tokens": 58809,
+   "output_tokens": 1399,
+   "seconds": 103,
+   "acceptance": {
+    "passed": 11,
+    "runs": 12,
+    "failed": {
+     "T06": 1
+    },
+    "avg_tokens": 9688
+   },
+   "regression": {
+    "passed": 13,
+    "runs": 21,
+    "failed": {
+     "N01": 1,
+     "N02": 1,
+     "N03": 1,
+     "N04": 1,
+     "X04": 1,
+     "X07": 1,
+     "X08": 1,
+     "B01": 1
+    },
+    "avg_tokens": 15537
+   }
+  }
+ }
+}

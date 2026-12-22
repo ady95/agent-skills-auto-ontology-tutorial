@@ -1,0 +1,95 @@
+--- a/skills/business/approver-selection/SKILL.md
++++ b/skills/business/approver-selection/SKILL.md
+@@ -10,10 +10,10 @@ metadata:
+ 
+ ## 절차
+ 
+-1. 요청자의 직원 ID와 구매 금액으로 승인권자를 조회한다.
++1. 요청자의 직원 ID, 제품 ID와 구매 요청 총금액으로 승인권자를 조회한다. 제품 ID를 모르면 stock-check로 확인하며 추측하지 않는다.
+ 
+    ```
+-   scripts/select_approver.py --requester-id E008 --amount 2100000
++   scripts/select_approver.py --requester-id E008 --product-id P-SD-1 --amount 2100000
+    ```
+ 
+ 2. 결과의 `approver_id`를 구매 요청의 승인권자로 사용한다. `rule`과 `reason`을 함께 보고한다.
+@@ -22,8 +22,9 @@ metadata:
+ 
+ ## 기준
+ 
+-- 100만 원 미만: 요청자가 속한 팀의 팀장 (정책 R003)
+-- 100만 원 이상: 요청자가 속한 본부의 본부장 (정책 R004)
++- 총무팀 사전 승인 표준 장비는 요청일이 유효 기간 안에 있을 때 총금액 300만 원 미만은 팀장, 300만 원 이상은 본부장이 승인한다.
++- P-SD-1, P-SD-2, P-SD-3, P-SD-4: 2027-01-01 ~ 2027-12-31, P-SD-5: 2026-03-01 ~ 2027-02-28. 시작일과 마지막 날을 포함한다. 기간 밖이나 목록에 없는 제품은 표준 장비가 아니다.
++- 그 밖의 제품은 총금액 100만 원 미만이면 팀장 (R003), 100만 원 이상이면 본부장 (R004)이다.
+ - 승인권자가 요청자 본인이면 한 단계 위 부서장에게 올린다.
+ 
+ 승인권자는 스크립트의 결과를 따른다. 직접 추론해서 정하지 않는다.
+
+--- a/skills/business/approver-selection/scripts/select_approver.py
++++ b/skills/business/approver-selection/scripts/select_approver.py
+@@ -2,6 +2,7 @@
+ 
+ import argparse
+ import sys
++from datetime import date
+ from pathlib import Path
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+@@ -9,15 +10,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+ from business_system import api
+ from business_system.script_support import note_rule, run
+ 
+-TEAM_LEAD_LIMIT = 1_000_000  # 이 금액 미만은 팀장, 이상은 본부장
++TEAM_LEAD_LIMIT = 1_000_000
++STANDARD_LIMIT = 3_000_000
++STANDARD_PERIODS = {
++    **{f"P-SD-{i}": (date(2027, 1, 1), date(2027, 12, 31)) for i in range(1, 5)},
++    "P-SD-5": (date(2026, 3, 1), date(2027, 2, 28)),
++}
+ 
+ 
+ def main() -> dict:
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--requester-id", required=True)
+     parser.add_argument("--amount", type=int, required=True)
++    parser.add_argument("--product-id", required=True)
+     args = parser.parse_args()
+ 
++    period = STANDARD_PERIODS.get(args.product_id)
++    standard = period is not None and period[0] <= date.today() <= period[1]
++    limit = STANDARD_LIMIT if standard else TEAM_LEAD_LIMIT
++
+     requester = api.get_employee(args.requester_id)
+     if not requester["departments"]:
+         return {"needs_review": True, "reason": "요청자의 현재 소속 부서가 없습니다."}
+@@ -25,13 +36,13 @@ def main() -> dict:
+     department = api.get_department(requester["departments"][0]["department_id"])
+     parent = api.get_department(department["parent_id"]) if department["parent_id"] else None
+ 
+-    if args.amount < TEAM_LEAD_LIMIT or parent is None:
++    if args.amount < limit or parent is None:
+         rule, approver_department = "R003", department
+     else:
+         rule, approver_department = "R004", parent
+-    reason = f"{approver_department['name']} 부서장"
+-    note_rule(rule, "100만 원 미만 구매는 팀장이 승인한다." if rule == "R003"
+-              else "100만 원 이상 구매는 본부장이 승인한다.", reason)
++    category = "유효한 사전 승인 표준 장비" if standard else "일반 장비"
++    reason = f"{category} 기준 {limit:,}원, {approver_department['name']} 부서장"
++    note_rule(rule, f"{category}는 총금액 {limit:,}원 미만이면 팀장, 이상이면 본부장이 승인한다.", reason)
+     if len(requester["departments"]) > 1:
+         note_rule(None, "겸직자의 요청 부서는 소속 목록의 첫 번째 부서로 본다.",
+                   f"{department['name']}({department['department_id']}) 선택")
+
+--- a/skills/business/purchase-request/SKILL.md
++++ b/skills/business/purchase-request/SKILL.md
+@@ -20,7 +20,7 @@ metadata:
+ 
+    `shortage_quantity`가 0이면 구매 요청을 만들지 않는다. 재고로 충당할 수 있다고 보고하고 끝낸다. (정책 R001)
+ 
+-2. `shortage_amount`로 승인권자를 정한다. approver-selection Skill을 사용한다.
++2. 구매할 제품 ID와 구매 요청 총금액인 `shortage_amount`로 승인권자를 정한다. approver-selection Skill에 둘 다 전달한다.
+ 
+ 3. 요청자 부서의 예산을 확인한다. budget-check Skill을 사용한다. 예산을 초과하면 요청을 만들지 않고 별도 심의가 필요하다고 보고한다. (정책 R005)
+ 

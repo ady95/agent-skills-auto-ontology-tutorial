@@ -1,0 +1,71 @@
+{
+ "clock-fix.1": {
+  "acceptance": {
+   "passed": 24,
+   "runs": 24,
+   "failed": {},
+   "avg_tokens": 14556
+  },
+  "regression": {
+   "passed": 13,
+   "runs": 21,
+   "failed": {
+    "N01": 1,
+    "N02": 1,
+    "N03": 1,
+    "N04": 1,
+    "X04": 1,
+    "X07": 1,
+    "X08": 1,
+    "B01": 1
+   },
+   "avg_tokens": 14180
+  }
+ },
+ "clock-fix.2": {
+  "acceptance": {
+   "passed": 24,
+   "runs": 24,
+   "failed": {},
+   "avg_tokens": 14292
+  },
+  "regression": {
+   "passed": 13,
+   "runs": 21,
+   "failed": {
+    "N01": 1,
+    "N02": 1,
+    "N03": 1,
+    "N04": 1,
+    "X04": 1,
+    "X07": 1,
+    "X08": 1,
+    "B01": 1
+   },
+   "avg_tokens": 14739
+  }
+ },
+ "clock-fix.3": {
+  "acceptance": {
+   "passed": 24,
+   "runs": 24,
+   "failed": {},
+   "avg_tokens": 14520
+  },
+  "regression": {
+   "passed": 13,
+   "runs": 21,
+   "failed": {
+    "N01": 1,
+    "N02": 1,
+    "N03": 1,
+    "N04": 1,
+    "X04": 1,
+    "X07": 1,
+    "X08": 1,
+    "B01": 1
+   },
+   "avg_tokens": 15706
+  }
+ }
+}

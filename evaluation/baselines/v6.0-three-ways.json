@@ -1,0 +1,57 @@
+{
+ "prompt": {
+  "runs": 63,
+  "passed": 39,
+  "failed": {
+   "N01": 3,
+   "N02": 1,
+   "N04": 3,
+   "N07": 3,
+   "X03": 3,
+   "X08": 3,
+   "B04": 3,
+   "X04": 1,
+   "B01": 2,
+   "B05": 2
+  },
+  "avg_tokens": 11875,
+  "avg_tool_calls": 6.9
+ },
+ "skills": {
+  "runs": 63,
+  "passed": 39,
+  "failed": {
+   "N01": 3,
+   "N02": 3,
+   "N03": 3,
+   "N04": 3,
+   "X04": 3,
+   "X07": 3,
+   "X08": 3,
+   "B01": 3
+  },
+  "avg_tokens": 15063,
+  "avg_tool_calls": 7.2
+ },
+ "shared": {
+  "runs": 63,
+  "passed": 54,
+  "failed": {
+   "N04": 1,
+   "X04": 3,
+   "X07": 3,
+   "X08": 2
+  },
+  "avg_tokens": 16820,
+  "avg_tool_calls": 7.5
+ },
+ "ontology": {
+  "runs": 63,
+  "passed": 61,
+  "failed": {
+   "X07": 2
+  },
+  "avg_tokens": 17020,
+  "avg_tool_calls": 5.9
+ }
+}

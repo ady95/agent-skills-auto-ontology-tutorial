@@ -313,9 +313,38 @@ ONTOLOGY_RELEASE=1.2-limit200 python -m evaluation.run_eval --cases datasets/eva
 - 회귀 검사의 상황은 초기 데이터에서 만든 379개입니다. 여기에 없는 상황에서 달라지는 답은 찾지 못합니다.
 - `policies.engine conflicts`가 승인 한도 주변의 금액만 점검하는 것은 v4.0과 같습니다.
 
+## 비교 실험 (v6.0)
+
+책의 38장과 3-2에서 쓰는 실험입니다. 모두 LLM을 부르며, 전체를 돌리면 에이전트를 2,000회 넘게 실행합니다. 사례 하나로 먼저 시험해 보는 편이 좋습니다.
+
+```bash
+# 3-2: 같은 업무를 프롬프트, Skills, 공통 함수를 더한 Skills, 온톨로지를 연결한 Skills로 처리한다
+python -m experiments.three_ways --case X08 --runs 1 --show
+python -m experiments.three_ways --runs 3
+
+# 실험 A(38-2): 에이전트에게 주는 지식만 바꾼다
+python -m experiments.knowledge_sources.knowledge                      # 조건별 분량 (LLM 불필요)
+python -m experiments.knowledge_sources.run --set lookup --runs 3
+python -m experiments.knowledge_sources.run --set tasks --runs 3
+
+# 실험 B(38-3): 유지보수 에이전트가 구현의 사본을 고친다. 원본은 바뀌지 않는다
+python -m experiments.change_cost.run baseline --runs 2
+python -m experiments.change_cost.run maintain --repeat 3
+python -m experiments.change_cost.run evaluate --runs 2
+python -m experiments.change_cost.clock_fix --runs 2
+```
+
+저자의 측정 요약은 `evaluation/baselines/v6.0-*.json`에, 유지보수 에이전트가 고친 내용은 `experiments/<구현>/*.diff`에 있습니다.
+
+`v6.0`에 남아 있는 알려진 문제입니다.
+
+- 조회 질문 Q07의 채점기는 쓸 수 없는 장비의 번호가 설명에 나오기만 해도 실패로 셉니다. 저자가 다시 읽고 바로잡은 실행은 `experiments/knowledge_sources/reread.yaml`에 적었습니다.
+- 약어 스키마의 이름과 코드는 저자가 만들었고, 온톨로지의 약어 매핑은 기계적으로 옮긴 것입니다. 매핑을 만드는 비용은 재지 않았습니다.
+- 정책 변경 1개와 신규 업무 1개를 3회씩 고친 결과입니다. 줄 수와 토큰은 사람의 작업 시간이 아닙니다.
+
 ## 실습 태그
 
-각 단계의 완성 코드는 Git 태그로 제공할 예정입니다. 태그마다 DB 초기화 방법, 재현 명령, 정답 데이터, 예상 결과가 포함됩니다.
+각 단계의 완성 코드는 Git 태그로 제공합니다. 단계마다 DB 초기화 방법과 재현 명령은 위의 절에 있습니다.
 
 | 태그 | 내용 | 책의 위치 |
 |---|---|---|
@@ -350,7 +379,10 @@ ONTOLOGY_RELEASE=1.2-limit200 python -m evaluation.run_eval --cases datasets/eva
 ├── policies/             승인·예산 등 업무 정책
 ├── workflows/            업무 실행 순서와 상태 전이
 ├── integrations/         NVIDIA Auto Ontology 연동
-├── experiments/          방법론 비교 실험
+├── experiments/          방법론 비교 실험 (v6.0)
+│   ├── knowledge_sources/     실험 A. 지식의 종류를 바꾸어 비교
+│   ├── change_cost/           실험 B. 정책 변경과 신규 업무의 수정 비용
+│   └── skills-only/ 등         구현별로 고친 내용(diff)
 ├── examples/             단독 실행 예제
 ├── tests/
 └── docs/
