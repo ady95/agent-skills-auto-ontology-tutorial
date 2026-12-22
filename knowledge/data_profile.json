@@ -1,0 +1,1420 @@
+{
+  "schema": {
+    "tables": {
+      "approvals": {
+        "rows": 2,
+        "columns": [
+          {
+            "name": "approval_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "request_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "approver_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "decision",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": [
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          {
+            "name": "comment",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "decided_at",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "approval_id"
+        ],
+        "unique": [],
+        "foreign_keys": [
+          {
+            "column": "approver_id",
+            "table": "employees",
+            "to": "employee_id"
+          },
+          {
+            "column": "request_id",
+            "table": "purchase_requests",
+            "to": "request_id"
+          }
+        ]
+      },
+      "asset_assignments": {
+        "rows": 19,
+        "columns": [
+          {
+            "name": "assignment_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "asset_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "employee_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "assigned_at",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "returned_at",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "assignment_id"
+        ],
+        "unique": [],
+        "foreign_keys": [
+          {
+            "column": "employee_id",
+            "table": "employees",
+            "to": "employee_id"
+          },
+          {
+            "column": "asset_id",
+            "table": "assets",
+            "to": "asset_id"
+          }
+        ]
+      },
+      "assets": {
+        "rows": 34,
+        "columns": [
+          {
+            "name": "asset_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "product_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "serial_no",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": [
+              "NORMAL",
+              "BROKEN",
+              "REPAIR",
+              "DISPOSED"
+            ]
+          },
+          {
+            "name": "assigned_to",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "acquired_date",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "asset_id"
+        ],
+        "unique": [
+          [
+            "serial_no"
+          ]
+        ],
+        "foreign_keys": [
+          {
+            "column": "assigned_to",
+            "table": "employees",
+            "to": "employee_id"
+          },
+          {
+            "column": "product_id",
+            "table": "products",
+            "to": "product_id"
+          }
+        ]
+      },
+      "audit_logs": {
+        "rows": 0,
+        "columns": [
+          {
+            "name": "log_id",
+            "type": "INTEGER",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "actor_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "action",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "target_type",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "target_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "detail",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "created_at",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "log_id"
+        ],
+        "unique": [],
+        "foreign_keys": []
+      },
+      "budgets": {
+        "rows": 5,
+        "columns": [
+          {
+            "name": "budget_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "department_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "fiscal_year",
+            "type": "INTEGER",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "total_amount",
+            "type": "INTEGER",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "spent_amount",
+            "type": "INTEGER",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "budget_id"
+        ],
+        "unique": [
+          [
+            "department_id",
+            "fiscal_year"
+          ]
+        ],
+        "foreign_keys": [
+          {
+            "column": "department_id",
+            "table": "departments",
+            "to": "department_id"
+          }
+        ]
+      },
+      "departments": {
+        "rows": 7,
+        "columns": [
+          {
+            "name": "department_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "parent_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "manager_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "department_id"
+        ],
+        "unique": [],
+        "foreign_keys": [
+          {
+            "column": "parent_id",
+            "table": "departments",
+            "to": "department_id"
+          }
+        ]
+      },
+      "employee_departments": {
+        "rows": 18,
+        "columns": [
+          {
+            "name": "employee_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "department_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 2,
+            "allowed": null
+          },
+          {
+            "name": "start_date",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 3,
+            "allowed": null
+          },
+          {
+            "name": "end_date",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "employee_id",
+          "department_id",
+          "start_date"
+        ],
+        "unique": [],
+        "foreign_keys": [
+          {
+            "column": "department_id",
+            "table": "departments",
+            "to": "department_id"
+          },
+          {
+            "column": "employee_id",
+            "table": "employees",
+            "to": "employee_id"
+          }
+        ]
+      },
+      "employees": {
+        "rows": 16,
+        "columns": [
+          {
+            "name": "employee_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "email",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "title",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": [
+              "PREHIRE",
+              "ACTIVE",
+              "LEAVING",
+              "LEFT"
+            ]
+          },
+          {
+            "name": "hire_date",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "termination_date",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "employee_id"
+        ],
+        "unique": [
+          [
+            "email"
+          ]
+        ],
+        "foreign_keys": []
+      },
+      "inventory": {
+        "rows": 5,
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "location",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "quantity_on_hand",
+            "type": "INTEGER",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "product_id"
+        ],
+        "unique": [],
+        "foreign_keys": [
+          {
+            "column": "product_id",
+            "table": "products",
+            "to": "product_id"
+          }
+        ]
+      },
+      "products": {
+        "rows": 5,
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "category",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "unit_price",
+            "type": "INTEGER",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "tracking",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": [
+              "ASSET",
+              "QUANTITY"
+            ]
+          }
+        ],
+        "primary_key": [
+          "product_id"
+        ],
+        "unique": [],
+        "foreign_keys": []
+      },
+      "purchase_requests": {
+        "rows": 3,
+        "columns": [
+          {
+            "name": "request_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "requester_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "department_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "product_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "quantity",
+            "type": "INTEGER",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "unit_price",
+            "type": "INTEGER",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "total_amount",
+            "type": "INTEGER",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "reason",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": [
+              "DRAFT",
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "RECEIVED"
+            ]
+          },
+          {
+            "name": "approver_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "created_at",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "request_id"
+        ],
+        "unique": [],
+        "foreign_keys": [
+          {
+            "column": "approver_id",
+            "table": "employees",
+            "to": "employee_id"
+          },
+          {
+            "column": "product_id",
+            "table": "products",
+            "to": "product_id"
+          },
+          {
+            "column": "department_id",
+            "table": "departments",
+            "to": "department_id"
+          },
+          {
+            "column": "requester_id",
+            "table": "employees",
+            "to": "employee_id"
+          }
+        ]
+      },
+      "reservations": {
+        "rows": 4,
+        "columns": [
+          {
+            "name": "reservation_id",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 1,
+            "allowed": null
+          },
+          {
+            "name": "asset_id",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "reserved_for",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "purpose",
+            "type": "TEXT",
+            "not_null": false,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": [
+              "ACTIVE",
+              "CANCELLED",
+              "COMPLETED"
+            ]
+          },
+          {
+            "name": "start_at",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          },
+          {
+            "name": "end_at",
+            "type": "TEXT",
+            "not_null": true,
+            "pk": 0,
+            "allowed": null
+          }
+        ],
+        "primary_key": [
+          "reservation_id"
+        ],
+        "unique": [],
+        "foreign_keys": [
+          {
+            "column": "reserved_for",
+            "table": "employees",
+            "to": "employee_id"
+          },
+          {
+            "column": "asset_id",
+            "table": "assets",
+            "to": "asset_id"
+          }
+        ]
+      }
+    },
+    "views": []
+  },
+  "profile": {
+    "approvals": {
+      "approval_id": {
+        "nulls": 0,
+        "distinct": 2,
+        "min": "AP-0001",
+        "max": "AP-0002",
+        "unique": true
+      },
+      "request_id": {
+        "nulls": 0,
+        "distinct": 2,
+        "min": "PR-2027-0001",
+        "max": "PR-2027-0003",
+        "unique": true
+      },
+      "approver_id": {
+        "nulls": 0,
+        "distinct": 2,
+        "min": "E002",
+        "max": "E006",
+        "unique": true
+      },
+      "decision": {
+        "nulls": 0,
+        "distinct": 1,
+        "min": "APPROVED",
+        "max": "APPROVED",
+        "unique": false,
+        "values": {
+          "APPROVED": 2
+        },
+        "allowed": [
+          "APPROVED",
+          "REJECTED"
+        ],
+        "unused": [
+          "REJECTED"
+        ]
+      },
+      "comment": {
+        "nulls": 2,
+        "distinct": 0,
+        "min": null,
+        "max": null,
+        "unique": false
+      },
+      "decided_at": {
+        "nulls": 0,
+        "distinct": 2,
+        "min": "2027-01-13T09:20:00",
+        "max": "2027-01-20T16:40:00",
+        "unique": true
+      }
+    },
+    "asset_assignments": {
+      "assignment_id": {
+        "nulls": 0,
+        "distinct": 19,
+        "min": "AS-0001",
+        "max": "AS-0019",
+        "unique": true
+      },
+      "asset_id": {
+        "nulls": 0,
+        "distinct": 19,
+        "min": "A-LP-001",
+        "max": "A-MN-009",
+        "unique": true
+      },
+      "employee_id": {
+        "nulls": 0,
+        "distinct": 10,
+        "min": "E001",
+        "max": "E014",
+        "unique": false
+      },
+      "assigned_at": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": "2025-03-17T09:00:00",
+        "max": "2026-10-05T09:00:00",
+        "unique": false,
+        "values": {
+          "2025-03-17T09:00:00": 8,
+          "2025-06-09T09:00:00": 7,
+          "2026-01-05T09:00:00": 2,
+          "2026-10-05T09:00:00": 1,
+          "2025-09-01T09:00:00": 1
+        }
+      },
+      "returned_at": {
+        "nulls": 17,
+        "distinct": 2,
+        "min": "2026-02-27T17:00:00",
+        "max": "2026-12-18T17:00:00",
+        "unique": false,
+        "values": {
+          "2026-12-18T17:00:00": 1,
+          "2026-02-27T17:00:00": 1
+        }
+      }
+    },
+    "assets": {
+      "asset_id": {
+        "nulls": 0,
+        "distinct": 34,
+        "min": "A-LP-001",
+        "max": "A-MN-014",
+        "unique": true
+      },
+      "product_id": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "P-LT-PRO",
+        "max": "P-MN-27",
+        "unique": false,
+        "values": {
+          "P-MN-27": 14,
+          "P-LT-STD": 10,
+          "P-LT-PRO": 10
+        }
+      },
+      "serial_no": {
+        "nulls": 0,
+        "distinct": 34,
+        "min": "SN-LP-2401",
+        "max": "SN-MN-2514",
+        "unique": true
+      },
+      "status": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "BROKEN",
+        "max": "REPAIR",
+        "unique": false,
+        "values": {
+          "NORMAL": 31,
+          "BROKEN": 2,
+          "REPAIR": 1
+        },
+        "allowed": [
+          "NORMAL",
+          "BROKEN",
+          "REPAIR",
+          "DISPOSED"
+        ],
+        "unused": [
+          "DISPOSED"
+        ]
+      },
+      "assigned_to": {
+        "nulls": 17,
+        "distinct": 9,
+        "min": "E001",
+        "max": "E014",
+        "unique": false
+      },
+      "acquired_date": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "2025-03-10",
+        "max": "2026-09-01",
+        "unique": false,
+        "values": {
+          "2025-06-02": 14,
+          "2026-09-01": 10,
+          "2025-03-10": 10
+        }
+      }
+    },
+    "audit_logs": {
+      "log_id": {
+        "nulls": 0,
+        "distinct": 0,
+        "min": null,
+        "max": null,
+        "unique": false
+      },
+      "actor_id": {
+        "nulls": 0,
+        "distinct": 0,
+        "min": null,
+        "max": null,
+        "unique": false
+      },
+      "action": {
+        "nulls": 0,
+        "distinct": 0,
+        "min": null,
+        "max": null,
+        "unique": false
+      },
+      "target_type": {
+        "nulls": 0,
+        "distinct": 0,
+        "min": null,
+        "max": null,
+        "unique": false
+      },
+      "target_id": {
+        "nulls": 0,
+        "distinct": 0,
+        "min": null,
+        "max": null,
+        "unique": false
+      },
+      "detail": {
+        "nulls": 0,
+        "distinct": 0,
+        "min": null,
+        "max": null,
+        "unique": false
+      },
+      "created_at": {
+        "nulls": 0,
+        "distinct": 0,
+        "min": null,
+        "max": null,
+        "unique": false
+      }
+    },
+    "budgets": {
+      "budget_id": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": "B-2027-D110",
+        "max": "B-2027-D220",
+        "unique": true
+      },
+      "department_id": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": "D110",
+        "max": "D220",
+        "unique": true
+      },
+      "fiscal_year": {
+        "nulls": 0,
+        "distinct": 1,
+        "min": 2027,
+        "max": 2027,
+        "unique": false,
+        "values": {
+          "2027": 5
+        }
+      },
+      "total_amount": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": 8000000,
+        "max": 20000000,
+        "unique": true
+      },
+      "spent_amount": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": 1200000,
+        "max": 14200000,
+        "unique": true
+      }
+    },
+    "departments": {
+      "department_id": {
+        "nulls": 0,
+        "distinct": 7,
+        "min": "D100",
+        "max": "D220",
+        "unique": true
+      },
+      "name": {
+        "nulls": 0,
+        "distinct": 7,
+        "min": null,
+        "max": null,
+        "unique": true
+      },
+      "parent_id": {
+        "nulls": 2,
+        "distinct": 2,
+        "min": "D100",
+        "max": "D200",
+        "unique": false,
+        "values": {
+          "D100": 3,
+          "D200": 2
+        }
+      },
+      "manager_id": {
+        "nulls": 0,
+        "distinct": 7,
+        "min": "E001",
+        "max": "E007",
+        "unique": true
+      }
+    },
+    "employee_departments": {
+      "employee_id": {
+        "nulls": 0,
+        "distinct": 16,
+        "min": "E001",
+        "max": "E016",
+        "unique": false
+      },
+      "department_id": {
+        "nulls": 0,
+        "distinct": 7,
+        "min": "D100",
+        "max": "D220",
+        "unique": false,
+        "values": {
+          "D110": 7,
+          "D120": 3,
+          "D220": 2,
+          "D210": 2,
+          "D130": 2,
+          "D200": 1,
+          "D100": 1
+        }
+      },
+      "start_date": {
+        "nulls": 0,
+        "distinct": 17,
+        "min": "2014-01-06",
+        "max": "2027-03-08",
+        "unique": false
+      },
+      "end_date": {
+        "nulls": 17,
+        "distinct": 1,
+        "min": "2025-12-31",
+        "max": "2025-12-31",
+        "unique": false,
+        "values": {
+          "2025-12-31": 1
+        }
+      }
+    },
+    "employees": {
+      "employee_id": {
+        "nulls": 0,
+        "distinct": 16,
+        "min": "E001",
+        "max": "E016",
+        "unique": true
+      },
+      "name": {
+        "nulls": 0,
+        "distinct": 15,
+        "min": null,
+        "max": null,
+        "unique": false
+      },
+      "email": {
+        "nulls": 0,
+        "distinct": 16,
+        "min": null,
+        "max": null,
+        "unique": true
+      },
+      "title": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": "본부장",
+        "max": "팀장",
+        "unique": false,
+        "values": {
+          "팀장": 5,
+          "사원": 5,
+          "선임": 3,
+          "본부장": 2,
+          "책임": 1
+        }
+      },
+      "status": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "ACTIVE",
+        "max": "PREHIRE",
+        "unique": false,
+        "values": {
+          "ACTIVE": 13,
+          "PREHIRE": 2,
+          "LEAVING": 1
+        },
+        "allowed": [
+          "PREHIRE",
+          "ACTIVE",
+          "LEAVING",
+          "LEFT"
+        ],
+        "unused": [
+          "LEFT"
+        ]
+      },
+      "hire_date": {
+        "nulls": 0,
+        "distinct": 15,
+        "min": "2014-01-06",
+        "max": "2027-03-08",
+        "unique": false
+      },
+      "termination_date": {
+        "nulls": 15,
+        "distinct": 1,
+        "min": "2027-03-31",
+        "max": "2027-03-31",
+        "unique": false,
+        "values": {
+          "2027-03-31": 1
+        }
+      }
+    },
+    "inventory": {
+      "product_id": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": "P-DK-01",
+        "max": "P-MN-27",
+        "unique": true
+      },
+      "location": {
+        "nulls": 0,
+        "distinct": 1,
+        "min": "본사 창고",
+        "max": "본사 창고",
+        "unique": false,
+        "values": {
+          "본사 창고": 5
+        }
+      },
+      "quantity_on_hand": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": 1,
+        "max": 20,
+        "unique": true
+      }
+    },
+    "products": {
+      "product_id": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": "P-DK-01",
+        "max": "P-MN-27",
+        "unique": true
+      },
+      "name": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": null,
+        "max": null,
+        "unique": true
+      },
+      "category": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "ACCESSORY",
+        "max": "MONITOR",
+        "unique": false,
+        "values": {
+          "LAPTOP": 2,
+          "ACCESSORY": 2,
+          "MONITOR": 1
+        }
+      },
+      "unit_price": {
+        "nulls": 0,
+        "distinct": 5,
+        "min": 90000,
+        "max": 2900000,
+        "unique": true
+      },
+      "tracking": {
+        "nulls": 0,
+        "distinct": 2,
+        "min": "ASSET",
+        "max": "QUANTITY",
+        "unique": false,
+        "values": {
+          "ASSET": 3,
+          "QUANTITY": 2
+        },
+        "allowed": [
+          "ASSET",
+          "QUANTITY"
+        ],
+        "unused": []
+      }
+    },
+    "purchase_requests": {
+      "request_id": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "PR-2027-0001",
+        "max": "PR-2027-0003",
+        "unique": true
+      },
+      "requester_id": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "E008",
+        "max": "E013",
+        "unique": true
+      },
+      "department_id": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "D110",
+        "max": "D210",
+        "unique": true
+      },
+      "product_id": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "P-KB-01",
+        "max": "P-MN-27",
+        "unique": true
+      },
+      "quantity": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": 1,
+        "max": 10,
+        "unique": true
+      },
+      "unit_price": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": 90000,
+        "max": 2900000,
+        "unique": true
+      },
+      "total_amount": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": 700000,
+        "max": 2900000,
+        "unique": true
+      },
+      "reason": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "공용 키보드 교체",
+        "max": "모델 학습용 장비",
+        "unique": true
+      },
+      "status": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "APPROVED",
+        "max": "RECEIVED",
+        "unique": true,
+        "values": {
+          "RECEIVED": 1,
+          "PENDING": 1,
+          "APPROVED": 1
+        },
+        "allowed": [
+          "DRAFT",
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "RECEIVED"
+        ],
+        "unused": [
+          "DRAFT",
+          "REJECTED"
+        ]
+      },
+      "approver_id": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "E001",
+        "max": "E006",
+        "unique": true
+      },
+      "created_at": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "2027-01-12T10:00:00",
+        "max": "2027-02-24T14:30:00",
+        "unique": true
+      }
+    },
+    "reservations": {
+      "reservation_id": {
+        "nulls": 0,
+        "distinct": 4,
+        "min": "RSV-0001",
+        "max": "RSV-0004",
+        "unique": true
+      },
+      "asset_id": {
+        "nulls": 0,
+        "distinct": 4,
+        "min": "A-LT-004",
+        "max": "A-MN-012",
+        "unique": true
+      },
+      "reserved_for": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "E003",
+        "max": "E006",
+        "unique": false,
+        "values": {
+          "E003": 2,
+          "E006": 1,
+          "E004": 1
+        }
+      },
+      "purpose": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "AI 교육 과정 실습용",
+        "max": "회의실 설치용",
+        "unique": false,
+        "values": {
+          "AI 교육 과정 실습용": 2,
+          "회의실 설치용": 1,
+          "서버실 점검용": 1
+        }
+      },
+      "status": {
+        "nulls": 0,
+        "distinct": 1,
+        "min": "ACTIVE",
+        "max": "ACTIVE",
+        "unique": false,
+        "values": {
+          "ACTIVE": 4
+        },
+        "allowed": [
+          "ACTIVE",
+          "CANCELLED",
+          "COMPLETED"
+        ],
+        "unused": [
+          "CANCELLED",
+          "COMPLETED"
+        ]
+      },
+      "start_at": {
+        "nulls": 0,
+        "distinct": 2,
+        "min": "2027-02-22T00:00:00",
+        "max": "2027-03-01T00:00:00",
+        "unique": false,
+        "values": {
+          "2027-03-01T00:00:00": 3,
+          "2027-02-22T00:00:00": 1
+        }
+      },
+      "end_at": {
+        "nulls": 0,
+        "distinct": 3,
+        "min": "2027-03-15T00:00:00",
+        "max": "2027-04-01T00:00:00",
+        "unique": false,
+        "values": {
+          "2027-03-15T00:00:00": 2,
+          "2027-04-01T00:00:00": 1,
+          "2027-03-20T00:00:00": 1
+        }
+      }
+    }
+  }
+}

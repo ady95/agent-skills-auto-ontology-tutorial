@@ -4,7 +4,7 @@
 
 위키독스 도서 『Agent Skills 기반 Auto Ontology 따라하기 — AI 에이전트의 업무 경험을 활용한 기업 온톨로지 자동설계 및 구축 전략』의 예제 코드 저장소입니다.
 
-> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v3.5`(지식 후보 등록부)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
+> 이 저장소는 집필과 함께 채워지고 있습니다. 지금은 `v3.6`(데이터에서 찾은 후보와 계산식 검증)까지 들어 있고, 이후 예제는 아래 태그 순서대로 추가됩니다.
 
 ## 무엇을 만드는가
 
@@ -150,6 +150,34 @@ python -m pytest tests/test_auto_ontology.py -q     # 여기까지 LLM 불필요
 
 저자의 측정에서는 재고 계산을 공통 함수 하나로 모은 것만으로 통과 횟수가 105회 중 65회에서 90회로 늘었습니다(모델 gpt-6.1-terra, 사례당 5회). 실패하던 사례 8개 가운데 5개가 해결되었고, 겸직자의 비용 부담 부서, 진행 중인 요청의 확인, 일부 배정 절차와 관련된 3개는 그대로 남았습니다. 등록부의 후보 12개는 모두 후보이며, 현업 책임자의 승인을 거친 것은 없습니다.
 
+## 데이터에서 찾은 후보와 계산식 검증 (v3.6)
+
+이번에는 업무 DB 쪽에서 출발합니다. 스키마와 값의 분포, 실행 기록의 SQL에서 후보를 찾고, v3.5의 업무 쪽 후보와 맞대어 본 다음, 가용재고 계산식 하나를 정의·출처·반례·재현까지 검증합니다.
+
+```bash
+python -m auto_ontology.schema_analyzer --schema --grain --profile --relations --history
+python -m auto_ontology.integrate --mapping --homonyms --states --multiplicity --integrated
+python -m auto_ontology.certification lineage      # 계산식이 읽는 컬럼과 출처 기록 대조
+python -m auto_ontology.certification scenarios    # 반례 상황 9개에서 계산식과 세 Skill의 계산 비교
+python -m auto_ontology.certification replay       # 평가 사례와 담당자 처리 기록 재현
+python -m auto_ontology.certification status       # 인증 상태
+python -m pytest tests/test_auto_ontology.py -q    # 여기까지 LLM 불필요
+```
+
+| 명령 | 하는 일 |
+|---|---|
+| `python -m auto_ontology.schema_analyzer` | SQLite에서 테이블·컬럼·키·뷰를 모으고, 행의 단위와 값의 분포, 선언되지 않은 참조 후보, 실행 기록의 SQL 유형을 정리 |
+| `python -m auto_ontology.semantic_compiler catalog` | LLM으로 테이블별 용어·컬럼 설명 초안 생성 (스키마 주석을 빼고 이름·타입·값만 제공) |
+| `python -m auto_ontology.semantic_compiler comments` | 같은 초안을 스키마 주석까지 제공하고 생성 |
+| `python -m auto_ontology.integrate` | 업무 쪽 용어와 데이터 쪽 이름 대조, 같은 이름의 컬럼, 상태값, 관계의 다중성 확인 |
+| `python -m auto_ontology.certification certify --by <승인자> --scope <범위> --dry-run` | 검사를 모두 통과했을 때만 인증 기록을 만들어 보여 줌 |
+
+산출물은 [ontology/draft/semantic_model.yaml](ontology/draft/semantic_model.yaml)(데이터에서 만든 초안, 모두 `certified: false`), [knowledge/candidates/integrated.yaml](knowledge/candidates/integrated.yaml)(업무·데이터 통합 후보 8개), [ontology/metrics/available_stock.yaml](ontology/metrics/available_stock.yaml)(가용재고 계산식 정의)입니다.
+
+저자의 측정에서는 스키마 주석 없이 만든 초안이 업무 사실 6가지 가운데 0~1가지만 설명에 담았고(3회 실행), 주석을 주면 6가지를 모두 담았습니다(3회 모두, 모델 gpt-6.1-terra). 가용재고 계산식은 반례 상황 9개에서 모두 기대한 장비 목록을 냈고, 세 Skill의 원래 계산은 9개 가운데 한 번도 맞지 않았습니다. 계산식의 인증 상태는 `draft`로 남겨 두었습니다. 인증은 현업 책임자의 일이기 때문입니다.
+
+이 단계의 도구는 책의 설명을 위한 경량 구현이며 [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology)와 기능이 같지 않습니다. 공식 구현과의 관계는 [integrations/nvidia-auto-ontology/README.md](integrations/nvidia-auto-ontology/README.md)에 적었습니다.
+
 ## 실습 태그
 
 각 단계의 완성 코드는 Git 태그로 제공할 예정입니다. 태그마다 DB 초기화 방법, 재현 명령, 정답 데이터, 예상 결과가 포함됩니다.
@@ -161,7 +189,7 @@ python -m pytest tests/test_auto_ontology.py -q     # 여기까지 LLM 불필요
 | `v2.0` | 8개 Skill 기반 에이전트 | 9~12장 |
 | `v3.0` | 실행 추적, 평가 데이터셋, 사람의 검토 | 13~16장 |
 | `v3.5` | Skill 지침과 실행 기록에서 지식 후보 추출 | 17~21장 |
-| `v3.6` | DB 프로파일링, SQL 대조, 지식 인증 | 22~25장 |
+| `v3.6` | DB 프로파일링, 업무·데이터 후보 통합, 계산식 검증과 인증 | 22~25장 |
 | `v4.0` | 공통 도메인 모델과 정책을 연결한 에이전트 | 26~34장 |
 | `v5.0` | 변경 후보 생성, 승인, 회귀 테스트와 배포 | 35~37장 |
 | `v6.0` | 방법론 비교 실험 | 38장 |

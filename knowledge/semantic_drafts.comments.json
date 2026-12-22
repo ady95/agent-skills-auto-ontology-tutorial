@@ -1,0 +1,1714 @@
+{
+  "model": "gpt-6.1-terra",
+  "mode": "comments",
+  "runs": [
+    {
+      "approvals": {
+        "term": "구매 요청 승인 결정",
+        "synonyms": [
+          "구매 요청 결재"
+        ],
+        "row_meaning": "각 행은 한 구매 요청에 대해 한 승인자가 내린 승인 또는 반려 결정을 뜻합니다.",
+        "columns": [
+          {
+            "name": "approval_id",
+            "description": "승인 결정의 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "request_id",
+            "description": "승인 결정의 대상인 구매 요청을 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "approver_id",
+            "description": "승인 결정을 내린 직원을 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "decision",
+            "description": "승인 또는 반려 결정을 나타냅니다.",
+            "role": "상태"
+          },
+          {
+            "name": "comment",
+            "description": "승인 결정과 관련된 의견을 기록하며 비어 있을 수 있습니다.",
+            "role": "속성"
+          },
+          {
+            "name": "decided_at",
+            "description": "승인 결정이 내려진 일시를 나타냅니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "하나의 구매 요청에 여러 승인 결정이나 여러 승인자가 있을 수 있나요?",
+          "decided_at의 시간대와 날짜·시간 형식은 무엇인가요?"
+        ],
+        "table": "approvals",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 941
+      },
+      "asset_assignments": {
+        "term": "장비 배정 이력",
+        "synonyms": [
+          "장비 지급 이력"
+        ],
+        "row_meaning": "한 행은 장비 한 개를 직원에게 배정한 이력 한 건을 뜻한다.",
+        "columns": [
+          {
+            "name": "assignment_id",
+            "description": "장비 배정 이력을 식별하는 값이다.",
+            "role": "식별자"
+          },
+          {
+            "name": "asset_id",
+            "description": "배정된 장비를 참조하는 값이다.",
+            "role": "참조"
+          },
+          {
+            "name": "employee_id",
+            "description": "장비를 배정받은 직원을 참조하는 값이다.",
+            "role": "참조"
+          },
+          {
+            "name": "assigned_at",
+            "description": "장비가 배정된 일시이다.",
+            "role": "시점"
+          },
+          {
+            "name": "returned_at",
+            "description": "장비가 반납된 일시이며, 비어 있으면 사용 중임을 뜻한다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "배정 및 반납 일시에 적용되는 시간대는 무엇인가?",
+          "미래의 배정 또는 반납 일시는 예정 일시를 나타낼 수 있는가?"
+        ],
+        "table": "asset_assignments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 958
+      },
+      "assets": {
+        "term": "개별 장비",
+        "synonyms": [
+          "장비 자산"
+        ],
+        "row_meaning": "한 행은 개별 장비 한 대를 뜻한다.",
+        "columns": [
+          {
+            "name": "asset_id",
+            "description": "개별 장비를 식별하는 기본 키이다.",
+            "role": "식별자"
+          },
+          {
+            "name": "product_id",
+            "description": "장비에 해당하는 제품을 참조하는 식별자이다.",
+            "role": "참조"
+          },
+          {
+            "name": "serial_no",
+            "description": "장비별로 중복되지 않는 일련번호이다.",
+            "role": "식별자"
+          },
+          {
+            "name": "status",
+            "description": "장비의 상태를 NORMAL, BROKEN, REPAIR, DISPOSED 중 하나로 나타낸다.",
+            "role": "상태"
+          },
+          {
+            "name": "assigned_to",
+            "description": "장비가 배정된 직원을 참조하며, 값이 없으면 창고 보관을 뜻한다.",
+            "role": "참조"
+          },
+          {
+            "name": "acquired_date",
+            "description": "장비를 취득한 날짜이다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "장비 상태별 정확한 업무상 의미와 상태 변경 기준은 무엇인가요?",
+          "취득일은 어떤 업무 사건을 기준으로 기록하나요?"
+        ],
+        "table": "assets",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1026
+      },
+      "audit_logs": {
+        "term": "업무 데이터 변경 이력",
+        "synonyms": [
+          "업무 API 호출 감사 기록"
+        ],
+        "row_meaning": "행 하나는 데이터를 변경한 업무 API 호출 한 건의 기록을 뜻합니다.",
+        "columns": [
+          {
+            "name": "log_id",
+            "description": "각 기록을 구분하기 위해 자동으로 증가하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "actor_id",
+            "description": "호출을 수행한 주체의 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "action",
+            "description": "호출에서 수행한 동작을 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "target_type",
+            "description": "동작 대상의 유형을 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "target_id",
+            "description": "동작 대상의 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "detail",
+            "description": "호출에 관한 상세 내용을 담는 선택 항목입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "created_at",
+            "description": "기록이 생성된 시점을 텍스트로 나타냅니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "actor_id는 어떤 주체를 식별하며 어떤 데이터와 연결됩니까?",
+          "action과 target_type에는 어떤 값이 사용됩니까?",
+          "target_id는 대상 유형별로 어떤 데이터를 가리킵니까?",
+          "detail에는 어떤 형식과 범위의 내용이 기록됩니까?",
+          "created_at의 날짜·시간 형식과 시간대는 무엇입니까?"
+        ],
+        "table": "audit_logs",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 938
+      },
+      "budgets": {
+        "term": "부서별 회계연도 예산",
+        "synonyms": [
+          "부서 예산"
+        ],
+        "row_meaning": "한 행은 특정 부서의 특정 회계연도 예산과 지출 금액을 나타냅니다.",
+        "columns": [
+          {
+            "name": "budget_id",
+            "description": "예산 레코드를 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "department_id",
+            "description": "예산이 속한 부서를 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "fiscal_year",
+            "description": "예산이 적용되는 회계연도입니다.",
+            "role": "시점"
+          },
+          {
+            "name": "total_amount",
+            "description": "해당 부서와 회계연도의 총 예산 금액입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "spent_amount",
+            "description": "해당 예산에서 지출한 금액입니다.",
+            "role": "수량·금액"
+          }
+        ],
+        "questions": [
+          "금액의 통화와 단위는 무엇인가요?",
+          "spent_amount는 어떤 시점을 기준으로 집계되며, 확정 지출만 포함하나요?",
+          "total_amount에는 예산 증액이나 감액이 반영되나요?"
+        ],
+        "table": "budgets",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 862
+      },
+      "departments": {
+        "term": "부서",
+        "synonyms": [
+          "조직 부서"
+        ],
+        "row_meaning": "한 행은 부서 하나를 나타냅니다.",
+        "columns": [
+          {
+            "name": "department_id",
+            "description": "부서를 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "부서의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "parent_id",
+            "description": "상위 부서의 부서 식별자를 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "manager_id",
+            "description": "부서 관리자의 직원 식별자이며, 주석에 employees.employee_id가 명시되어 있습니다.",
+            "role": "참조"
+          }
+        ],
+        "questions": [
+          "parent_id가 비어 있는 부서는 최상위 부서를 의미하나요?",
+          "manager_id는 employees.employee_id를 참조하도록 업무적으로 보장되나요?"
+        ],
+        "table": "departments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 708
+      },
+      "employee_departments": {
+        "term": "직원 부서 소속 이력",
+        "synonyms": [
+          "직원 부서 배정 이력"
+        ],
+        "row_meaning": "한 행은 직원이 특정 시작일부터 한 부서에 소속된 이력을 뜻합니다.",
+        "columns": [
+          {
+            "name": "employee_id",
+            "description": "소속 이력의 직원을 식별하며 직원 정보를 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "department_id",
+            "description": "직원이 소속된 부서를 식별하며 부서 정보를 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "start_date",
+            "description": "직원의 해당 부서 소속이 시작된 날짜입니다.",
+            "role": "시점"
+          },
+          {
+            "name": "end_date",
+            "description": "직원의 해당 부서 소속이 종료된 날짜이며 비어 있으면 현재 소속을 뜻합니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "미래 시작일이 있는 이력도 end_date가 비어 있으면 현재 소속으로 해석하나요?",
+          "직원이 같은 기간에 여러 부서에 소속될 수 있나요?",
+          "end_date는 소속 종료일을 포함하는 날짜인가요?"
+        ],
+        "table": "employee_departments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 868
+      },
+      "employees": {
+        "term": "직원",
+        "synonyms": [
+          "사원",
+          "임직원"
+        ],
+        "row_meaning": "각 행은 직원 한 명의 식별 정보와 직급, 재직 상태 및 관련 날짜를 나타냅니다.",
+        "columns": [
+          {
+            "name": "employee_id",
+            "description": "직원을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "직원의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "email",
+            "description": "직원의 고유한 이메일 주소입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "title",
+            "description": "팀장, 사원, 선임 등 직원의 직급 또는 직책을 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "직원의 상태를 PREHIRE, ACTIVE, LEAVING, LEFT 중 하나로 나타냅니다.",
+            "role": "상태"
+          },
+          {
+            "name": "hire_date",
+            "description": "직원의 입사일을 나타냅니다.",
+            "role": "시점"
+          },
+          {
+            "name": "termination_date",
+            "description": "직원의 퇴사일을 나타내며 값이 없을 수 있습니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "각 status 값의 정확한 업무상 의미와 상태 전환 기준은 무엇인가요?",
+          "title은 직급과 직책을 함께 관리하는 항목인가요?",
+          "termination_date에는 예정된 퇴사일도 기록하나요?",
+          "employee_id의 NULL 허용 여부는 실제 운영 환경에서 어떻게 적용되나요?"
+        ],
+        "table": "employees",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1034
+      },
+      "inventory": {
+        "term": "제품별 창고 재고",
+        "synonyms": [
+          "제품 재고 현황"
+        ],
+        "row_meaning": "한 행은 제품 유형 하나의 창고 위치와 해당 위치에 있는 수량을 나타냅니다.",
+        "columns": [
+          {
+            "name": "product_id",
+            "description": "재고를 구분하는 제품 식별자로, 제품 테이블을 참조합니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "location",
+            "description": "재고가 있는 창고 위치를 나타내며, 현재 모든 행의 값은 본사 창고입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "quantity_on_hand",
+            "description": "해당 제품 유형의 창고 보유 수량을 나타내며, 0 이상이어야 합니다.",
+            "role": "수량·금액"
+          }
+        ],
+        "questions": [
+          "제품별로 하나의 창고 위치만 관리하는 것이 업무 규칙인가요?",
+          "보유 수량은 어떤 단위로 집계하나요?"
+        ],
+        "table": "inventory",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 707
+      },
+      "products": {
+        "term": "제품 유형",
+        "synonyms": [
+          "제품 종류"
+        ],
+        "row_meaning": "한 행은 동일한 관리 방식을 적용하는 제품 유형 하나를 나타냅니다.",
+        "columns": [
+          {
+            "name": "product_id",
+            "description": "제품 유형을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "제품 유형의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "category",
+            "description": "제품 유형의 분류이며 확인된 값은 LAPTOP, ACCESSORY, MONITOR입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "unit_price",
+            "description": "제품의 단가입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "tracking",
+            "description": "제품의 관리 방식으로, ASSET은 개별 장비 관리, QUANTITY는 수량 관리를 뜻합니다.",
+            "role": "속성"
+          }
+        ],
+        "questions": [
+          "단가의 통화와 세금 포함 여부는 무엇인가요?",
+          "category에 허용되는 전체 값은 무엇인가요?"
+        ],
+        "table": "products",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 833
+      },
+      "purchase_requests": {
+        "term": "구매 요청",
+        "synonyms": [
+          "구매 신청"
+        ],
+        "row_meaning": "한 행은 특정 상품에 대한 구매 요청 한 건을 나타냅니다.",
+        "columns": [
+          {
+            "name": "request_id",
+            "description": "구매 요청을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "requester_id",
+            "description": "구매를 요청한 직원을 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "department_id",
+            "description": "구매 요청과 관련된 부서를 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "product_id",
+            "description": "구매를 요청한 상품을 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "quantity",
+            "description": "구매를 요청한 상품의 수량으로, 0보다 커야 합니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "unit_price",
+            "description": "상품의 단가입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "total_amount",
+            "description": "구매 요청의 총금액입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "reason",
+            "description": "구매 요청 사유를 기재합니다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "구매 요청의 상태를 DRAFT, PENDING, APPROVED, REJECTED, RECEIVED 중 하나로 나타냅니다.",
+            "role": "상태"
+          },
+          {
+            "name": "approver_id",
+            "description": "구매 요청의 승인자를 직원 정보에서 참조하며 값이 없을 수 있습니다.",
+            "role": "참조"
+          },
+          {
+            "name": "created_at",
+            "description": "구매 요청이 생성된 일시입니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "금액의 통화와 단위는 무엇인가요?",
+          "총금액은 수량과 단가의 곱으로 계산되며, 세금이나 기타 비용을 포함하나요?",
+          "부서는 요청자의 소속 부서인가요, 구매 비용을 부담하는 부서인가요?",
+          "각 상태의 업무상 의미와 상태 변경 조건은 무엇인가요?",
+          "승인자는 승인 예정자와 승인 완료자 중 누구를 의미하며, 언제 지정되나요?",
+          "생성 일시의 시간대는 무엇인가요?"
+        ],
+        "table": "purchase_requests",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1440
+      },
+      "reservations": {
+        "term": "장비 예약",
+        "synonyms": [
+          "장비 사용 예약"
+        ],
+        "row_meaning": "한 행은 특정 직원을 대상으로 한 장비의 예약 한 건을 뜻한다.",
+        "columns": [
+          {
+            "name": "reservation_id",
+            "description": "장비 예약을 식별하는 값이다.",
+            "role": "식별자"
+          },
+          {
+            "name": "asset_id",
+            "description": "예약 대상 장비를 참조하는 값이다.",
+            "role": "참조"
+          },
+          {
+            "name": "reserved_for",
+            "description": "예약 대상 직원을 참조하는 값이다.",
+            "role": "참조"
+          },
+          {
+            "name": "purpose",
+            "description": "장비 예약의 용도다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "예약 상태로 ACTIVE, CANCELLED, COMPLETED 중 하나다.",
+            "role": "상태"
+          },
+          {
+            "name": "start_at",
+            "description": "예약 기간에 포함되는 시작 시점이다.",
+            "role": "시점"
+          },
+          {
+            "name": "end_at",
+            "description": "예약 기간에 포함되지 않는 종료 시점이다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "reserved_for는 실제 장비 사용자와 예약 신청자 중 누구를 가리키나요?",
+          "start_at과 end_at의 시간대는 무엇인가요?",
+          "ACTIVE, CANCELLED, COMPLETED 상태의 업무상 전환 기준은 무엇인가요?"
+        ],
+        "table": "reservations",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1113
+      }
+    },
+    {
+      "approvals": {
+        "term": "구매 요청 승인 결정",
+        "synonyms": [
+          "구매 요청 결재"
+        ],
+        "row_meaning": "각 행은 구매 요청에 대해 직원이 내린 승인 또는 반려 결정 한 건을 뜻합니다.",
+        "columns": [
+          {
+            "name": "approval_id",
+            "description": "승인 결정 건을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "request_id",
+            "description": "결정 대상인 구매 요청을 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "approver_id",
+            "description": "결정을 내린 직원을 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "decision",
+            "description": "결정 결과를 APPROVED 또는 REJECTED로 나타냅니다.",
+            "role": "상태"
+          },
+          {
+            "name": "comment",
+            "description": "결정과 관련된 의견을 기록하며 값이 없을 수 있습니다.",
+            "role": "속성"
+          },
+          {
+            "name": "decided_at",
+            "description": "결정이 이루어진 일시를 나타냅니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "한 구매 요청에 대해 여러 승인 결정 건을 기록할 수 있나요?",
+          "decided_at에 기록된 일시의 시간대는 무엇인가요?"
+        ],
+        "table": "approvals",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 941
+      },
+      "asset_assignments": {
+        "term": "장비 배정 이력",
+        "synonyms": [
+          "직원 장비 배정 내역"
+        ],
+        "row_meaning": "한 행은 직원에게 장비를 배정한 이력 한 건을 뜻한다.",
+        "columns": [
+          {
+            "name": "assignment_id",
+            "description": "장비 배정 이력 건을 식별하는 기본 키이다.",
+            "role": "식별자"
+          },
+          {
+            "name": "asset_id",
+            "description": "배정된 장비를 식별하며 assets 테이블을 참조한다.",
+            "role": "참조"
+          },
+          {
+            "name": "employee_id",
+            "description": "장비를 배정받은 직원을 식별하며 employees 테이블을 참조한다.",
+            "role": "참조"
+          },
+          {
+            "name": "assigned_at",
+            "description": "장비가 배정된 일시이다.",
+            "role": "시점"
+          },
+          {
+            "name": "returned_at",
+            "description": "장비가 반납된 일시이며 비어 있으면 사용 중임을 뜻한다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [],
+        "table": "asset_assignments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 930
+      },
+      "assets": {
+        "term": "개별 장비",
+        "synonyms": [
+          "장비 자산"
+        ],
+        "row_meaning": "한 행은 개별 장비 한 대를 뜻한다.",
+        "columns": [
+          {
+            "name": "asset_id",
+            "description": "개별 장비를 식별하는 기본 키다.",
+            "role": "식별자"
+          },
+          {
+            "name": "product_id",
+            "description": "장비에 해당하는 제품을 참조하는 식별자다.",
+            "role": "참조"
+          },
+          {
+            "name": "serial_no",
+            "description": "장비의 고유 일련번호다.",
+            "role": "식별자"
+          },
+          {
+            "name": "status",
+            "description": "장비의 상태를 정상, 고장, 수리 또는 폐기 중 하나로 나타낸다.",
+            "role": "상태"
+          },
+          {
+            "name": "assigned_to",
+            "description": "장비가 배정된 직원을 참조하며, 비어 있으면 창고 보관을 뜻한다.",
+            "role": "참조"
+          },
+          {
+            "name": "acquired_date",
+            "description": "장비를 취득한 날짜다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "기본 키인 asset_id에 NULL 허용으로 표시된 이유는 무엇인가요?",
+          "수리 상태는 수리가 필요한 상태와 수리 진행 중인 상태 중 무엇을 뜻하나요?"
+        ],
+        "table": "assets",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1031
+      },
+      "audit_logs": {
+        "term": "업무 데이터 변경 감사 기록",
+        "synonyms": [
+          "데이터 변경 이력",
+          "업무 API 호출 감사 기록"
+        ],
+        "row_meaning": "행 하나는 데이터를 변경한 업무 API 호출 한 건의 감사 기록을 뜻합니다.",
+        "columns": [
+          {
+            "name": "log_id",
+            "description": "감사 기록을 구분하는 자동 증가 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "actor_id",
+            "description": "업무 API 호출을 수행한 주체의 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "action",
+            "description": "호출에서 수행한 작업을 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "target_type",
+            "description": "작업 대상의 유형을 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "target_id",
+            "description": "작업 대상의 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "detail",
+            "description": "호출에 관한 상세 내용을 기록합니다.",
+            "role": "속성"
+          },
+          {
+            "name": "created_at",
+            "description": "감사 기록이 생성된 시점을 나타냅니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "actor_id는 어떤 종류의 수행 주체를 식별하며, 참조하는 대상은 무엇인가요?",
+          "action과 target_type에는 어떤 값들이 사용되나요?",
+          "target_id는 대상 유형별로 어떤 대상을 참조하나요?",
+          "detail에는 어떤 형식과 범위의 정보가 기록되나요?",
+          "created_at의 날짜·시간 형식과 시간대는 무엇인가요?",
+          "데이터를 변경한 호출만 기록하는 기준은 무엇이며, 실패한 호출도 포함되나요?"
+        ],
+        "table": "audit_logs",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 968
+      },
+      "budgets": {
+        "term": "부서별 회계연도 예산",
+        "synonyms": [
+          "부서 예산"
+        ],
+        "row_meaning": "한 행은 특정 부서의 특정 회계연도 예산 총액과 지출 금액을 나타냅니다.",
+        "columns": [
+          {
+            "name": "budget_id",
+            "description": "예산을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "department_id",
+            "description": "예산에 해당하는 부서를 참조하는 값입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "fiscal_year",
+            "description": "예산이 적용되는 회계연도입니다.",
+            "role": "시점"
+          },
+          {
+            "name": "total_amount",
+            "description": "해당 부서와 회계연도의 예산 총액입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "spent_amount",
+            "description": "해당 부서와 회계연도 예산의 지출 금액입니다.",
+            "role": "수량·금액"
+          }
+        ],
+        "questions": [
+          "금액의 통화와 단위는 무엇인가요?",
+          "지출 금액은 어느 시점을 기준으로 집계되며, 확정 지출만 포함하나요?"
+        ],
+        "table": "budgets",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 849
+      },
+      "departments": {
+        "term": "부서",
+        "synonyms": [
+          "조직 부서"
+        ],
+        "row_meaning": "한 행은 부서 하나를 나타냅니다.",
+        "columns": [
+          {
+            "name": "department_id",
+            "description": "부서를 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "부서의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "parent_id",
+            "description": "상위 부서의 부서 식별자를 참조하며 값이 없을 수 있습니다.",
+            "role": "참조"
+          },
+          {
+            "name": "manager_id",
+            "description": "부서 관리자의 직원 식별자이며 값이 없을 수 있습니다.",
+            "role": "참조"
+          }
+        ],
+        "questions": [
+          "parent_id가 없는 부서는 최상위 부서를 의미하나요?",
+          "manager_id가 없는 경우는 관리자가 지정되지 않은 상태를 의미하나요?",
+          "manager_id에는 employees.employee_id를 참조하는 외래 키 제약이 필요한가요?"
+        ],
+        "table": "departments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 728
+      },
+      "employee_departments": {
+        "term": "직원 부서 소속 이력",
+        "synonyms": [
+          "직원 부서 배치 이력"
+        ],
+        "row_meaning": "한 행은 직원이 특정 시작일에 특정 부서에 소속된 이력 한 건을 뜻한다.",
+        "columns": [
+          {
+            "name": "employee_id",
+            "description": "소속 이력에 해당하는 직원의 식별자로, 직원 테이블을 참조하며 기본 키의 일부이다.",
+            "role": "참조"
+          },
+          {
+            "name": "department_id",
+            "description": "직원이 소속된 부서의 식별자로, 부서 테이블을 참조하며 기본 키의 일부이다.",
+            "role": "참조"
+          },
+          {
+            "name": "start_date",
+            "description": "직원의 해당 부서 소속 시작일로, 기본 키의 일부이다.",
+            "role": "시점"
+          },
+          {
+            "name": "end_date",
+            "description": "직원의 해당 부서 소속 종료일이며, 비어 있으면 현재 소속을 뜻한다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "미래 시작일이 있는 행도 종료일이 비어 있으면 현재 소속으로 해석해야 하나요?",
+          "직원이 같은 기간에 여러 부서에 소속될 수 있나요?",
+          "부서별 값 분포에 표시되지 않은 일곱 번째 부서 값과 건수는 무엇인가요?"
+        ],
+        "table": "employee_departments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 905
+      },
+      "employees": {
+        "term": "직원 정보",
+        "synonyms": [
+          "직원 현황",
+          "인력 정보"
+        ],
+        "row_meaning": "한 행은 직원 한 명의 인적 정보와 고용 상태 및 관련 날짜를 나타냅니다.",
+        "columns": [
+          {
+            "name": "employee_id",
+            "description": "직원을 구분하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "직원의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "email",
+            "description": "직원의 이메일 주소이며 중복이 허용되지 않습니다.",
+            "role": "속성"
+          },
+          {
+            "name": "title",
+            "description": "팀장, 사원, 선임 등 직원에게 부여된 직함입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "직원의 고용 상태를 나타내며 PREHIRE, ACTIVE, LEAVING, LEFT 중 하나입니다.",
+            "role": "상태"
+          },
+          {
+            "name": "hire_date",
+            "description": "직원의 입사 관련 날짜입니다.",
+            "role": "시점"
+          },
+          {
+            "name": "termination_date",
+            "description": "직원의 고용 종료 관련 날짜이며 값이 없을 수 있습니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "각 고용 상태 코드의 정확한 업무상 의미와 상태 간 전환 기준은 무엇인가요?",
+          "hire_date는 예정 입사일과 실제 입사일을 모두 포함하나요?",
+          "termination_date는 예정 종료일과 실제 종료일을 모두 포함하며, 어떤 상태에서 기록하나요?",
+          "title은 직급, 직책 또는 이 둘을 함께 나타내나요?"
+        ],
+        "table": "employees",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1045
+      },
+      "inventory": {
+        "term": "제품별 창고 재고",
+        "synonyms": [
+          "제품별 보유 재고",
+          "창고 재고 현황"
+        ],
+        "row_meaning": "한 행은 한 제품 유형의 창고 위치와 해당 창고에 보유한 수량을 나타냅니다.",
+        "columns": [
+          {
+            "name": "product_id",
+            "description": "재고가 기록된 제품을 식별하며 제품 정보의 제품 식별자를 참조합니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "location",
+            "description": "제품이 보관된 창고의 위치를 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "quantity_on_hand",
+            "description": "창고에 보유한 해당 제품의 수량으로 0 이상입니다.",
+            "role": "수량·금액"
+          }
+        ],
+        "questions": [
+          "제품당 하나의 창고 위치만 관리하도록 설계된 것인가요?",
+          "보유 수량은 예약되었거나 출고 예정인 수량을 포함하나요?"
+        ],
+        "table": "inventory",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 710
+      },
+      "products": {
+        "term": "제품 유형",
+        "synonyms": [
+          "제품",
+          "품목"
+        ],
+        "row_meaning": "한 행은 이름, 분류, 단가와 추적 방식을 가진 제품 유형 하나를 뜻합니다.",
+        "columns": [
+          {
+            "name": "product_id",
+            "description": "제품 유형을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "제품 유형의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "category",
+            "description": "제품 유형의 분류이며 확인된 값은 LAPTOP, ACCESSORY, MONITOR입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "unit_price",
+            "description": "제품의 단가를 나타내는 정수 값입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "tracking",
+            "description": "ASSET은 개별 장비를 assets에서 관리하고 QUANTITY는 수량만 inventory에서 관리함을 나타냅니다.",
+            "role": "속성"
+          }
+        ],
+        "questions": [
+          "unit_price의 통화와 금액 단위는 무엇인가요?",
+          "category에 확인된 세 값 외에 허용되는 값이 있나요?"
+        ],
+        "table": "products",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 854
+      },
+      "purchase_requests": {
+        "term": "구매 요청",
+        "synonyms": [
+          "물품 구매 신청"
+        ],
+        "row_meaning": "한 행은 요청자가 특정 상품의 구매를 요청한 내역 하나를 뜻합니다.",
+        "columns": [
+          {
+            "name": "request_id",
+            "description": "구매 요청을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "requester_id",
+            "description": "구매를 요청한 직원을 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "department_id",
+            "description": "구매 요청과 관련된 부서를 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "product_id",
+            "description": "구매를 요청한 상품을 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "quantity",
+            "description": "구매 요청 수량이며 0보다 커야 합니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "unit_price",
+            "description": "구매 요청 상품의 단가입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "total_amount",
+            "description": "구매 요청의 총금액입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "reason",
+            "description": "구매 요청 사유입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "구매 요청의 상태로 DRAFT, PENDING, APPROVED, REJECTED, RECEIVED 중 하나입니다.",
+            "role": "상태"
+          },
+          {
+            "name": "approver_id",
+            "description": "구매 요청의 승인자를 직원 정보에서 참조합니다.",
+            "role": "참조"
+          },
+          {
+            "name": "created_at",
+            "description": "구매 요청이 생성된 시점입니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "department_id는 요청자의 소속 부서, 비용을 부담하는 부서 중 무엇을 나타내나요?",
+          "unit_price와 total_amount의 통화 및 세금 포함 기준은 무엇인가요?",
+          "total_amount는 항상 quantity와 unit_price의 곱으로 산정되나요?",
+          "approver_id는 예정된 승인자와 실제 승인자 중 누구를 나타내나요?",
+          "각 status 값의 업무상 의미와 상태 전이 기준은 무엇인가요?",
+          "created_at에 저장되는 시간대는 무엇인가요?"
+        ],
+        "table": "purchase_requests",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1493
+      },
+      "reservations": {
+        "term": "장비 예약",
+        "synonyms": [
+          "장비 사용 예약"
+        ],
+        "row_meaning": "한 행은 특정 직원을 위한 장비의 기간별 예약 한 건을 뜻한다.",
+        "columns": [
+          {
+            "name": "reservation_id",
+            "description": "예약 건을 식별하는 값이다.",
+            "role": "식별자"
+          },
+          {
+            "name": "asset_id",
+            "description": "예약 대상 장비를 참조하는 값이다.",
+            "role": "참조"
+          },
+          {
+            "name": "reserved_for",
+            "description": "예약 대상 직원을 참조하는 값이다.",
+            "role": "참조"
+          },
+          {
+            "name": "purpose",
+            "description": "장비 예약의 목적을 나타낸다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "예약 상태를 나타내며 ACTIVE, CANCELLED, COMPLETED 중 하나이다.",
+            "role": "상태"
+          },
+          {
+            "name": "start_at",
+            "description": "예약 기간에 포함되는 시작 시점이다.",
+            "role": "시점"
+          },
+          {
+            "name": "end_at",
+            "description": "예약 기간에 포함되지 않는 종료 시점이다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "예약 시점에 적용되는 시간대는 무엇인가?",
+          "각 예약 상태의 업무상 정의와 상태 전환 기준은 무엇인가?"
+        ],
+        "table": "reservations",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1093
+      }
+    },
+    {
+      "approvals": {
+        "term": "구매 요청 결재 내역",
+        "synonyms": [
+          "구매 요청 승인 내역",
+          "구매 요청 결재 기록"
+        ],
+        "row_meaning": "한 행은 구매 요청에 대해 결재자가 내린 승인 또는 반려 결정 한 건을 뜻합니다.",
+        "columns": [
+          {
+            "name": "approval_id",
+            "description": "결재 내역을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "request_id",
+            "description": "결재 대상 구매 요청을 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "approver_id",
+            "description": "결정을 내린 결재자를 직원 정보에서 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "decision",
+            "description": "결재 결과로 승인(APPROVED) 또는 반려(REJECTED)를 나타냅니다.",
+            "role": "상태"
+          },
+          {
+            "name": "comment",
+            "description": "결재 내역에 입력하는 의견입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "decided_at",
+            "description": "결재 결정이 이루어진 일시입니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "하나의 구매 요청에 여러 결재 내역을 기록할 수 있나요?",
+          "결정 일시의 시간대와 저장 형식은 무엇인가요?",
+          "결재 의견은 어떤 경우에 입력하나요?"
+        ],
+        "table": "approvals",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 976
+      },
+      "asset_assignments": {
+        "term": "장비 배정 이력",
+        "synonyms": [
+          "직원 장비 배정 내역"
+        ],
+        "row_meaning": "한 행은 직원에게 장비를 배정한 이력 한 건을 뜻한다.",
+        "columns": [
+          {
+            "name": "assignment_id",
+            "description": "장비 배정 이력 한 건을 식별하는 기본 키이다.",
+            "role": "식별자"
+          },
+          {
+            "name": "asset_id",
+            "description": "배정된 장비를 참조하는 식별자이다.",
+            "role": "참조"
+          },
+          {
+            "name": "employee_id",
+            "description": "장비를 배정받은 직원을 참조하는 식별자이다.",
+            "role": "참조"
+          },
+          {
+            "name": "assigned_at",
+            "description": "장비가 배정된 시점이다.",
+            "role": "시점"
+          },
+          {
+            "name": "returned_at",
+            "description": "장비가 반환된 시점이며, 값이 비어 있으면 사용 중이다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "배정 및 반환 시점의 시간대는 무엇인가요?"
+        ],
+        "table": "asset_assignments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 942
+      },
+      "assets": {
+        "term": "개별 장비",
+        "synonyms": [
+          "장비 자산"
+        ],
+        "row_meaning": "한 행은 개별 장비 한 대를 뜻한다.",
+        "columns": [
+          {
+            "name": "asset_id",
+            "description": "개별 장비를 식별하는 기본 키다.",
+            "role": "식별자"
+          },
+          {
+            "name": "product_id",
+            "description": "장비에 해당하는 제품을 참조하는 식별자다.",
+            "role": "참조"
+          },
+          {
+            "name": "serial_no",
+            "description": "장비를 구분하는 고유 일련번호다.",
+            "role": "식별자"
+          },
+          {
+            "name": "status",
+            "description": "장비의 상태를 정상, 고장, 수리, 폐기 중 하나로 나타낸다.",
+            "role": "상태"
+          },
+          {
+            "name": "assigned_to",
+            "description": "장비가 배정된 직원을 참조하며, 비어 있으면 창고 보관을 뜻한다.",
+            "role": "참조"
+          },
+          {
+            "name": "acquired_date",
+            "description": "장비를 취득한 날짜다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [],
+        "table": "assets",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 987
+      },
+      "audit_logs": {
+        "term": "업무 데이터 변경 이력",
+        "synonyms": [
+          "데이터 변경 감사 기록"
+        ],
+        "row_meaning": "행 하나는 데이터를 변경한 업무 API 호출 한 건의 기록을 뜻합니다.",
+        "columns": [
+          {
+            "name": "log_id",
+            "description": "각 기록을 구분하는 자동 증가 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "actor_id",
+            "description": "API 호출과 관련된 행위자의 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "action",
+            "description": "API 호출에서 수행한 행위를 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "target_type",
+            "description": "행위 대상의 유형을 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "target_id",
+            "description": "행위 대상의 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "detail",
+            "description": "기록의 상세 내용을 담으며 값이 없을 수 있습니다.",
+            "role": "속성"
+          },
+          {
+            "name": "created_at",
+            "description": "기록이 생성된 시점을 텍스트로 나타냅니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "actor_id는 어떤 종류의 행위자를 식별하며 어떤 데이터와 연결됩니까?",
+          "action과 target_type에는 어떤 값이 사용됩니까?",
+          "target_id는 대상 유형별로 어떤 데이터를 가리킵니까?",
+          "detail에는 어떤 형식과 내용이 저장됩니까?",
+          "created_at의 날짜·시간 형식과 시간대는 무엇입니까?",
+          "실패한 API 호출이나 실제 데이터 변경이 발생하지 않은 호출도 기록됩니까?"
+        ],
+        "table": "audit_logs",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 954
+      },
+      "budgets": {
+        "term": "부서별 회계연도 예산",
+        "synonyms": [
+          "부서 예산"
+        ],
+        "row_meaning": "한 행은 특정 부서의 특정 회계연도에 대한 총예산과 집행 금액을 나타냅니다.",
+        "columns": [
+          {
+            "name": "budget_id",
+            "description": "예산 레코드를 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "department_id",
+            "description": "예산이 속한 부서를 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "fiscal_year",
+            "description": "예산이 적용되는 회계연도입니다.",
+            "role": "시점"
+          },
+          {
+            "name": "total_amount",
+            "description": "해당 부서와 회계연도의 총예산 금액입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "spent_amount",
+            "description": "해당 예산에서 집행한 금액입니다.",
+            "role": "수량·금액"
+          }
+        ],
+        "questions": [
+          "금액의 통화와 단위는 무엇인가요?",
+          "집행 금액은 어느 시점을 기준으로 집계되며 어떤 지출을 포함하나요?",
+          "총예산 금액은 최초 편성액인가요, 변경 사항이 반영된 금액인가요?"
+        ],
+        "table": "budgets",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 873
+      },
+      "departments": {
+        "term": "부서",
+        "synonyms": [
+          "조직 부서"
+        ],
+        "row_meaning": "한 행은 부서 하나와 그 상위 부서 및 관리자 정보를 나타냅니다.",
+        "columns": [
+          {
+            "name": "department_id",
+            "description": "부서를 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "부서의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "parent_id",
+            "description": "상위 부서의 식별자를 참조하며 값이 없을 수 있습니다.",
+            "role": "참조"
+          },
+          {
+            "name": "manager_id",
+            "description": "부서 관리자의 직원 식별자이며 값이 없을 수 있습니다.",
+            "role": "참조"
+          }
+        ],
+        "questions": [
+          "parent_id가 없는 부서는 최상위 부서를 의미하나요?",
+          "manager_id는 employees.employee_id를 참조하는 외래 키로 관리되나요?"
+        ],
+        "table": "departments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 713
+      },
+      "employee_departments": {
+        "term": "직원 부서 소속 이력",
+        "synonyms": [
+          "직원 부서 배정 이력"
+        ],
+        "row_meaning": "한 행은 직원이 특정 시작일부터 부서에 소속된 이력 하나를 뜻한다.",
+        "columns": [
+          {
+            "name": "employee_id",
+            "description": "소속 이력의 직원을 식별하며 직원 정보를 참조한다.",
+            "role": "참조"
+          },
+          {
+            "name": "department_id",
+            "description": "직원이 소속된 부서를 식별하며 부서 정보를 참조한다.",
+            "role": "참조"
+          },
+          {
+            "name": "start_date",
+            "description": "직원의 해당 부서 소속이 시작된 날짜이다.",
+            "role": "시점"
+          },
+          {
+            "name": "end_date",
+            "description": "직원의 해당 부서 소속이 끝난 날짜이며, 비어 있으면 현재 소속을 뜻한다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "시작일이 미래인 이력도 종료일이 비어 있으면 현재 소속으로 보아야 하나요?",
+          "한 직원이 같은 기간에 여러 부서에 소속될 수 있나요?",
+          "종료일은 해당 부서에 소속된 마지막 날을 포함하나요?"
+        ],
+        "table": "employee_departments",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 876
+      },
+      "employees": {
+        "term": "직원 인사 정보",
+        "synonyms": [
+          "직원 정보",
+          "임직원 명부"
+        ],
+        "row_meaning": "행 하나는 직원 한 명의 인사 정보를 나타냅니다.",
+        "columns": [
+          {
+            "name": "employee_id",
+            "description": "직원을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "직원의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "email",
+            "description": "직원의 이메일 주소이며 중복이 허용되지 않습니다.",
+            "role": "속성"
+          },
+          {
+            "name": "title",
+            "description": "팀장, 사원 등 직원에게 부여된 직위 또는 직급을 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "직원의 재직 관련 상태를 PREHIRE, ACTIVE, LEAVING, LEFT 중 하나로 나타냅니다.",
+            "role": "상태"
+          },
+          {
+            "name": "hire_date",
+            "description": "직원의 입사일입니다.",
+            "role": "시점"
+          },
+          {
+            "name": "termination_date",
+            "description": "직원의 퇴사일을 나타내며 값이 없을 수 있습니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "각 status 값의 정확한 업무상 의미와 상태 전환 기준은 무엇인가요?",
+          "termination_date에는 예정 퇴사일도 기록하나요?",
+          "title은 직위와 직급을 함께 관리하는 항목인가요?"
+        ],
+        "table": "employees",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1013
+      },
+      "inventory": {
+        "term": "제품별 창고 재고",
+        "synonyms": [
+          "제품 재고 현황",
+          "창고 보유 수량"
+        ],
+        "row_meaning": "한 행은 제품 유형 하나의 창고 위치와 보유 수량을 나타냅니다.",
+        "columns": [
+          {
+            "name": "product_id",
+            "description": "재고가 기록된 제품을 식별하며 제품 정보를 참조합니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "location",
+            "description": "제품의 재고가 있는 창고 위치를 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "quantity_on_hand",
+            "description": "해당 제품의 창고 보유 수량을 나타내며 0 이상입니다.",
+            "role": "수량·금액"
+          }
+        ],
+        "questions": [
+          "제품별로 여러 창고에 재고가 있을 경우, product_id가 기본 키인 현재 구조에서 이를 어떻게 관리하나요?",
+          "보유 수량에는 판매나 출고를 위해 예약된 수량도 포함되나요?"
+        ],
+        "table": "inventory",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 712
+      },
+      "products": {
+        "term": "제품 유형",
+        "synonyms": [
+          "제품",
+          "제품 종류"
+        ],
+        "row_meaning": "행 하나는 이름, 분류, 단가 및 관리 방식을 가진 제품 유형 하나를 뜻합니다.",
+        "columns": [
+          {
+            "name": "product_id",
+            "description": "제품 유형을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "name",
+            "description": "제품 유형의 이름입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "category",
+            "description": "제품 유형의 분류이며 확인된 값은 LAPTOP, ACCESSORY, MONITOR입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "unit_price",
+            "description": "제품의 단가를 정수로 나타냅니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "tracking",
+            "description": "제품의 관리 방식으로, ASSET은 개별 장비를 assets에서 관리하고 QUANTITY는 수량만 inventory에서 관리함을 뜻합니다.",
+            "role": "속성"
+          }
+        ],
+        "questions": [
+          "단가의 통화와 금액 단위는 무엇인가요?",
+          "단가에 세금이 포함되나요?",
+          "제품 분류에 LAPTOP, ACCESSORY, MONITOR 외에 허용되는 값이 있나요?"
+        ],
+        "table": "products",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 875
+      },
+      "purchase_requests": {
+        "term": "구매 요청",
+        "synonyms": [
+          "물품 구매 요청"
+        ],
+        "row_meaning": "한 행은 한 품목에 대한 구매 요청 한 건을 뜻합니다.",
+        "columns": [
+          {
+            "name": "request_id",
+            "description": "구매 요청을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "requester_id",
+            "description": "구매를 요청한 직원을 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "department_id",
+            "description": "구매 요청과 관련된 부서를 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "product_id",
+            "description": "구매 요청 대상 품목을 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "quantity",
+            "description": "요청한 품목의 수량으로 0보다 커야 합니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "unit_price",
+            "description": "요청 품목의 단가입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "total_amount",
+            "description": "구매 요청의 총금액입니다.",
+            "role": "수량·금액"
+          },
+          {
+            "name": "reason",
+            "description": "구매 요청 사유입니다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "구매 요청의 상태로 DRAFT, PENDING, APPROVED, REJECTED, RECEIVED 중 하나입니다.",
+            "role": "상태"
+          },
+          {
+            "name": "approver_id",
+            "description": "구매 요청의 승인자를 참조하는 직원 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "created_at",
+            "description": "구매 요청이 생성된 일시입니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "department_id는 요청자의 소속 부서와 구매 비용을 부담하는 부서 중 어느 쪽을 나타내나요?",
+          "unit_price와 total_amount의 통화 단위는 무엇인가요?",
+          "total_amount는 항상 quantity와 unit_price를 곱한 금액인가요?",
+          "각 status 값의 업무상 의미와 상태 전이 조건은 무엇인가요?",
+          "approver_id는 승인 예정자와 실제 승인자 중 누구를 나타내나요?",
+          "created_at의 시간대는 무엇인가요?"
+        ],
+        "table": "purchase_requests",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1438
+      },
+      "reservations": {
+        "term": "장비 예약",
+        "synonyms": [
+          "장비 사용 예약"
+        ],
+        "row_meaning": "행 하나는 특정 직원을 위한 장비 한 건의 예약과 그 기간 및 상태를 나타냅니다.",
+        "columns": [
+          {
+            "name": "reservation_id",
+            "description": "장비 예약을 식별하는 기본 키입니다.",
+            "role": "식별자"
+          },
+          {
+            "name": "asset_id",
+            "description": "예약된 장비를 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "reserved_for",
+            "description": "예약 대상 직원을 참조하는 식별자입니다.",
+            "role": "참조"
+          },
+          {
+            "name": "purpose",
+            "description": "장비 예약의 목적을 나타냅니다.",
+            "role": "속성"
+          },
+          {
+            "name": "status",
+            "description": "예약 상태를 ACTIVE, CANCELLED, COMPLETED 중 하나로 나타냅니다.",
+            "role": "상태"
+          },
+          {
+            "name": "start_at",
+            "description": "예약 기간에 포함되는 시작 시점입니다.",
+            "role": "시점"
+          },
+          {
+            "name": "end_at",
+            "description": "예약 기간에 포함되지 않는 종료 시점입니다.",
+            "role": "시점"
+          }
+        ],
+        "questions": [
+          "예약 시점에 적용하는 시간대는 무엇인가요?",
+          "같은 장비에 대해 예약 기간이 겹치는 것을 허용하나요?",
+          "각 예약 상태의 업무상 의미와 상태 변경 기준은 무엇인가요?"
+        ],
+        "table": "reservations",
+        "missing_columns": [],
+        "invented_columns": [],
+        "tokens": 1124
+      }
+    }
+  ]
+}

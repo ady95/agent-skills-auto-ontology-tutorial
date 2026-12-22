@@ -1,0 +1,123 @@
+# 통합 후보 (v3.6)
+#
+# Skill에서 찾은 업무 후보(5부, registry.yaml)와 데이터에서 찾은 후보(23장)를 같은 대상끼리 묶었다.
+# 저자가 분석 도구의 출력을 읽고 적은 것이다. 자동으로 생성한 것이 아니며, 어느 항목도 현업의 승인을 받지 않았다.
+#
+#   relation   agree(양쪽이 같은 것을 가리킴) / conflict(같은 이름인데 뜻이나 구조가 다름)
+#              / business_only(업무 쪽에만 있음) / data_only(데이터 쪽에만 있음)
+#   business   Skill, 실행 기록, 담당자 기록에서 본 모습. registry는 5부 등록부의 후보 ID
+#   data       테이블과 컬럼, 프로파일링과 SQL 검증에서 본 모습
+#   scope      conflict일 때, 각 의미가 쓰이는 범위
+#   questions  아직 답하지 못한 질문
+
+items:
+  - id: I01
+    subject: 재고
+    relation: conflict
+    business:
+      registry: [K01, K02]
+      view: Skill의 답변에서 '재고'는 쓸 수 있는 장비의 수다. 세 Skill이 available_quantity, assignable_quantity, stock_quantity로 다르게 계산한다.
+    data:
+      columns: [inventory.quantity_on_hand, assets.status, assets.assigned_to]
+      view: inventory는 제품 유형 하나에 한 행이고 quantity_on_hand는 창고에 보관 중인 수량이다. 지금은 창고에 있는 장비 수와 같다 (반례 검색 C04, 0건).
+    scope:
+      - 창고 수량(quantity_on_hand)은 물리적으로 보관 중인 수량. 고장, 수리 중, 예약된 장비를 포함한다.
+      - 가용재고는 계산해서 얻는 지표. ontology/metrics/available_stock.yaml의 정의를 따른다.
+    questions:
+      - inventory의 수량과 assets의 장비 수 가운데 어느 쪽이 원본인가? 둘이 어긋나면 무엇을 믿는가?
+
+  - id: I02
+    subject: 직원과 부서의 관계
+    relation: conflict
+    business:
+      registry: [K04, K10]
+      view: Skill은 '요청자의 부서'를 하나로 다룬다. 승인권자 선정은 소속 목록의 첫 부서를 쓴다.
+    data:
+      columns: [employee_departments.employee_id, employee_departments.department_id, employee_departments.start_date, employee_departments.end_date]
+      view: 소속은 기간이 있는 다대다 관계다. 오늘 기준으로 두 부서에 속한 직원 1명, 소속이 없는 직원 2명(입사 예정자), 소속 기록이 2건인 직원 2명.
+    scope:
+      - 조직도에서의 소속은 여러 개일 수 있고 기간이 있다.
+      - 구매 요청의 부서는 요청 한 건에 하나다 (purchase_requests.department_id).
+    questions:
+      - 겸직자의 구매 요청에서 부서를 정하는 기준은 무엇인가? (K04의 질문과 같다)
+      - 입사 예정자처럼 오늘 소속이 없는 직원의 요청은 어느 부서의 것으로 보는가?
+
+  - id: I03
+    subject: 부서장
+    relation: agree
+    business:
+      registry: [K08, K09]
+      view: 승인권자 선정 Skill은 부서의 manager_id를 승인권자로 쓴다.
+    data:
+      columns: [departments.manager_id]
+      view: 외래 키로 선언되어 있지 않다. 값 7개가 모두 employees.employee_id에 있다. 한 직원이 맡은 부서는 최대 1개.
+    questions:
+      - 부서장이 공석인 부서가 생기면 승인권자는 누구인가? 지금 데이터에는 그런 부서가 없다.
+
+  - id: I04
+    subject: 상태(status)
+    relation: conflict
+    business:
+      registry: []
+      view: Skill 코드가 비교에 쓰는 상태값은 NORMAL, LEAVING, PREHIRE, ACTIVE(예약), DRAFT, PENDING 여섯 개다.
+    data:
+      columns: [assets.status, employees.status, reservations.status, purchase_requests.status]
+      view: 네 테이블에 같은 이름의 컬럼이 있고 허용 값의 집합이 모두 다르다. 허용 값 16개 가운데 6개는 데이터에 한 번도 나오지 않는다.
+    scope:
+      - status는 테이블마다 다른 개념이다. 장비 상태, 재직 상태, 예약 상태, 요청 상태로 이름을 나누어야 한다.
+      - ACTIVE는 직원과 예약 양쪽에 있다. 문자열만으로는 어느 쪽인지 구분할 수 없다.
+    questions:
+      - 각 상태에서 어느 상태로 바뀔 수 있는가? 스키마에는 허용 값만 있고 전이 규칙이 없다.
+      - 폐기(DISPOSED)된 장비와 퇴사(LEFT)한 직원은 Skill에서 어떻게 다루어야 하는가?
+
+  - id: I05
+    subject: 예약
+    relation: data_only
+    business:
+      registry: [K06]
+      view: 예약을 만들거나 바꾸는 Skill이 없다. 재고 조회만 진행 중인 예약의 수를 읽는다.
+    data:
+      columns: [reservations.asset_id, reservations.reserved_for, reservations.status, reservations.start_at, reservations.end_at]
+      view: 예약에는 대상 직원, 기간(종료 시각 제외), 세 가지 상태가 있다. 장비 하나에 진행 중인 예약은 최대 1건.
+    questions:
+      - 같은 장비에 기간이 겹치는 예약을 막는 규칙이 있는가? 스키마에는 그런 제약이 없다.
+      - 예약이 배정으로 바뀌면 예약의 상태는 COMPLETED가 되는가?
+
+  - id: I06
+    subject: 예산
+    relation: conflict
+    business:
+      registry: [K12]
+      view: 예산 확인 Skill은 잔액(remaining_amount)을 total_amount - spent_amount로 계산한다. 잔액은 DB에 없는 값이다.
+    data:
+      columns: [budgets.department_id, budgets.total_amount, budgets.spent_amount]
+      view: 부서와 회계연도마다 한 행이다. 7개 부서 가운데 본부 2곳은 예산 행이 없다. total_amount라는 이름은 purchase_requests에도 있고 뜻이 다르다.
+    scope:
+      - budgets.total_amount는 부서의 연간 예산, purchase_requests.total_amount는 요청 한 건의 금액.
+    questions:
+      - spent_amount는 언제 갱신되는가? (K12의 질문과 같다)
+      - 본부 소속으로 올라온 구매 요청은 어느 예산을 쓰는가?
+
+  - id: I07
+    subject: 승인 기록
+    relation: data_only
+    business:
+      registry: [K05]
+      view: Skill은 구매 요청의 approver_id와 status만 본다. 반려를 다루는 Skill이 없다.
+    data:
+      columns: [approvals.request_id, approvals.approver_id, approvals.decision, approvals.decided_at]
+      view: 승인 결정이 별도 테이블에 있다. 구매 요청 3건 가운데 2건에 기록이 1건씩 있고, 승인 대기 1건에는 없다. 반려(REJECTED)는 데이터에 없다.
+    questions:
+      - 반려된 요청을 같은 내용으로 다시 올리는 것은 중복인가? (K05의 질문과 이어진다)
+
+  - id: I08
+    subject: 장비 배정
+    relation: agree
+    business:
+      registry: [K03]
+      view: 배정 Skill은 장비와 직원을 잇는다. 배정된 자산 95개가 모두 후보 조회에서 왔다.
+    data:
+      columns: [assets.assigned_to, asset_assignments.asset_id, asset_assignments.employee_id, asset_assignments.returned_at]
+      view: 현재 사용자는 assets에, 이력은 asset_assignments에 따로 있다. 사용 중인 배정 17건과 사용자가 있는 장비 17대가 일치한다.
+    questions:
+      - 두 곳이 어긋나면 어느 쪽이 맞는가? 지금은 업무 API가 둘을 함께 바꾼다.

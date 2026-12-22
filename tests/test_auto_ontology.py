@@ -93,3 +93,118 @@ def test_registry_rejects_approval_without_approver():
     candidates = copy.deepcopy(registry.load())
     candidates[0]["status"] = "approved"
     assert any("승인자가 없다" in problem for problem in registry.validate(candidates))
+
+
+# --- v3.6: 데이터에서 찾은 후보, 통합, 계산식 검증 ------------------------------
+
+from auto_ontology import certification, integrate, schema_analyzer, semantic_compiler  # noqa: E402
+from business_system import db  # noqa: E402
+
+
+@pytest.fixture
+def analyzed():
+    conn = db.connect()
+    schema = schema_analyzer.collect(conn)
+    yield conn, schema, schema_analyzer.profile(conn, schema)
+    conn.close()
+
+
+def test_schema_collects_tables_and_keys(analyzed):
+    _, schema, _ = analyzed
+    assert len(schema["tables"]) == 12 and schema["views"] == []
+    assert sum(len(info["foreign_keys"]) for info in schema["tables"].values()) == 17
+    assert schema["tables"]["employee_departments"]["primary_key"] == ["employee_id", "department_id", "start_date"]
+
+
+def test_profile_finds_unused_allowed_values(analyzed):
+    _, _, profiles = analyzed
+    assert profiles["assets"]["status"]["unused"] == ["DISPOSED"]
+    assert profiles["reservations"]["status"]["unused"] == ["CANCELLED", "COMPLETED"]
+    assert profiles["employees"]["email"]["min"] is None
+
+
+def test_value_inclusion_finds_undeclared_manager_reference(analyzed):
+    conn, schema, _ = analyzed
+    result = schema_analyzer.reference_candidates(conn, schema)
+    undeclared = {(f["table"], f["column"], f["target"]) for f in result["found"] if not f["declared"]}
+    assert ("departments", "manager_id", "employees") in undeclared
+    assert result["not_found"] == [] and len(undeclared) == 4
+
+
+def test_only_membership_table_is_keyed_by_foreign_keys(analyzed):
+    _, schema, _ = analyzed
+    keyed = [row["table"] for row in schema_analyzer.junction_candidates(schema) if row["key_from_foreign"]]
+    assert keyed == ["employee_departments"]
+
+
+def test_sql_history_has_no_stock_formula(records):
+    history = schema_analyzer.sql_history(records)
+    assert history["templates"] == 30
+    assert set(history["aggregates"]) == {"MAX(assignment_id)", "MAX(request_id)"}
+
+
+def test_probe_reads_column_descriptions():
+    results = {"assets": {"columns": [{"name": "assigned_to", "description": "비어 있으면 창고 보관"}]}}
+    passed = semantic_compiler.probe(results)
+    assert passed["P1"] and not passed["P3"]
+
+
+def test_status_means_different_things(analyzed):
+    _, schema, profiles = analyzed
+    status = next(row for row in integrate.homonyms(schema, profiles) if row["column"] == "status")
+    assert len(status["tables"]) == 4 and not status["same_meaning"]
+
+
+def test_multiplicity_shows_concurrent_and_missing_membership(analyzed):
+    conn, _, _ = analyzed
+    rows = {row["relation"]: row for row in integrate.multiplicity(conn)}
+    assert rows["직원 → 현재 소속 부서"]["many"] == 1 and rows["직원 → 현재 소속 부서"]["none"] == 2
+    assert rows["장비 → 진행 중인 예약"]["max"] == 1
+
+
+def test_integrated_candidates_are_valid(analyzed):
+    _, schema, _ = analyzed
+    items = integrate.load_integrated()
+    assert integrate.validate_integrated(items, schema, {c["id"] for c in registry.load()}) == []
+
+
+def test_metric_lineage_matches_sql_and_implementation(analyzed):
+    conn, _, _ = analyzed
+    result = certification.check_lineage(conn, certification.load_metric())
+    assert result["match"] and result["implementation_matches"]
+
+
+def test_metric_passes_every_scenario():
+    rows = certification.run_scenarios(certification.load_metric())
+    assert len(rows) == 9 and all(row["passed"] for row in rows)
+    duplicate = next(row for row in rows if row["id"] == "S1")
+    assert duplicate["formulas"]["재고 조회"] == 6 and len(duplicate["metric"]) == 5
+
+
+def test_skill_formulas_match_the_scripts():
+    row = skill_analyzer.compare_stock(["P-LT-STD"])[0]
+    conn = db.connect()
+    formulas = certification.skill_formulas(conn, "P-LT-STD")
+    conn.close()
+    assert formulas == {"재고 조회": row["재고 조회"], "자산 배정": row["자산 배정"], "구매 요청": row["구매 요청"]}
+
+
+def test_same_count_different_assets(analyzed):
+    conn, _, _ = analyzed
+    sets = list(certification.id_sets(conn, certification.load_metric(), "P-MN-27").values())
+    assert len(sets[0]) == len(sets[1]) == 5 and sets[0] != sets[1]
+    assert sets[2] == ["A-MN-009", "A-MN-010", "A-MN-011", "A-MN-014"]
+
+
+def test_replay_matches_recorded_answers(analyzed):
+    conn, _, _ = analyzed
+    assert all(row["passed"] for row in certification.replays(conn, certification.load_metric()))
+
+
+def test_certification_is_tied_to_the_sql():
+    metric = certification.load_metric()
+    assert certification.certification_status(metric) == "인증 전"
+    metric["certification"] = certification.certify(metric, "E006 (가상 인물)", "재고 조회")
+    assert certification.certification_status(metric) == "유효"
+    metric["sql"] = metric["sql"].replace("a.status = 'NORMAL'", "a.status <> 'BROKEN'")
+    assert certification.certification_status(metric) == "무효: 인증 이후 SQL이 바뀜"

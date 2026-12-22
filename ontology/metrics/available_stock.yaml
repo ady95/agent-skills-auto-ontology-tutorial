@@ -1,0 +1,64 @@
+# 가용재고 계산식 정의 (v3.6)
+#
+# 세 Skill이 다르게 계산하던 값을 하나의 SQL로 적고, 어디서 왔는지와 어디까지 검증했는지를 함께 둔다.
+# 이 책의 자체 형식이다. NVIDIA Auto Ontology의 SQL Attribute나 Apache Ossie의 교환 형식과 같은 것이 아니다.
+# 온토상사는 가상 기업이고 R002, R008은 가상 정책이다.
+
+metric: available_stock
+name: 가용재고
+synonyms: [쓸 수 있는 재고, 배정 가능 수량]
+definition: 창고에 보관 중인 장비 가운데 상태가 정상이고, 요청 기간과 겹치는 진행 중 예약이 없는 장비.
+grain: 제품 유형 하나 (product_id)
+unit: 대
+result: 장비 ID 목록. 수량은 목록의 길이다.
+
+inputs:
+  - {name: product_id, meaning: 제품 유형}
+  - {name: requested_start, meaning: 요청 기간의 시작 시각, boundary: 포함}
+  - {name: requested_end, meaning: 요청 기간의 종료 시각, boundary: 제외}
+
+usage:
+  point_in_time: 기준일 하루를 기간으로 준다. 기준일 0시부터 다음 날 0시 전까지.
+  period: 쓰려는 기간 전체를 준다. 그 기간 내내 비어 있는 장비만 남는다.
+
+applies_to: 개별 장비로 관리하는 제품 (products.tracking = 'ASSET'). 수량으로만 관리하는 제품은 inventory.quantity_on_hand를 쓴다.
+
+sql: |
+  SELECT a.asset_id
+  FROM assets AS a
+  WHERE a.product_id = :product_id
+    AND a.status = 'NORMAL'
+    AND a.assigned_to IS NULL
+    AND NOT EXISTS (
+      SELECT 1
+      FROM reservations AS r
+      WHERE r.asset_id = a.asset_id
+        AND r.status = 'ACTIVE'
+        AND r.start_at < :requested_end
+        AND r.end_at > :requested_start
+    )
+  ORDER BY a.asset_id
+
+lineage:
+  columns:
+    assets: [asset_id, product_id, status, assigned_to]
+    reservations: [asset_id, status, start_at, end_at]
+  policies: [R002, R008]
+  candidates: [K01, K02]
+  implementation: business_system/stock.py
+  replaces:
+    - {skill: stock-check, output: available_quantity, formula: 창고 수량 - 진행 중 예약 수}
+    - {skill: asset-assignment, output: assignable_quantity, formula: 창고에 있는 정상 장비 수}
+    - {skill: purchase-request, output: stock_quantity, formula: 창고 수량}
+
+assumptions:
+  - 장비의 현재 상태와 배정이 요청 기간에도 유지된다고 본다. 수리 완료 예정일과 반납 예정일은 반영하지 않는다.
+  - 예약한 본인에게 내주는 경우를 구분하지 않는다. 예약된 장비는 누구에게든 가용재고가 아니다.
+  - 승인되어 입고를 기다리는 수량은 포함하지 않는다.
+
+certification:
+  status: draft
+  certified_by: null
+  certified_at: null
+  scope: null
+  sql_sha256: null
