@@ -315,10 +315,10 @@ ONTOLOGY_RELEASE=1.2-limit200 python -m evaluation.run_eval --cases datasets/eva
 
 ## 비교 실험 (v6.0)
 
-책의 38장과 3-2에서 쓰는 실험입니다. 모두 LLM을 부르며, 전체를 돌리면 에이전트를 2,000회 넘게 실행합니다. 사례 하나로 먼저 시험해 보는 편이 좋습니다.
+책의 38장과 3-4에서 쓰는 실험입니다. 모두 LLM을 부르며, 전체를 돌리면 에이전트를 2,000회 넘게 실행합니다. 사례 하나로 먼저 시험해 보는 편이 좋습니다.
 
 ```bash
-# 3-2: 같은 업무를 프롬프트, Skills, 공통 함수를 더한 Skills, 온톨로지를 연결한 Skills로 처리한다
+# 3-4: 같은 업무를 프롬프트, Skills, 공통 함수를 더한 Skills, 온톨로지를 연결한 Skills로 처리한다
 python -m experiments.three_ways --case X08 --runs 1 --show
 python -m experiments.three_ways --runs 3
 
